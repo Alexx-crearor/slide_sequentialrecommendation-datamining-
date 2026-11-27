@@ -1,0 +1,25 @@
+# Đối chiếu nguồn khoa học · Final
+
+Deck kế thừa bố cục V2 Final và sáu slide đã duyệt trong Motion Pilot. Google Docs là nguồn nội dung chính. Đã tải toàn bộ 42 tab, gồm văn bản, bảng, 85 hình và 125 công thức trong bản Word. [Bản Word](../../reference/google-docs-source.docx) · [Bản tra cứu theo tab](../../reference/google-docs/all-tabs.md) Nội dung học thuật được đối chiếu với sáu PDF nguồn, còn MicroGround cung cấp tham chiếu cho điều hướng trình chiếu. Mapping V2 nằm trong [metadata nguồn](../source-metadata.json). Trang bìa giữ logo, trường, môn và Nhóm 1 theo V2 Final. Bìa và phần hướng dẫn trong Google Docs không nêu danh sách thành viên.
+
+| Chủ đề | Đối chiếu với paper và lựa chọn trình bày |
+| --- | --- |
+| **Survey** | Slide 03 theo mục 1.2 của Google Docs và Survey §3.1. Slide 04 kết nối 5 thách thức, RQ và các bài báo theo mục 1.3, 1.4 và 2.5 của Google Docs. [Survey v2, trang 4 và 11](../../papers/survey.pdf#page=4) |
+| **SASRec** | Figure 1 và §III. Dùng embedding item và vị trí, sáu cạnh causal hiện trong sơ đồ huấn luyện, point-wise FFN và LayerNorm trước phép biến đổi. Eqs. (6)–(7) cho shared-embedding scoring và BCE với sampled negatives. Table III Beauty NDCG@10 là 0,2547 cho Caser và 0,3219 cho SASRec. Table IV dùng dòng default 0,3142 và unshared embedding 0,2437 trong ablation của bảng. [SASRec, trang 1, 3–4 và 7–8](../../papers/sas4rec.pdf#page=7) |
+| **BERT4Rec** | Figure 1(a–b) và §3.4–3.5. Masked-item CE trên catalogue, gắn mask cuối ở inference. Table 3 Beauty NDCG@10 tại d = 256 là 0,1769 với một mask và 0,1862 với Cloze. Table 2 là benchmark theo protocol 100 negatives lấy theo độ phổ biến. [BERT4Rec, trang 3 và 7](../../papers/bert4rec.pdf#page=7) |
+| **TIGER** | Figures 1–3 và §3. Bộ mã trong RQ-VAE là (7,1,4). Demo beam mới giữ width 2 và dùng xác suất điều kiện tự định nghĩa có tổng 1 trên từng nhánh mở rộng. Mã thắng (12,41,55) cho The Dark Knight Rises có 0,65 × 0,60 × 0,70 = 0,273. Table 1 Beauty NDCG@5 của SASRec 0,0249 và TIGER 0,0321, với mức 29,04% do paper báo cáo. Tables 2 và 6, Figures 5–6 tách ablation tokenizer, thống kê dataset, cold-start và invalid IDs. [TIGER, trang 3–8 và Appendix C, E](../../papers/tiger.pdf#page=7) |
+| **FENRec** | Figures 1–4 và Eqs. (6)–(16). Soft labels dùng target trong train. γ = 0,5 cho 4/7, 2/7, 1/7 với ba target khác nhau. Mixing chuẩn hóa hai vector rồi khôi phục norm của negative. Eq. (14) đưa hard negative tổng hợp vào mẫu số và dùng stop-gradient. Warm-up 20 epoch. Table 1 so BSARec 0,0590 với FENRec 0,0608 trên Beauty NDCG@10. Table 3 cho Beauty 0,0608 / 0,0585 / 0,0593 và Yelp 0,0246 / 0,0232 / 0,0230 theo Full / −S / −N. [FENRec v4, trang 2–7](../../papers/fen4rec.pdf#page=5) |
+| **CRAMER** | Figure 1 và Eqs. (6)–(8), (A.5)–(A.6). Request controller tạo structured mask nhân vào trọng số của backbone đóng băng. 41/48 là số thiết lập tốt hơn baseline mạnh nhất sau hiệu chỉnh BH ở FDR 0,05. Table 2 báo SASRec 0,033 s, 2.024,1 MiB và phần tăng thêm 0,018 s, 1.355,6 MiB. Table 6 là bảng efficiency cho BERT4Rec. Figures 2–3, Table 3 và Table 7 cung cấp sensitivity, ReDial và scaling. [CRAMER v2, trang 5–9, 14, 18–19](../../papers/cramer.pdf#page=7) |
+
+## Protocol và ví dụ
+
+- SASRec, BERT4Rec và CRAMER dùng sampled candidates trong protocol được trình bày. FENRec đo toàn bộ tập item. TIGER đo retrieval sau khi sinh Semantic ID bằng beam search và tra catalogue. Phần bằng chứng đọc số liệu trong từng paper.
+- Table 6 của TIGER thống kê Beauty 22.363 user, 12.101 item, độ dài trung bình 8,87. Sports and Outdoors có 35.598 / 18.357 / 8,32. Toys and Games có 19.412 / 11.924 / 8,63. [TIGER, Appendix C](../../papers/tiger.pdf#page=15)
+- Slide 05 theo mục 2.2 của Google Docs. Công thức đầy đủ nằm trên cùng, công thức của bước đang chiếu hiện bên dưới. Các giá trị minh họa nằm trong ma trận. Kích thước vòng tròn tham khảo 3Blue1Brown. Beam search, hard negatives và xếp hạng SASRec dùng điểm hoặc vector minh họa. [3Blue1Brown](https://www.3blue1brown.com/lessons/attention/) Với một target, rank 3 và K = 5 cho HR = Recall = 1, NDCG = 0,5, RR = 1/3. MRR là trung bình RR qua các mẫu.
+- Slide 25–27 có dữ liệu rỗng trong [template thực nghiệm](../experimental-data.json). Đề xuất ở slide 29 ghi rõ tình trạng chưa kiểm chứng.
+
+## Asset
+
+Figure kiến trúc đã duyệt của SASRec, TIGER và FENRec đến từ bản render gốc độ phân giải cao. Các bảng và figure còn lại tái sử dụng crop từ PDF trong nguồn HTML cũ và được đối chiếu theo số trang trong paper. Panel cắt gọn giữ nhãn, legend và số liệu bên trong. Toàn bảng hoặc toàn figure vẫn mở được từ lớp nguồn. Table 6 của CRAMER và logo UET được cắt trực tiếp từ PDF trong workspace. 
+
+Danh mục minh họa gồm 15 phim theo lựa chọn của nhóm. Poster được nhúng vào HTML. Poster The Odyssey lấy từ Universal Pictures, các poster còn lại từ TMDB. Slide 02 có liên kết nguồn theo từng phim. [The Odyssey · Universal Pictures](https://www.universalpicturesathome.com/movies/the-odyssey-2026) · [Danh mục phim](../movie-catalogue.json)

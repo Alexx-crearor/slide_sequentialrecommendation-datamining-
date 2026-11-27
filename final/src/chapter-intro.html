@@ -1,0 +1,147 @@
+<section class="slide cover film-cover" data-slide="01" aria-labelledby="title-01">
+  <div class="cover-school"><img src="assets/uet.png" alt="Logo Trường Đại học Công nghệ"><div>ĐẠI HỌC QUỐC GIA HÀ NỘI<br><strong>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ</strong></div></div>
+  <h1 id="title-01">Sequential<br>Recommendation</h1>
+  <div class="cover-sequence" data-items="begins dark inception ?" aria-label="Chuỗi phim đã xem và phim kế tiếp"></div>
+  <div class="cover-course">KHAI PHÁ DỮ LIỆU<br><strong>Nhóm 1</strong></div>
+</section>
+
+<section class="slide problem film-problem" data-slide="03" aria-labelledby="title-03" hidden>
+  <header class="slide-heading"><p>I. Giới thiệu và tổng quan</p><h1 id="title-03">1.2. Phát biểu bài toán gợi ý tuần tự</h1></header>
+  <dl class="problem-definitions">
+    <div><dt data-tex="\mathcal U"></dt><dd>Tập người dùng</dd></div>
+    <div><dt data-tex="u\in\mathcal U"></dt><dd>Người dùng đang được gợi ý</dd></div>
+    <div><dt data-tex="\mathcal I"></dt><dd>Danh mục phim</dd></div>
+    <div><dt data-tex="i_t\in\mathcal I"></dt><dd>Phim đã xem ở bước <span data-tex="t"></span></dd></div>
+  </dl>
+  <div class="problem-formulas">
+    <div><h2>Lịch sử theo thứ tự</h2><div class="equation" data-tex="S_u=(i_1,i_2,\ldots,i_t)"></div></div>
+    <div><h2>Dự đoán phim tiếp theo</h2><div class="equation" data-tex="\widehat i_{t+1}=\arg\max_{i\in\mathcal I}P(i\mid S_u)"></div></div>
+    <div><h2>Trả về Top‑K</h2><div class="equation" data-tex="\operatorname{TopK}_{i\in\mathcal I}P(i\mid S_u)"></div></div>
+  </div>
+  <div class="problem-wall">
+    <section id="film-problem-history"><h2><span data-tex="S_u"></span> · Lịch sử xem của <span data-tex="u"></span></h2><div class="problem-posters"></div><p><span data-tex="P(i\mid S_u)"></span> là xác suất dự đoán người dùng sẽ xem phim <span data-tex="i"></span> tiếp theo, dựa trên lịch sử <span data-tex="S_u"></span>.</p></section>
+    <section id="film-problem-candidates"><h2><span data-tex="\mathcal I"></span> · Danh mục phim</h2><div class="problem-posters"></div></section>
+    <section id="film-problem-next"><h2>Top‑5 gợi ý</h2><div class="problem-posters"></div><p><span data-tex="\widehat i_{t+1}"></span> là phim đứng đầu.<br>Top‑K lấy <span data-tex="K"></span> phim có điểm cao nhất.</p></section>
+  </div>
+</section>
+
+<section class="slide taxonomy" data-slide="04" aria-labelledby="title-04" hidden>
+  <header class="slide-heading"><p>I. Giới thiệu và tổng quan</p><h1 id="title-04">1.3. Thách thức và hướng tiếp cận</h1></header>
+  <table class="academic research-map" aria-label="Thách thức, câu hỏi nghiên cứu và hướng tiếp cận">
+    <colgroup><col><col><col></colgroup>
+    <thead><tr><th scope="col">Thách thức</th><th scope="col">Câu hỏi nghiên cứu</th><th scope="col">Hướng tiếp cận và bài báo</th></tr></thead>
+    <tbody>
+      <tr data-rq-row><th scope="row">Phụ thuộc ngắn hạn và dài hạn<span>Tín hiệu quan trọng có thể nằm xa trong chuỗi.</span></th><td><b>RQ1</b> Học quan hệ giữa các lượt xem gần và xa như thế nào?</td><td><span>Học ngữ cảnh bằng attention</span><div><button data-jump="06">SASRec (2018)</button><button data-jump="08">BERT4Rec (2019)</button></div></td></tr>
+      <tr data-rq-row><th scope="row">Biểu diễn item<span>ID riêng lẻ thiếu thông tin về nội dung phim.</span></th><td><b>RQ2</b> Biểu diễn item ảnh hưởng thế nào đến gợi ý?</td><td><span>Dùng nội dung để học Semantic ID</span><div><button data-jump="12">TIGER (2023)</button></div></td></tr>
+      <tr data-rq-row><th scope="row">Dữ liệu thưa và cold‑start<span>Người dùng hoặc phim mới có ít tương tác.</span></th><td><b>RQ2</b> Khai thác thêm tín hiệu từ lịch sử ngắn và phim mới thế nào?</td><td><span>Nhãn mềm, mẫu âm khó và truy hồi theo prefix</span><div><button data-jump="15">FENRec (2025)</button><button data-jump="14">TIGER (2023)</button></div></td></tr>
+      <tr data-rq-row><th scope="row">Danh mục lớn<span>Cần truy hồi nhanh từ nhiều ứng viên.</span></th><td><b>RQ3</b> Có thể truy hồi ứng viên hiệu quả ở quy mô lớn bằng cách nào?</td><td><span>Truy hồi sinh qua chuỗi Semantic ID</span><div><button data-jump="13">TIGER (2023)</button></div></td></tr>
+      <tr data-rq-row><th scope="row">Sở thích thay đổi theo ngữ cảnh<span>Yêu cầu hiện tại có thể khác lịch sử xem.</span></th><td><b>RQ3</b> Hệ gợi ý đáp ứng một yêu cầu mới bằng cách nào?</td><td><span>Điều khiển backbone bằng mask theo yêu cầu</span><div><button data-jump="20">CRAMER (2026)</button></div></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="slide attention-slide film-attention" data-slide="05" aria-labelledby="title-05" hidden>
+  <header class="slide-heading"><p>II. Mô hình hóa và học biểu diễn chuỗi</p><h1 id="title-05">2.1. Self-Attention</h1></header>
+  <div class="attention-topline">
+    <div class="equation" data-tex="\operatorname{Attention}(Q,K,V)=\underbrace{\operatorname{softmax}_{\text{hàng}}\!\left(\frac{QK^\mathsf{T}}{\sqrt{d_k}}+M\right)}_{A}\,V"></div>
+  </div>
+  <div class="attention-workspace">
+    <div class="attention-movies">
+      <div class="attention-roles">
+        <div data-attention-role="q"><b>Q · Query</b><p>Phim đang xét cần tìm thông tin gì?</p></div>
+        <div data-attention-role="k"><b>K · Key</b><p>Dùng đặc trưng nào để so khớp với Query?</p></div>
+        <div data-attention-role="v"><b>V · Value</b><p>Phim đóng góp thông tin gì vào kết quả?</p></div>
+      </div>
+      <div id="attention-items" class="demo-items attention-items" data-items="begins dark inception odyssey" data-select="attention"></div>
+      <div class="attention-detail" aria-live="polite">
+        <h2 id="attention-stage"></h2>
+        <div class="attention-equation-line" id="attention-work" aria-label="Công thức của bước đang chiếu"></div>
+        <p id="attention-reading"></p>
+        <div id="attention-values"></div>
+      </div>
+    </div>
+    <div class="attention-panel">
+      <div class="row-heading"><h2 id="attention-matrix-title"></h2><div class="segmented"><button data-attention-mode="causal" aria-pressed="true">Causal</button><button data-attention-mode="both" aria-pressed="false">Bidirectional</button></div></div>
+      <div id="attention-grid"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide training-slide film-training" data-slide="07" aria-labelledby="title-07" hidden>
+  <header class="slide-heading"><p>II. Mô hình hóa và học biểu diễn chuỗi</p><h1 id="title-07">2.3. SASRec — Từ chuỗi xem đến Top‑K</h1></header>
+  <div class="sas-flow" aria-label="Các bước SASRec">
+    <b class="sas-group train">Huấn luyện</b><b class="sas-group infer">Suy luận</b>
+    <span>1. Chuỗi đầu vào</span><span>2. Phim xem kế tiếp</span><span>3. Lấy mẫu âm</span><span>4. Tính điểm phim</span><span>5. Xếp hạng Top‑K</span>
+  </div>
+  <div class="sas-workspace">
+    <div class="sas-film-lanes">
+      <div class="training-lane" id="sas-input-lane"><b>Chuỗi<br>đầu vào</b><div id="sas-input" class="demo-items strip" data-items="begins dark inception odyssey"></div></div>
+      <div class="training-lane" id="sas-target-lane"><b>Mẫu dương</b><div id="sas-targets" class="demo-items strip" data-items="dark inception odyssey rises"></div></div>
+      <div class="training-lane" id="sas-negative-lane"><b>Mẫu âm</b><div id="sas-negatives" class="demo-items strip" data-items="titanic godfather fight endgame"></div></div>
+      <div id="sas-candidates-wrap" hidden><div class="row-heading"><h2 id="sas-rank-heading">Ứng viên</h2><span id="sas-score-hint"></span></div><div id="sas-rank" class="demo-items strip" data-items="titanic rises infinity hollywood endgame"></div></div>
+    </div>
+    <aside class="research-copy sas-stage-explanation">
+      <h2 id="sas-stage-title">Chuỗi có thứ tự</h2><p id="sas-stage-text"></p>
+      <div id="sas-input-state"><h3>State ở mỗi vị trí</h3><div class="equation" data-tex="i_{1:t}\ \longrightarrow\ F_t^{(b)}"></div><p>Vị trí <span data-tex="t"></span> chỉ dùng ngữ cảnh từ đầu chuỗi đến <span data-tex="t"></span>.</p></div>
+      <div id="sas-sample-pool" hidden><h3>Danh mục ngoài lịch sử</h3><div class="demo-items mini"></div></div>
+      <div id="sas-infer-equation" hidden><h3>Chấm điểm từ state cuối</h3><div class="equation" data-tex="r_{i,t}=F_t^{(b)}M_i^\mathsf T"></div></div>
+      <div id="sas-train-equation" hidden><h3>Binary cross-entropy</h3><div class="equation sas-loss" data-tex="\mathcal L=-\sum_{t\in\mathcal T}\!\left[\log\sigma(r_{i_{t+1},t})+\log(1-\sigma(r_{j_t,t}))\right]"></div></div>
+    </aside>
+  </div>
+</section>
+
+<section class="slide cloze-slide" data-slide="08" aria-labelledby="title-08" hidden>
+  <header class="slide-heading"><p>II. Mô hình hóa và học biểu diễn chuỗi</p><h1 id="title-08">2.4. BERT4Rec — Bidirectional và Cloze Learning</h1></header>
+  <div class="cloze-layout">
+    <figure class="original-figure"><div class="interactive-figure" id="bert-figure" data-figure="bert"><img src="assets/bert-main.png" alt="Panels a và b của Figure 1, Transformer layer và kiến trúc BERT4Rec"></div><figcaption>Figure 1(a–b) · Transformer layer và BERT4Rec <button class="quiet" data-open-asset="bert1">Phóng to ↗</button></figcaption></figure>
+    <div>
+      <div class="row-heading"><h2>Cloze task</h2><div class="segmented"><button data-cloze-mode="train" aria-pressed="true">Training</button><button data-cloze-mode="infer" aria-pressed="false">Inference</button></div></div>
+      <div id="cloze-items" class="demo-items strip cloze-items" data-items="begins dark inception odyssey" data-select="cloze"></div>
+      <p class="small muted cloze-ground">Ground truth <span id="cloze-truth"></span></p>
+      <div class="equation" data-tex="\mathcal L_{\rm mask}=-\frac1{\lvert\mathcal M\rvert}\sum_{j\in\mathcal M}\log P(i_j\mid\widetilde S)"></div>
+      <p>Softmax trên catalogue tại các vị trí bị che. Ngữ cảnh trong chuỗi quan sát có thể đến từ cả 2 phía.</p>
+      <div id="cloze-distribution" class="cloze-distribution"><h3>Phân phối minh họa trên 3 phim</h3><div id="cloze-probs"></div><p id="cloze-loss-demo" class="small muted"></p></div>
+      <p class="small muted">Inference nối <strong>[MASK]</strong> vào sau lịch sử. Target test nằm ngoài đầu vào.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide compare-attention" data-slide="09" aria-labelledby="title-09" hidden>
+  <header class="slide-heading"><p>II. Mô hình hóa và học biểu diễn chuỗi</p><h1 id="title-09">2.5. So sánh SASRec và BERT4Rec</h1></header>
+  <table class="academic"><thead><tr><th>Tiêu chí</th><th>SASRec gốc</th><th>BERT4Rec gốc</th></tr></thead><tbody>
+    <tr><th>Attention và context</th><td>Causal. Chỉ dùng đến vị trí hiện tại.</td><td>2 chiều trên chuỗi đã che target.</td></tr>
+    <tr><th>Training target</th><td>Item kế tiếp ở các vị trí hợp lệ.</td><td>Khôi phục item tại các vị trí được mask.</td></tr>
+    <tr><th>Objective</th><td>BCE với sampled negatives.</td><td>Masked-item cross-entropy trên catalogue.</td></tr>
+    <tr><th>Inference</th><td>Score ứng viên từ hidden state cuối.</td><td>Nối [MASK] cuối lịch sử rồi score tại đó.</td></tr>
+    <tr><th>Đánh đổi</th><td>Sát bài toán next-item, context causal khi học.</td><td>Học từ 2 phía. Phân bố mask khi train khác vị trí mask khi test.</td></tr>
+  </tbody></table>
+  <div class="compare-sequences" aria-label="Minh họa training targets">
+    <div><h2>SASRec · shifted target</h2><div id="compare-sas" class="token-line comparison-tokens"><span>Batman Begins</span><span>The Dark Knight</span><span>Inception</span><strong>The Odyssey</strong></div></div>
+    <div><h2>BERT4Rec · masked reconstruction</h2><div id="compare-bert" class="token-line comparison-tokens"><span>Batman Begins</span><strong>[MASK]</strong><span>Inception</span><span>The Odyssey</span></div></div>
+  </div>
+</section>
+
+<section class="slide evidence-slide" data-slide="10" aria-labelledby="title-10" hidden>
+  <header class="slide-heading"><p>II. Mô hình hóa và học biểu diễn chuỗi</p><h1 id="title-10">2.6. Bằng chứng thực nghiệm của SASRec và BERT4Rec</h1></header>
+  <div class="evidence-layout">
+    <div data-evidence="sequence"></div>
+    <aside class="research-copy">
+      <h2>SASRec · Beauty NDCG@10</h2><p class="number-line">0,2547 <span>→</span> 0,3219</p><p>Caser và SASRec ở Table III. Table IV đo riêng default 0,3142 và unshared embedding 0,2437.</p>
+      <h2>BERT4Rec · Beauty NDCG@10</h2><p class="number-line">0,1769 <span>→</span> 0,1862</p><p>Một mask và Cloze ở Table 3, cùng <span data-tex="d=256"></span>.</p>
+      <p class="small muted">SASRec dùng uniform negatives, BERT4Rec dùng popularity sampling. Các chênh lệch trên nằm trong từng paper.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="slide semantic-slide" data-slide="11" aria-labelledby="title-11" hidden>
+  <header class="slide-heading"><p>III. Biểu diễn ngữ nghĩa và Generative Retrieval</p><h1 id="title-11">3.1. Từ Item ID đến Semantic ID</h1></header>
+  <div class="semantic-layout">
+    <div><div class="row-heading"><h2>2 phim trong bộ 3 Batman của Nolan</h2><div class="segmented"><button data-id-mode="atomic" aria-pressed="true">Atomic ID</button><button data-id-mode="semantic" aria-pressed="false">Semantic ID</button></div></div>
+      <div id="semantic-items" class="demo-items" data-items="begins dark"></div>
+      <div id="semantic-codes"><div><span class="atomic-code">8261</span><span class="semantic-code"><b>12</b><b>41</b><i>7</i></span></div><div><span class="atomic-code">3902</span><span class="semantic-code"><b>12</b><b>41</b><i>92</i></span></div></div>
+      <p class="small muted">Mã minh họa. Các prefix học được có thể chia sẻ ngữ nghĩa ở nhiều mức.</p>
+    </div>
+    <div class="research-copy"><h2>Từ embedding đến cấu trúc mã</h2><p>Atomic ID gán một định danh riêng cho mỗi item. Semantic ID dùng chuỗi token mà các item gần nhau trong content space có thể chia sẻ.</p>
+      <h2>Cold-start cần retrieval phù hợp</h2><p>TIGER dùng prefix matching để đưa item mới vào tập ứng viên, phụ thuộc chất lượng mã và chính sách decoding.</p><button class="quiet" data-open-asset="tig5">Xem bằng chứng cold-start · Figure 5 ↗</button></div>
+  </div>
+</section>

@@ -1,0 +1,63 @@
+<section class="slide experiment-slide" data-slide="25" data-experiment aria-labelledby="title-25" hidden>
+  <header class="slide-heading"><p>VI. Đánh giá và thực nghiệm</p><h1 id="title-25">6.3. Thiết lập thực nghiệm nhóm</h1></header>
+  <table class="academic experiment-table" id="experiment-setup"><thead><tr><th>Thành phần</th><th>Thiết lập thực nghiệm</th></tr></thead><tbody>
+    <tr><th>Dataset</th><td data-setup="dataset"></td></tr><tr><th>Preprocessing</th><td data-setup="preprocessing"></td></tr><tr><th>Train / validation / test</th><td data-setup="split"></td></tr>
+    <tr><th>Models</th><td data-setup="models"></td></tr><tr><th>Baselines</th><td data-setup="baselines"></td></tr><tr><th>Hyperparameters</th><td data-setup="hyperparameters"></td></tr>
+    <tr><th>Seeds</th><td data-setup="seeds"></td></tr><tr><th>Compute environment</th><td data-setup="compute"></td></tr>
+  </tbody></table>
+</section>
+
+<section class="slide experiment-slide" data-slide="26" data-experiment aria-labelledby="title-26" hidden>
+  <header class="slide-heading"><p>VI. Đánh giá và thực nghiệm</p><h1 id="title-26">6.4. Kết quả thực nghiệm nhóm</h1></header>
+  <div class="experiment-layout">
+    <div><h2>Benchmark · Ranking metrics</h2><table class="academic experiment-table" id="experiment-benchmark"><thead><tr><th>Mô hình</th><th>K</th><th>HR</th><th>Recall</th><th>NDCG</th><th>MRR</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table>
+      <h2>Nhận xét thực nghiệm</h2><div id="experiment-insights" class="experiment-space"></div></div>
+    <div><h2>Biểu đồ hiệu năng</h2><div id="experiment-chart" class="experiment-space chart-space"></div><p class="small muted">Mean ± SD theo seed</p></div>
+  </div>
+</section>
+
+<section class="slide experiment-slide" data-slide="27" data-experiment aria-labelledby="title-27" hidden>
+  <header class="slide-heading"><p>VI. Đánh giá và thực nghiệm</p><h1 id="title-27">6.5. Efficiency và Error Analysis</h1></header>
+  <h2>Chi phí tính toán</h2>
+  <table class="academic experiment-table" id="experiment-efficiency"><thead><tr><th>Mô hình</th><th>Training time (s)</th><th>Inference latency (ms)</th><th>Peak VRAM (MiB)</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></tbody></table>
+  <h2>Case studies và phân tích lỗi</h2>
+  <table class="academic experiment-table" id="experiment-cases"><thead><tr><th>Case</th><th>Ground truth</th><th>Top-K predictions</th><th>Phân tích lỗi</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></tbody></table>
+</section>
+
+<section class="slide synthesis-slide" data-slide="28" aria-labelledby="title-28" hidden>
+  <header class="slide-heading"><p>VII. Phân tích tổng hợp và kết luận</p><h1 id="title-28">7.1. So sánh 5 phương pháp và các đánh đổi</h1></header>
+  <div id="research-pipeline" class="research-pipeline" aria-label="Thành phần của hệ thống gợi ý"><span data-stage="representation">Representation</span><span data-stage="sequence">Sequence modeling</span><span data-stage="learning">Learning objective</span><span data-stage="inference">Inference / control</span></div>
+  <table class="academic summary-table"><thead><tr><th>Mô hình</th><th>Biểu diễn và điểm can thiệp</th><th>Mục tiêu và suy luận</th><th>Đánh đổi</th></tr></thead><tbody>
+    <tr data-model-row="sas"><th><button class="table-action" data-model="sas">SASRec</button></th><td>Item ID, Transformer causal.</td><td>BCE + negatives. Score từ vị trí cuối.</td><td>Trực tiếp cho next-item. Context causal khi học.</td></tr>
+    <tr data-model-row="bert"><th><button class="table-action" data-model="bert">BERT4Rec</button></th><td>Item ID, encoder 2 chiều.</td><td>Masked CE. Score tại [MASK] cuối.</td><td>Ngữ cảnh 2 phía. Khác phân bố vị trí mask train/test.</td></tr>
+    <tr data-model-row="tiger"><th><button class="table-action" data-model="tiger">TIGER</button></th><td>Semantic ID từ nội dung, RQ-VAE + encoder–decoder.</td><td>Token CE. Sinh mã và tra item.</td><td>Truy hồi theo ngữ nghĩa. Chi phí tokenizer, beam, invalid ID.</td></tr>
+    <tr data-model-row="fen"><th><button class="table-action" data-model="fen">FENRec</button></th><td>Biểu diễn chuỗi từ backbone, 2 tín hiệu học.</td><td>Soft CE + contrastive. Score item.</td><td>Tận dụng dữ liệu thưa. Thêm chi phí train và rủi ro false negatives.</td></tr>
+    <tr data-model-row="cramer"><th><button class="table-action" data-model="cramer">CRAMER</button></th><td>Request encoder và controller trên backbone cố định.</td><td>Predictive loss + KL. Mask theo request.</td><td>Điều khiển ý định hiện thời. Thêm latency và bộ nhớ.</td></tr>
+  </tbody></table>
+  <div class="synthesis-caption"><p id="model-reading" class="figure-instruction" aria-live="polite">Chọn tên mô hình để xác định điểm can thiệp và mở bằng chứng liên quan.</p><button id="model-evidence" class="quiet" data-open-asset="sas4" hidden>Bằng chứng gốc ↗</button></div>
+</section>
+
+<section class="slide gaps-slide" data-slide="29" aria-labelledby="title-29" hidden>
+  <header class="slide-heading"><p>VII. Phân tích tổng hợp và kết luận</p><h1 id="title-29">7.2. Research Gaps và Conclusion</h1></header>
+  <div class="gaps-layout">
+    <div class="gap-lines">
+      <article><h2><button class="table-action" data-gap="sequence">Biểu diễn chuỗi</button></h2><p>Với chuỗi rất dài, chọn ngữ cảnh hữu ích mà vẫn giữ chi phí hợp lý.</p></article>
+      <article><h2><button class="table-action" data-gap="semantic">Truy hồi ngữ nghĩa</button></h2><p>Khai thác hình ảnh và văn bản cho cold-start, đồng thời kiểm soát mã sinh không hợp lệ.</p></article>
+      <article><h2><button class="table-action" data-gap="learning">Học từ dữ liệu thưa</button></h2><p>Mở rộng tín hiệu huấn luyện và đo mức nhiễu do false negatives.</p></article>
+      <article><h2><button class="table-action" data-gap="control">Điều khiển theo yêu cầu</button></h2><p>Đo độ bám yêu cầu mới cùng latency, VRAM và chất lượng xếp hạng.</p></article>
+    </div>
+    <div class="research-copy">
+      <h2>Đề xuất của nhóm · Chưa kiểm chứng</h2>
+      <p>Kết hợp truy hồi Semantic ID, tín hiệu học cho tương tác thưa và điều khiển bằng yêu cầu trên cùng một pipeline.</p>
+      <div class="proposal-flow"><span>Semantic retrieval</span><span>Learning signals</span><span>Request control</span></div>
+      <h2>Thiết kế kiểm chứng</h2><p>Ablation trên cùng split và candidate set. Đo ranking, cold-start, độ bám request, invalid ID và chi phí suy luận.</p>
+      <p class="figure-instruction">Mỗi phương pháp trả lời một câu hỏi thiết kế khác nhau. Chọn cơ chế theo dữ liệu, yêu cầu và ngân sách.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide references-slide" data-slide="30" aria-labelledby="title-30" hidden>
+  <header class="slide-heading"><p>VII. Phân tích tổng hợp và kết luận</p><h1 id="title-30">Tài liệu tham khảo &amp; Q&amp;A</h1></header>
+  <ol id="references-list"></ol>
+  <div class="reference-jumps"><button class="quiet" data-jump="06">Kiến trúc ↗</button><button class="quiet" data-jump="13">Cơ chế ↗</button><button class="quiet" data-jump="22">Bằng chứng ↗</button><button class="quiet" data-jump="24">Protocol ↗</button><button class="quiet" data-jump="28">So sánh ↗</button></div>
+</section>

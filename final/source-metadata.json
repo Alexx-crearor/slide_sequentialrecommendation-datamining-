@@ -1,0 +1,740 @@
+{
+  "slides": {
+    "10": {
+      "title": "2.6. Bằng chứng thực nghiệm của SASRec và BERT4Rec",
+      "paper": "sas",
+      "page": 7,
+      "old": 11,
+      "time": "45 giây",
+      "doc": "t.lu2til3qf28z",
+      "locator": "SASRec Tables III–IV và BERT4Rec Tables 2–3.",
+      "notes": [
+        "SASRec so với Caser trong Table III. Chuyển Table IV để kiểm tra shared embedding, PE, residual và dropout.",
+        "BERT4Rec tăng NDCG@10 trên Beauty từ one-mask sang Cloze. Dùng zoom theo nhóm dataset khi được hỏi.",
+        "Candidate negatives khác nhau. Sau nhánh biểu diễn chuỗi, đặt câu hỏi đổi biểu diễn của item có giúp truy hồi hay không."
+      ],
+      "assets": [
+        "sas3",
+        "sas4",
+        "bert2",
+        "bert3"
+      ],
+      "inDefaultFlow": true
+    },
+    "11": {
+      "title": "3.1. Từ Item ID đến Semantic ID",
+      "paper": "tiger",
+      "page": 8,
+      "old": 12,
+      "time": "25 giây",
+      "doc": "t.u1sgo8ayy10z",
+      "locator": "TIGER §3.1 và Figure 5. Các giá trị trên slide là mã minh họa.",
+      "notes": [
+        "Giới thiệu Batman Begins và The Dark Knight. Nhấn P để căn các token chung 12 và 41.",
+        "Prefix tương đồng được học từ mô tả phim. Dẫn sang RQ-VAE để giải thích cách tạo mã."
+      ],
+      "media": [
+        "begins",
+        "dark"
+      ],
+      "assets": [
+        "tig5"
+      ],
+      "inDefaultFlow": true
+    },
+    "12": {
+      "title": "3.2. TIGER — RQ-VAE và Semantic ID",
+      "paper": "tiger",
+      "page": 4,
+      "old": 13,
+      "time": "45 giây",
+      "doc": "t.eiyg0a1z3mkp",
+      "locator": "Figure 3, §3.1 (trang 4–5) và §4 (Sentence-T5). Mã (7, 1, 4) nằm trên hình. Token 0 là ví dụ phân giải trùng.",
+      "notes": [
+        "Sentence-T5 nhận văn bản ghép từ thông tin item như tiêu đề, thương hiệu, giá và danh mục. DNN Encoder xử lý embedding đó.",
+        "Bấm codebook 1, 2 rồi 3. Ở mỗi mức, chọn vector gần residual hiện tại nhất rồi trừ vector vừa chọn. Hình đánh chỉ số mức từ 0.",
+        "Tổng 3 vector quay về decoder để tái tạo embedding. 3 chỉ số tạo bộ mã. Sau khi huấn luyện, TIGER nối token phân giải những bộ mã trùng nhau.",
+        "Dùng bộ mã vừa tạo để dẫn sang sinh Semantic ID ở slide 13."
+      ],
+      "inDefaultFlow": true
+    },
+    "13": {
+      "title": "3.3. TIGER — Generative Retrieval",
+      "paper": "tiger",
+      "page": 3,
+      "old": 14,
+      "time": "45 giây",
+      "doc": "t.eiyg0a1z3mkp",
+      "locator": "Figures 1–2 và §3.2. Ví dụ beam width 2, mã cố định 3 token.",
+      "notes": [
+        "Nhấn P từng lần. 2 phim đã xem đi vào encoder dưới dạng mã. Decoder chấm token tiếp theo theo prefix đã sinh.",
+        "Điểm cả nhánh là tích xác suất token. Mã thắng (12,41,55) tra ra The Dark Knight Rises trong danh mục minh họa.",
+        "Chuyển sang ablation cách tạo ID."
+      ],
+      "assets": [
+        "tig1",
+        "tig2"
+      ],
+      "inDefaultFlow": true
+    },
+    "14": {
+      "title": "3.4. TIGER — Thực nghiệm và vai trò Semantic ID",
+      "paper": "tiger",
+      "page": 7,
+      "old": 15,
+      "time": "45 giây",
+      "doc": "t.eiyg0a1z3mkp",
+      "locator": "Tables 1–2 và Figures 5–6. Beauty NDCG@5 theo protocol TIGER.",
+      "notes": [
+        "Nêu chênh lệch Beauty và đổi tập dữ liệu để đọc đúng cột. Table 2 giữ kiến trúc và thay cách tạo ID.",
+        "Mở Figures 5–6 khi hỏi về cold-start hoặc invalid IDs. Beam search phụ thuộc kích thước beam và danh mục mã hợp lệ.",
+        "Chuyển từ cách biểu diễn item sang cách tận dụng tín hiệu huấn luyện."
+      ],
+      "assets": [
+        "tigT1",
+        "tigT2",
+        "tig5",
+        "tig6"
+      ],
+      "inDefaultFlow": true
+    },
+    "15": {
+      "title": "4.1. FENRec — 2 nguồn tín hiệu huấn luyện",
+      "paper": "fen",
+      "page": 3,
+      "old": 16,
+      "time": "35 giây",
+      "doc": "t.ru0szrhuy3op",
+      "locator": "Figure 3 và Table 2, 2 cải tiến huấn luyện.",
+      "notes": [
+        "Một người dùng chỉ có ít tương tác. Nhấn P từng bước để thấy prefix đi vào encoder và 2 hướng đóng góp vào loss.",
+        "Nhánh trên dùng thêm các tương tác tiếp theo trong tập train. Nhánh dưới mix các negative để tạo tín hiệu khó hơn.",
+        "Dẫn sang phân phối nhãn mềm trước khi giải thích cách tạo hard negative."
+      ],
+      "assets": [
+        "fen3",
+        "fenT2"
+      ],
+      "inDefaultFlow": true
+    },
+    "16": {
+      "title": "4.2. FENRec — Time-Dependent Soft Labeling",
+      "paper": "fen",
+      "page": 1,
+      "old": 17,
+      "time": "45 giây",
+      "doc": "t.ru0szrhuy3op",
+      "locator": "Figure 1 (trang 1), mục Time-Dependent Soft Labeling và Eqs. (6)–(8) (trang 4). Ví dụ dùng 3 target phân biệt của User 1.",
+      "notes": [
+        "Dùng lịch sử The Dark Knight và Inception để dẫn vào 3 phim kế tiếp trong tập train.",
+        "Chuyển sang Hard Labels để thấy toàn bộ xác suất tập trung vào target đầu. Quay về Soft Labels và đặt gamma 0,5 để đọc đúng 4/7, 2/7, 1/7.",
+        "Kéo gamma lên để phân phối phẳng hơn. Window dùng tối đa 3 target sau prefix, chỉ trong tập train. Loss lấy cross-entropy trên phân phối nhãn đã chuẩn hóa.",
+        "Chuyển từ mở rộng nhãn sang tổng hợp negative khó ở slide 17."
+      ],
+      "inDefaultFlow": true
+    },
+    "17": {
+      "title": "4.3. FENRec — Enduring Hard Negatives",
+      "paper": "fen",
+      "page": 4,
+      "old": 18,
+      "time": "50 giây",
+      "doc": "t.ru0szrhuy3op",
+      "locator": "Figure 2, Eqs. (9)–(16) và Experimental Setup.",
+      "notes": [
+        "Giải thích 3 histogram Beauty ở epoch 5, 25, 50. Đây là inner product đo được sau các giai đoạn train; hard negatives được thêm sau warm-up 20 epoch.",
+        "Nhấn P hoặc kéo λ. Chuẩn hóa 2 vector, mix, chuẩn hóa lại và nhân norm của negative. So sánh tích vô hướng với anchor.",
+        "Stop-gradient chặn nhánh negative tổng hợp. Eq. (16) ghép soft CE và contrastive loss 2 chiều. Chuyển sang ablation S/N."
+      ],
+      "assets": [
+        "fen2"
+      ],
+      "inDefaultFlow": true
+    },
+    "18": {
+      "title": "4.4. FENRec — Benchmark và Ablation",
+      "paper": "fen",
+      "page": 6,
+      "old": 19,
+      "time": "40 giây",
+      "doc": "t.lu2til3qf28z",
+      "locator": "Tables 1–3 và Figure 4. Full ranking trong Experimental Setup.",
+      "notes": [
+        "Chỉ benchmark Beauty, sau đó chọn Beauty hoặc Yelp trong ablation. S bỏ soft labels. N bỏ enduring negatives.",
+        "Mức giảm phụ thuộc dataset. Figure 4 phân tầng theo độ dài chuỗi và Table 2 kiểm tra phối hợp với CL4SRec/DuoRec.",
+        "Đặt câu hỏi liệu lịch sử một mình có đủ khi người dùng vừa thay đổi mục đích."
+      ],
+      "assets": [
+        "fenT1",
+        "fenT3",
+        "fen4",
+        "fenT2"
+      ],
+      "inDefaultFlow": true
+    },
+    "19": {
+      "title": "5.1. Khi yêu cầu tức thời khác với lịch sử",
+      "paper": "cramer",
+      "page": 3,
+      "old": 20,
+      "time": "35 giây",
+      "doc": "t.col9tw8noej8",
+      "locator": "§3.1, Eq. (1) (trang 3). Danh sách poster và thứ hạng do nhóm chọn để giải thích tình huống.",
+      "media": [
+        "inception",
+        "fight",
+        "hollywood",
+        "dark",
+        "begins",
+        "rises",
+        "titanic",
+        "godfather",
+        "godfather2",
+        "odyssey",
+        "infinity",
+        "endgame",
+        "forrest",
+        "fellowship",
+        "return"
+      ],
+      "notes": [
+        "Đọc yêu cầu hiện tại và chỉ vào 3 phim người dùng từng xem. Giữ chuỗi lịch sử trên màn hình.",
+        "Chuyển History-only → Request-aware. Cùng lịch sử, yêu cầu bổ sung tín hiệu về mục đích của lượt gợi ý hiện tại.",
+        "Công thức chọn item có điểm cao nhất. Top-3 trên slide là kịch bản minh họa.",
+        "Giữ nguyên câu yêu cầu khi chuyển sang kiến trúc CRAMER ở slide 20."
+      ],
+      "inDefaultFlow": true
+    },
+    "20": {
+      "title": "5.2. CRAMER — Kiến trúc tổng thể",
+      "paper": "cramer",
+      "page": 5,
+      "old": 21,
+      "time": "45 giây",
+      "doc": "t.pdp7psncrneg",
+      "locator": "CRAMER Figure 1, §3.3–3.4. Controller học, backbone cố định.",
+      "notes": [
+        "Nhắc lại yêu cầu phim ở slide trước. Nhấn P từng bước để truyền tín hiệu qua encoder, projection, vector gate, mask và backbone.",
+        "Chỉ các tham số được điều khiển. Trọng số hiệu dụng theo request là kết quả áp mask lên trọng số gốc cố định.",
+        "Chuyển sang ma trận 3 × 3 để phân biệt ngân sách gate và mật độ phần tử."
+      ],
+      "assets": [
+        "cram1"
+      ],
+      "inDefaultFlow": true
+    },
+    "21": {
+      "title": "5.3. CRAMER — Request-Aware Masking",
+      "paper": "cramer",
+      "page": 4,
+      "old": 22,
+      "time": "50 giây",
+      "doc": "t.pdp7psncrneg",
+      "locator": "§3.2–3.4, Eqs. (6)–(8) (trang 4–5), Eqs. (A.5)–(A.6) (trang 14). Ma trận 3 × 3 là ví dụ tự xây dựng.",
+      "notes": [
+        "Controller chiếu embedding của yêu cầu thành logits. Ngân sách k áp dụng cho vector gate của toàn bộ tập ma trận được điều khiển.",
+        "Từ mặc định 4/6 gate và 4/9 phần tử được giữ, bật hàng 2 rồi quan sát 5/6 gate và 6/9 phần tử. Mỗi ô hoạt động khi cả gate hàng và cột đều bật.",
+        "Trong huấn luyện, Gumbel–Top-k tạo mask cứng ở forward. Ở inference, dùng Top-k xác định. Backbone đóng băng. KL dùng Bernoulli xấp xỉ cho regularization.",
+        "Sau khi hiểu phép mask, đánh giá chất lượng và chi phí qua các bảng gốc ở slide 22."
+      ],
+      "inDefaultFlow": true
+    },
+    "22": {
+      "title": "5.4. CRAMER — Chất lượng và chi phí điều khiển",
+      "paper": "cramer",
+      "page": 7,
+      "old": 23,
+      "time": "40 giây",
+      "doc": "t.kbup4fqn8sbe",
+      "locator": "Tables 1–3, 6–7; Figures 2–3; §4.2–4.5.",
+      "notes": [
+        "Chỉ Table 1 và nêu 41/48 so sánh với baseline mạnh nhất sau hiệu chỉnh BH. Con số đếm số thiết lập có ý nghĩa thống kê.",
+        "Table 2 báo baseline SASRec và phần tăng thêm của controller. Table 6 báo chi phí cho BERT4Rec. Có thể mở hình drop ratio khi được hỏi.",
+        "Dẫn sang cách đọc các metric và vì sao số liệu giữa paper cần cùng protocol."
+      ],
+      "assets": [
+        "cramT1",
+        "cramT2",
+        "cramT3",
+        "cram2",
+        "cram3",
+        "cramT6",
+        "cramT7"
+      ],
+      "inDefaultFlow": true
+    },
+    "23": {
+      "title": "6.1. Evaluation Metrics",
+      "paper": "tiger",
+      "page": 5,
+      "old": 24,
+      "time": "40 giây",
+      "doc": "t.2jg3f636l45z",
+      "locator": "Single-target HR, Recall, NDCG và RR; TIGER §4 và CRAMER §4.1.",
+      "notes": [
+        "Ở rank 3, K=5, đọc lần lượt 1, 1, 0,5 và 1/3. RR áp dụng cho một mẫu, MRR là trung bình trên tập đánh giá.",
+        "Nhấn P từng lần để so sánh rank 5 với 1 rồi hạ cutoff. Có thể kéo trực tiếp Titanic.",
+        "Dẫn sang dataset và protocol để giải thích candidate set."
+      ],
+      "inDefaultFlow": true
+    },
+    "24": {
+      "title": "6.2. Dataset và Evaluation Protocol",
+      "paper": "tiger",
+      "page": 15,
+      "old": 25,
+      "time": "30 giây",
+      "doc": "t.ze89q3t8gvo9",
+      "locator": "TIGER Appendix C, SASRec §IV-A, BERT4Rec §4.1, FENRec Experimental Setup, CRAMER §4.1–4.2.",
+      "notes": [
+        "Giới thiệu thống kê TIGER sau lọc. Nhấn P hoặc đổi Full/Sampled để minh họa train, validation, test theo thời gian và tập ứng viên.",
+        "Beauty là tên danh mục. Phiên bản, lọc và candidate set thay đổi cách đọc metric. Nếu có thực nghiệm nhóm, dẫn sang 25. Nếu chưa, chuyển sang 28."
+      ],
+      "assets": [
+        "tigT6"
+      ],
+      "inDefaultFlow": true
+    },
+    "25": {
+      "title": "6.3. Thiết lập thực nghiệm nhóm",
+      "paper": null,
+      "page": 0,
+      "old": 26,
+      "time": "30 giây",
+      "doc": "t.eyh3w21oow5c",
+      "locator": "Khung của nhóm · Thiết lập thực nghiệm.",
+      "notes": [
+        "Khi có dữ liệu, nêu dataset, split, baselines, hyperparameters, seeds và môi trường. Dẫn sang kết quả của chính protocol này."
+      ],
+      "inDefaultFlow": false
+    },
+    "26": {
+      "title": "6.4. Kết quả thực nghiệm nhóm",
+      "paper": null,
+      "page": 0,
+      "old": 27,
+      "time": "50 giây",
+      "doc": "t.eyh3w21oow5c",
+      "locator": "Khung của nhóm · Kết quả thực nghiệm.",
+      "notes": [
+        "Khi có dữ liệu, nêu benchmark cùng cutoff và biến động theo seed. Chuyển sang chi phí và lỗi."
+      ],
+      "inDefaultFlow": false
+    },
+    "27": {
+      "title": "6.5. Efficiency và Error Analysis",
+      "paper": null,
+      "page": 0,
+      "old": 28,
+      "time": "40 giây",
+      "doc": "t.eyh3w21oow5c",
+      "locator": "Khung của nhóm · Hiệu quả và phân tích lỗi.",
+      "notes": [
+        "Khi có dữ liệu, đọc chi phí và một case cụ thể với ground truth. Chuyển sang tổng hợp 5 phương pháp."
+      ],
+      "inDefaultFlow": false
+    },
+    "28": {
+      "title": "7.1. So sánh 5 phương pháp và các đánh đổi",
+      "paper": "survey",
+      "page": 11,
+      "old": "29–30",
+      "time": "40 giây",
+      "doc": "t.i2oj99ygobz8",
+      "locator": "Tổng hợp nhóm và evidence gốc của từng model.",
+      "notes": [
+        "Chọn tên từng model nếu muốn chỉ điểm can thiệp. Biểu diễn, sequence modeling, tín hiệu học và inference/control có thể phối hợp.",
+        "SASRec và BERT4Rec đổi cách học ngữ cảnh, TIGER đổi mã và retrieval, FENRec đổi tín hiệu học, CRAMER đổi cách điều khiển.",
+        "Bằng chứng gốc nằm sau liên kết của từng model. Dẫn sang câu hỏi nghiên cứu và đề xuất của nhóm."
+      ],
+      "assets": [
+        "sas4",
+        "bert3",
+        "tigT2",
+        "fenT1",
+        "fenT3",
+        "cram2"
+      ],
+      "inDefaultFlow": true
+    },
+    "29": {
+      "title": "7.2. Research Gaps và Conclusion",
+      "paper": "survey",
+      "page": 11,
+      "old": "31–32",
+      "time": "40 giây",
+      "doc": "t.eqtlhejs9zv9",
+      "locator": "Survey: phần xu hướng. TIGER Appendix E và CRAMER §4.3–4.4.",
+      "notes": [
+        "Kết nối 4 trục với các khoảng trống: chuỗi dài, multimodal/cold-start, sparse data và kiểm soát ý định với chi phí.",
+        "Nêu ý tưởng của nhóm như giả thuyết. Đề xuất ablation trên cùng split và metric, có đo chất lượng, độ bám request và hiệu quả.",
+        "Kết luận rằng lựa chọn cơ chế tùy yêu cầu và dữ liệu. Mời câu hỏi."
+      ],
+      "assets": [
+        "tig6",
+        "cramT2"
+      ],
+      "inDefaultFlow": true
+    },
+    "30": {
+      "title": "Tài liệu tham khảo & Q&A",
+      "paper": null,
+      "page": 0,
+      "old": 33,
+      "time": "15 giây",
+      "doc": "t.hwnaufi7zj3b",
+      "locator": "Sáu tài liệu dùng trong bài, ghi phiên bản PDF.",
+      "notes": [
+        "Kết thúc và mời câu hỏi. Dùng liên kết đến kiến trúc, cơ chế, bằng chứng, protocol hoặc so sánh theo câu hỏi."
+      ],
+      "inDefaultFlow": true
+    },
+    "01": {
+      "title": "Sequential Recommendation",
+      "paper": "survey",
+      "page": 1,
+      "old": 1,
+      "time": "15 giây",
+      "doc": "t.0",
+      "locator": "Bìa V2 Final và Survey §1.",
+      "notes": [
+        "Giới thiệu Nhóm 1 môn Khai phá dữ liệu. Chỉ vào 3 phim đã xem và hỏi phim nào có thể xuất hiện tiếp theo.",
+        "Chuyển sang slide 02 để thử đảo thứ tự lịch sử."
+      ],
+      "media": [
+        "begins",
+        "dark",
+        "inception"
+      ],
+      "inDefaultFlow": true
+    },
+    "02": {
+      "title": "1.1. Gợi ý tuần tự khác gì gợi ý thông thường?",
+      "paper": "survey",
+      "page": 4,
+      "old": 2,
+      "time": "35 giây",
+      "doc": "t.4m8f4vvxrat",
+      "locator": "§3.1 · Bài toán gợi ý tuần tự. Demo phim dùng thể loại và trọng số ưu tiên lượt xem gần nhất.",
+      "media": [
+        "infinity",
+        "godfather",
+        "dark",
+        "godfather2",
+        "return",
+        "begins",
+        "rises",
+        "fellowship",
+        "endgame",
+        "odyssey",
+        "hollywood",
+        "forrest",
+        "inception",
+        "fight",
+        "titanic"
+      ],
+      "notes": [
+        "Chỉ vào các phim đã chọn. Đảo thứ tự để thứ hạng thay đổi dù tập phim đã xem giữ nguyên.",
+        "Ở lần nhấn P tiếp theo, thêm một phim. Nhấn P thêm lần nữa để bỏ phim đầu tiên.",
+        "Chuyển sang công thức ở slide 03 với chính lịch sử đang hiển thị.",
+        "Chuyển sang ký hiệu lịch sử và target ở slide 03."
+      ],
+      "inDefaultFlow": true
+    },
+    "03": {
+      "title": "1.2. Phát biểu bài toán gợi ý tuần tự",
+      "paper": "survey",
+      "page": 4,
+      "old": 3,
+      "time": "35 giây",
+      "doc": "t.gwre259lohv4",
+      "locator": "Google Docs §1.2 và Survey §3.1. Định nghĩa người dùng, danh mục, lịch sử theo thứ tự, next-item và Top-K.",
+      "notes": [
+        "Định nghĩa tập người dùng và danh mục phim. Chỉ vào từng phim khi đọc i₁, i₂, …, iₜ. Nhấn P từng lần để nối lịch sử, danh mục và kết quả.",
+        "Argmax chọn phim đứng đầu. Top-K lấy K phim có xác suất dự đoán cao nhất. Demo dùng cùng lịch sử và bảng điểm minh họa ở slide 02."
+      ],
+      "inDefaultFlow": true
+    },
+    "04": {
+      "title": "1.3. Thách thức và hướng tiếp cận",
+      "paper": "survey",
+      "page": 11,
+      "old": "4–5",
+      "time": "35 giây",
+      "doc": "t.v7zu05gfj8wg",
+      "locator": "Google Docs §1.3–1.4 và §2.5. Survey §3–4.",
+      "notes": [
+        "Mỗi hàng nối 1 thách thức trong mục 1.3 với RQ trong mục 1.4, rồi đến hướng tiếp cận và bài báo từ mục 2.5.",
+        "Nhấn P từng lần để làm nổi từng hàng. FENRec ghi năm xuất bản AAAI 2025, bản preprint ra năm 2024.",
+        "Dẫn sang attention để giải thích mối liên hệ giữa các phim trong chuỗi."
+      ],
+      "external": [
+        [
+          "Google Docs · 1.4 Mục tiêu và phạm vi",
+          "https://docs.google.com/document/d/1toAbA-w22cNLk0FYo-sz8KBKMz7Bu5Vegp_NgoDzqjY/edit?tab=t.k1xpat6yc545"
+        ],
+        [
+          "Google Docs · 2.5 Định vị các paper",
+          "https://docs.google.com/document/d/1toAbA-w22cNLk0FYo-sz8KBKMz7Bu5Vegp_NgoDzqjY/edit?tab=t.45rm8idjo8kl"
+        ]
+      ],
+      "inDefaultFlow": true
+    },
+    "05": {
+      "title": "2.1. Self-Attention",
+      "paper": "sas",
+      "page": 3,
+      "old": 6,
+      "time": "40 giây",
+      "doc": "t.dcfvvai3ok9",
+      "locator": "SASRec §III-B và BERT4Rec §3.3. Ma trận dùng số minh họa từng phép tính.",
+      "notes": [
+        "Nói về Q, K và V. Nhấn P lần lượt để tính tích vô hướng, chia tỉ lệ, mask, softmax, nhân với Value và cộng thành vector mới.",
+        "Chỉ vào hàng query 3. Causal gán vị trí 4 thành −∞, rồi softmax biến thành 0. Thử Bidirectional để đối chiếu.",
+        "Chuyển sang SASRec để nhận ra chính các cạnh causal trong Figure 1."
+      ],
+      "external": [
+        [
+          "3Blue1Brown · Minh họa attention bằng vòng tròn",
+          "https://www.youtube.com/watch?v=eMlx5fFNoYc&t=271s"
+        ]
+      ],
+      "inDefaultFlow": true
+    },
+    "06": {
+      "title": "2.2. SASRec — Kiến trúc mô hình",
+      "paper": "sas",
+      "page": 1,
+      "old": 7,
+      "time": "45 giây",
+      "doc": "t.jo6ojdtn5m6w",
+      "locator": "Figure 1 (trang 1), §III-A–D và Eq. (6) (trang 3–4). Công thức attention viết mask cộng tường minh.",
+      "notes": [
+        "Đi từ A lên C. Cộng embedding item và vị trí, rồi chỉ vào các mũi tên causal từ trái sang phải.",
+        "FFN áp dụng cùng phép biến đổi ở từng vị trí. Paper đặt LayerNorm trước sublayer, thêm dropout và đường residual.",
+        "Figure 1 minh họa huấn luyện với target dịch một bước. Khi suy luận, lấy trạng thái cuối hợp lệ để chấm điểm qua embedding item dùng chung.",
+        "Dẫn sang cách chọn target và tính BCE ở slide 07."
+      ],
+      "inDefaultFlow": true
+    },
+    "07": {
+      "title": "2.3. SASRec — Từ chuỗi xem đến Top‑K",
+      "paper": "sas",
+      "page": 4,
+      "old": 8,
+      "time": "40 giây",
+      "doc": "t.jo6ojdtn5m6w",
+      "locator": "SASRec §III-D–E, Eqs. (6)–(7). Ví dụ dùng chuỗi phim và vector minh họa.",
+      "notes": [
+        "Nhấn P từng lần để đọc input, dịch phim kế tiếp vào hàng positive và lấy mẫu negative ở từng vị trí.",
+        "Chỉ vào BCE. Khi inference, dùng state cuối để chấm điểm 5 phim, rồi nhấn P thêm một lần để sắp theo score.",
+        "Chuyển sang BERT4Rec để giới thiệu cách xây dựng training target khác."
+      ],
+      "inDefaultFlow": true
+    },
+    "08": {
+      "title": "2.4. BERT4Rec — Bidirectional và Cloze Learning",
+      "paper": "bert",
+      "page": 3,
+      "old": 9,
+      "time": "50 giây",
+      "doc": "t.k5946wsdnp2s",
+      "locator": "Figure 1(a–b), §3.4–3.5, masked CE và [MASK] cuối.",
+      "notes": [
+        "Nhấn P từng bước để một item rời chuỗi đến vùng ground truth. 2 phía truyền context vào vị trí bị che và loss tính tại vị trí đó.",
+        "Inference giữ observed history và nối mask mới. Nhấn một item để giải thích vị trí masking khác. Slide dùng một mask cho dễ nhìn, paper random mask nhiều vị trí.",
+        "Chuyển sang bảng so sánh để tổng kết điểm khác nhau giữa 2 objective."
+      ],
+      "assets": [
+        "bert1"
+      ],
+      "inDefaultFlow": true
+    },
+    "09": {
+      "title": "2.5. So sánh SASRec và BERT4Rec",
+      "paper": "bert",
+      "page": 6,
+      "old": 10,
+      "time": "35 giây",
+      "doc": "t.z6y8y08higjh",
+      "locator": "SASRec §III và BERT4Rec §3.3–3.5.",
+      "notes": [
+        "Đọc 2 hàng training target và inference. Nhấn P để đặt 2 đường context cạnh nhau.",
+        "BERT4Rec học context 2 phía khi khôi phục item đã che. Khi dự đoán item mới, chỉ có lịch sử đã quan sát.",
+        "Chuyển sang benchmark và ablation trong từng protocol."
+      ],
+      "inDefaultFlow": true
+    }
+  },
+  "papers": {
+    "survey": [
+      "Liwei Pan, Weike Pan, Meiyan Wei, Hongzhi Yin và Zhong Ming. A Survey on Sequential Recommendation. arXiv v2, 2025.",
+      "papers/survey.pdf"
+    ],
+    "sas": [
+      "Wang-Cheng Kang và Julian McAuley. Self-Attentive Sequential Recommendation. IEEE ICDM, 2018.",
+      "papers/sas4rec.pdf"
+    ],
+    "tiger": [
+      "Shashank Rajput, Nikhil Mehta, Anima Singh, Raghunandan Keshavan, Trung Vu, Lukasz Heldt, Lichan Hong, Yi Tay, Vinh Q. Tran, Jonah Samost, Maciej Kula, Ed H. Chi và Maheswaran Sathiamoorthy. Recommender Systems with Generative Retrieval. NeurIPS, 2023.",
+      "papers/tiger.pdf"
+    ],
+    "fen": [
+      "Yu-Hsuan Huang, Ling Lo, Hongxia Xie, Hong-Han Shuai và Wen-Huang Cheng. Future Sight and Tough Fights: Revolutionizing Sequential Recommendation with FENRec. AAAI, 2025. Bản PDF arXiv v4.",
+      "papers/fen4rec.pdf"
+    ],
+    "cramer": [
+      "Zhiyuan Julian Su, Naihe Feng, Zhen Luther Qin và Ga Wu. CRAMER: Control via Request-Aware Masking for Editing Recommenders. arXiv v2, 2026.",
+      "papers/cramer.pdf"
+    ],
+    "bert": [
+      "Fei Sun, Jun Liu, Jian Wu, Changhua Pei, Xiao Lin, Wenwu Ou và Peng Jiang. BERT4Rec: Sequential Recommendation with Bidirectional Encoder Representations from Transformer. ACM CIKM, 2019.",
+      "papers/bert4rec.pdf"
+    ]
+  },
+  "arxiv": {
+    "survey": "2412.12770v2",
+    "sas": "1808.09781v1",
+    "bert": "1904.06690v1",
+    "tiger": "2305.05065v3",
+    "fen": "2412.11589v4",
+    "cramer": "2608.25370v2"
+  },
+  "originalAssets": {
+    "survey5": [
+      "survey",
+      11,
+      "Figure 5 · Taxonomy gốc"
+    ],
+    "sas3": [
+      "sas",
+      7,
+      "Table III · Benchmark"
+    ],
+    "sas4": [
+      "sas",
+      8,
+      "Table IV · Ablation"
+    ],
+    "bert1": [
+      "bert",
+      3,
+      "Figure 1 · Kiến trúc và ngữ cảnh"
+    ],
+    "bert2": [
+      "bert",
+      7,
+      "Table 2 · Benchmark"
+    ],
+    "bert3": [
+      "bert",
+      7,
+      "Table 3 · Bidirection và Cloze"
+    ],
+    "tig1": [
+      "tiger",
+      1,
+      "Figure 1 · Generative retrieval"
+    ],
+    "tig2": [
+      "tiger",
+      3,
+      "Figure 2 · Tokenizer và encoder–decoder"
+    ],
+    "tigT1": [
+      "tiger",
+      7,
+      "Table 1 · Benchmark"
+    ],
+    "tigT2": [
+      "tiger",
+      8,
+      "Table 2 · Cách tạo ID"
+    ],
+    "tig5": [
+      "tiger",
+      8,
+      "Figure 5 · Cold-start"
+    ],
+    "tig6": [
+      "tiger",
+      16,
+      "Figure 6 · Invalid IDs"
+    ],
+    "tigT6": [
+      "tiger",
+      15,
+      "Table 6 · Dataset statistics"
+    ],
+    "fen2": [
+      "fen",
+      2,
+      "Figure 2 · Phân phối similarity"
+    ],
+    "fen3": [
+      "fen",
+      3,
+      "Figure 3 · 2 nhánh học"
+    ],
+    "fenT1": [
+      "fen",
+      5,
+      "Table 1 · Benchmark"
+    ],
+    "fenT2": [
+      "fen",
+      6,
+      "Table 2 · Khả năng kết hợp contrastive"
+    ],
+    "fenT3": [
+      "fen",
+      6,
+      "Table 3 · Ablation S/N"
+    ],
+    "fen4": [
+      "fen",
+      7,
+      "Figure 4 · Độ dài chuỗi"
+    ],
+    "cram1": [
+      "cramer",
+      5,
+      "Figure 1 · Request-aware gating"
+    ],
+    "cramT1": [
+      "cramer",
+      7,
+      "Table 1 · Kết quả qua 4 domain"
+    ],
+    "cramT2": [
+      "cramer",
+      8,
+      "Table 2 · Efficiency (SASRec)"
+    ],
+    "cramT3": [
+      "cramer",
+      9,
+      "Table 3 · ReDial và romance"
+    ],
+    "cram2": [
+      "cramer",
+      8,
+      "Figure 2 · Độ nhạy theo drop ratio"
+    ],
+    "cram3": [
+      "cramer",
+      8,
+      "Figure 3 · Request encoder"
+    ],
+    "cramT6": [
+      "cramer",
+      18,
+      "Table 6 · Efficiency (BERT4Rec)"
+    ],
+    "cramT7": [
+      "cramer",
+      19,
+      "Table 7 · Scaling theo kích thước backbone"
+    ]
+  }
+}

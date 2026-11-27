@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "setup": {
+    "dataset": null,
+    "preprocessing": null,
+    "split": null,
+    "models": null,
+    "baselines": null,
+    "hyperparameters": null,
+    "seeds": null,
+    "compute": null
+  },
+  "benchmark": [],
+  "efficiency": [],
+  "cases": [],
+  "insights": []
+}

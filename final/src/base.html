@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sequential Recommendation · Pilot</title>
+  <link rel="stylesheet" href="vendor/katex.min.css">
+  <link rel="stylesheet" href="slides.css">
+  <script src="vendor/katex.min.js" defer></script>
+  <script src="content.js" defer></script>
+  <script src="slides.js" defer></script>
+</head>
+<body>
+<main id="stage" aria-label="Bản trình chiếu Sequential Recommendation">
+  <div id="deck">
+    <section class="slide movie-demo" data-slide="02" aria-labelledby="title-02" hidden>
+      <header class="slide-heading"><h1 id="title-02">1.1. Gợi ý tuần tự khác gì gợi ý thông thường?</h1></header>
+      <div class="movie-demo-top">
+        <section class="film-panel film-panel-history" aria-labelledby="film-chosen"><h2 id="film-chosen">Phim đã chọn</h2><ol id="movie-demo-history"></ol></section>
+        <section class="film-panel film-panel-results" aria-labelledby="film-recommended"><h2 id="film-recommended">Phim được gợi ý</h2><ol id="movie-demo-results" aria-live="polite"></ol></section>
+      </div>
+      <section class="film-pool" aria-label="Danh mục phim"><ul id="movie-demo-pool"></ul></section>
+    </section>
+
+    <section class="slide sas" data-slide="06" aria-labelledby="title-06" hidden>
+      <header class="slide-heading">
+        <p>II. Mô hình hóa và học biểu diễn chuỗi</p>
+        <h1 id="title-06">2.2. SASRec — Kiến trúc mô hình</h1>
+      </header>
+      <div class="sas-layout">
+        <figure class="paper-figure">
+          <div class="interactive-figure" id="sas-figure" data-figure="sas">
+            <img src="assets/sasrec-figure-1.png" alt="Figure 1 của SASRec. Chuỗi huấn luyện đi qua embedding, causal attention và FFN, rồi dự đoán item kế tiếp tại từng vị trí.">
+          </div>
+          <figcaption><span>Figure 1 · Luồng huấn luyện của SASRec</span><button type="button" class="quiet" data-zoom="sas">Phóng to ↗</button></figcaption>
+          <p class="figure-instruction">Chọn một tầng trên hình để theo dõi luồng dữ liệu.</p>
+        </figure>
+        <div class="sas-explanations" aria-label="Các tầng của SASRec">
+          <article class="explanation" data-sas-part="prediction">
+            <h2><button type="button" data-sas="prediction"><span class="part-letter">C</span> Prediction layer</button></h2>
+            <div class="equation" data-tex="r_{i,t}=F_t^{(b)}\,M_i^{\mathsf T}"></div>
+            <p>Ở vị trí cuối hợp lệ, tích vô hướng với embedding item dùng chung cho điểm xếp hạng.</p>
+          </article>
+          <article class="explanation" data-sas-part="attention">
+            <h2><button type="button" data-sas="attention"><span class="part-letter">B</span> Causal self-attention và FFN</button></h2>
+            <div class="equation" data-tex="A=\operatorname{softmax}\!\left(\frac{QK^{\mathsf T}}{\sqrt d}+B\right)V"></div>
+            <p>Mask <span data-tex="B"></span> chặn vị trí tương lai. Point-wise FFN xử lý riêng từng vị trí.</p>
+            <p class="small muted">Mỗi tầng có LayerNorm trước phép biến đổi, dropout và residual.</p>
+          </article>
+          <article class="explanation" data-sas-part="embedding">
+            <h2><button type="button" data-sas="embedding"><span class="part-letter">A</span> Item và position embeddings</button></h2>
+            <div class="equation" data-tex="\widehat E_t=M_{s_t}+P_t"></div>
+            <p>Cộng embedding của item và vị trí để tạo biểu diễn đầu vào cho các block.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide tiger" data-slide="12" aria-labelledby="title-12" hidden>
+      <header class="slide-heading">
+        <p>III. Biểu diễn ngữ nghĩa và Generative Retrieval</p>
+        <h1 id="title-12">3.2. TIGER — RQ-VAE và Semantic ID</h1>
+      </header>
+      <p class="lead">Sentence-T5 mã hóa mô tả phim thành <span data-tex="x"></span>. DNN Encoder tạo residual ban đầu <span data-tex="r_0=E(x)"></span>.</p>
+      <figure class="paper-figure tiger-figure">
+        <div class="interactive-figure" id="tiger-figure" data-figure="tiger">
+          <img src="assets/tiger-figure-3.png" alt="Figure 3 của TIGER. 3 codebook lượng tử hóa residual, chọn lần lượt các mã 7, 1 và 4. Tổng 3 vector được đưa vào DNN Decoder.">
+        </div>
+        <figcaption><span>Figure 3 · Chọn một codebook để lần theo residual.</span><button type="button" class="quiet" data-zoom="tiger">Phóng to ↗</button></figcaption>
+      </figure>
+      <div class="tiger-explanations">
+        <article data-tiger-math><h2>Chọn codeword</h2>
+          <div class="equation" data-tex="c_d=\arg\min_{k}\,\lVert r_d-e_{d,k}\rVert_2"></div>
+          <p>Chọn vector gần residual nhất ở mỗi mức.</p>
+        </article>
+        <article data-tiger-math><h2>Tính residual</h2>
+          <div class="equation" data-tex="r_{d+1}=r_d-e_{d,c_d}"></div>
+          <p>Chuyển phần sai khác sang codebook kế tiếp.</p>
+        </article>
+        <article><h2>Lượng tử và tái tạo</h2>
+          <div class="equation" data-tex="\widehat z=\sum_{d=0}^{2}e_{d,c_d},\quad \widehat x=D(\widehat z)"></div>
+          <p>Cộng các codeword rồi giải mã để tái tạo <span data-tex="x"></span>.</p>
+        </article>
+        <article><h2>Semantic ID</h2>
+          <div class="equation" id="tiger-code" aria-live="polite" data-tex="(7,1,4)\;\longmapsto\;(7,1,4,0)"></div>
+          <p>Token cuối phân biệt các item trùng bộ mã.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="slide fen" data-slide="16" aria-labelledby="title-16" hidden>
+      <header class="slide-heading">
+        <p>IV. Học hiệu quả từ dữ liệu thưa</p>
+        <h1 id="title-16">4.2. FENRec — Time-Dependent Soft Labeling</h1>
+      </header>
+      <div class="fen-film-layout">
+      <div class="fen-film-example"><div><h2>Lịch sử xem phim</h2><div class="demo-items mini" data-items="dark inception"></div></div><div><h2>3 phim kế tiếp trong tập train</h2><div id="fen-film-targets" class="demo-items mini" data-items="titanic begins rises"></div></div></div>
+      <figure class="paper-figure fen-figure">
+        <div class="interactive-figure" id="fen-figure" data-figure="fen">
+          <img src="assets/fenrec-figure-1.png" alt="Figure 1 của FENRec. 2 người dùng có cùng item tiếp theo là băng keo, nhưng 2 tương tác tiếp sau khác nhau. Viền xanh dương bao prefix, viền cam bao target đầu, viền xanh lá bao 3 target.">
+        </div>
+        <figcaption><span>Figure 1 gốc · 2 prefix cùng target đầu, khác các target tiếp sau.</span><button type="button" class="quiet" data-zoom="fen">Phóng to ↗</button></figcaption>
+      </figure>
+      </div>
+      <div class="fen-layout">
+        <div class="fen-explanations">
+          <h2>Trọng số giảm theo khoảng cách đến prefix</h2>
+          <div class="equation" data-tex="p_j=\frac{\gamma^j}{\sum_{k=0}^{m-1}\gamma^k},\qquad j=0,\ldots,m-1,\quad 1\le m\le3"></div>
+          <p><span data-tex="m"></span> là số target có sẵn sau prefix. Khi <span data-tex="\gamma"></span> tăng, phân phối phẳng hơn.</p>
+          <h2>Recommendation loss</h2>
+          <div class="equation" data-tex="\mathcal L'_{\mathrm{rec}}=-\sum_{i=1}^{N} y'_i\log \widehat y_i"></div>
+          <p class="training-note">Training-only · Tạo nhãn từ các tương tác trong tập train.</p>
+        </div>
+        <div class="fen-demo">
+          <div class="row-heading">
+            <h2>Phân phối nhãn · User 1</h2>
+            <div class="segmented" role="group" aria-label="Loại nhãn huấn luyện">
+              <button type="button" data-label-mode="hard">Hard Labels</button>
+              <button type="button" data-label-mode="soft">Soft Labels</button>
+            </div>
+          </div>
+          <div class="label-chart" aria-label="Trọng số nhãn cho 3 target">
+            <div class="bar-row"><span>Titanic</span><div class="bar-track"><i></i></div><output></output></div>
+            <div class="bar-row"><span>Batman Begins</span><div class="bar-track"><i></i></div><output></output></div>
+            <div class="bar-row"><span>The Dark Knight Rises</span><div class="bar-track"><i></i></div><output></output></div>
+          </div>
+          <div class="gamma-control">
+            <label for="gamma">Hệ số <span data-tex="\gamma"></span> <output id="gamma-value" for="gamma">0,50</output></label>
+            <input id="gamma" type="range" min="0" max="1" step="0.05" value="0.5">
+          </div>
+          <p class="small muted fen-mode-text" id="fen-reading" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide movies" data-slide="19" aria-labelledby="title-19" hidden>
+      <header class="slide-heading">
+        <p>V. Gợi ý thích ứng theo yêu cầu</p>
+        <h1 id="title-19">5.1. Khi yêu cầu tức thời khác với lịch sử</h1>
+      </header>
+      <div class="request-strip">
+        <div class="movie-request"><h2>Yêu cầu hôm nay</h2><blockquote data-movie-request></blockquote></div>
+        <div class="request-formula"><div class="equation" data-tex="\widehat i=\arg\max_{i\in\mathcal I} f_\theta(i\mid S_u,q_u)"></div><p><span data-tex="S_u"></span> là lịch sử xem, <span data-tex="q_u"></span> là yêu cầu hiện tại.</p></div>
+      </div>
+      <div class="movie-layout">
+        <section class="movie-history" aria-labelledby="watched">
+          <div class="row-heading"><h2 id="watched">Lịch sử xem phim</h2></div>
+          <ol id="movies-watched" class="poster-line"></ol>
+        </section>
+        <section class="movie-recommendations" aria-labelledby="suggestions">
+          <div class="row-heading">
+            <h2 id="suggestions">Top-3 gợi ý</h2>
+            <div class="segmented" role="group" aria-label="Thông tin dùng để xếp hạng">
+              <button type="button" data-movie-mode="history">History-only</button>
+              <button type="button" data-movie-mode="request">Request-aware</button>
+            </div>
+          </div>
+          <ol id="movies-ranked" class="poster-line"></ol>
+        </section>
+      </div>
+      <p id="movie-reading" class="slide-note" aria-live="polite"></p>
+    </section>
+
+    <section class="slide cramer" data-slide="21" aria-labelledby="title-21" hidden>
+      <header class="slide-heading">
+        <p>V. Gợi ý thích ứng theo yêu cầu</p>
+        <h1 id="title-21">5.3. CRAMER — Request-Aware Masking</h1>
+      </header>
+      <div class="cramer-layout">
+        <div class="cramer-explanations">
+          <article>
+            <h2>Gate logits và ngân sách</h2>
+            <div class="equation" data-tex="z=W_{\mathrm{proj}}e_q+b_{\mathrm{proj}}"></div>
+            <div class="equation" data-tex="k=\left\lceil(1-\rho)d\right\rceil"></div>
+            <p><span data-tex="\rho"></span> là drop ratio. <span data-tex="d"></span> đếm tổng gate và <span data-tex="k"></span> là số gate được giữ.</p>
+          </article>
+          <article>
+            <h2>Chọn gate theo từng yêu cầu</h2>
+            <p><strong>Train</strong> · Gumbel–Top-k, dùng straight-through estimator để truyền gradient.</p>
+            <p><strong>Inference</strong> · Top-k xác định trực tiếp trên logits.</p>
+          </article>
+          <article>
+            <h2>Mục tiêu huấn luyện</h2>
+            <div class="equation" data-tex="\mathcal L=\mathcal L_{\mathrm{predict}}+\frac{\lambda_{\mathrm{KL}}}{d}\operatorname{KL}(Q_\phi\Vert p)"></div>
+            <p>Predictive loss đi cùng KL regularization trên phân phối Bernoulli xấp xỉ.</p>
+            <button class="quiet detail-link" type="button" data-detail="cramer">Chi tiết Gumbel–Top-k và KL ↗</button>
+          </article>
+        </div>
+        <section class="matrix-demo" aria-labelledby="matrix-title">
+          <div class="row-heading"><h2 id="matrix-title">Ví dụ với ma trận 3 × 3</h2></div>
+          <div class="mask-equations">
+            <div class="equation" data-tex="M=rc^{\mathsf T}"></div>
+            <div class="equation" data-tex="W_{\mathrm{eff}}=W\odot M"></div>
+          </div>
+          <div class="matrix-line">
+            <div id="original-grid" class="matrix-panel">
+              <h3>Trọng số gốc <span data-tex="W"></span></h3>
+              <div class="grid-with-gates">
+                <span class="axis-corner" aria-hidden="true"></span>
+                <div id="column-gates" class="gate-line columns" role="group" aria-label="Column gates"></div>
+                <div id="row-gates" class="gate-line rows" role="group" aria-label="Row gates"></div>
+                <div id="original-weights" class="matrix-grid" role="table" aria-label="Ma trận trọng số gốc"></div>
+              </div>
+            </div>
+            <span class="matrix-arrow" aria-hidden="true">→</span>
+            <div class="matrix-panel result-matrix"><h3>Binary mask <span data-tex="M"></span></h3><div id="binary-mask" class="matrix-grid" role="table" aria-label="Ma trận mask nhị phân"></div></div>
+            <span class="matrix-arrow" aria-hidden="true">→</span>
+            <div class="matrix-panel result-matrix"><h3>Trọng số hiệu dụng</h3><div id="effective-weights" class="matrix-grid" role="table" aria-label="Ma trận trọng số hiệu dụng"></div></div>
+          </div>
+          <div class="gate-summary" aria-live="polite">
+            <p>Gate được giữ <strong id="gate-count">4/6</strong><span id="gate-drop"></span></p>
+            <p>Phần tử mask bằng 1 <strong id="mask-count">4/9</strong><span id="mask-drop"></span></p>
+          </div>
+          <p class="matrix-hint">Bật hoặc tắt gate hàng và cột để xem tích ngoài thay đổi.</p>
+          <p class="small muted">Minh họa phép toán với gate tự do. Trong CRAMER, Top-k cố định số gate được giữ.</p>
+        </section>
+      </div>
+    </section>
+
+    <footer class="slide-footer">
+      <button type="button" id="source-button" aria-label="Mở nguồn trích dẫn" title="Nguồn (S)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18H6.5a4.5 4.5 0 0 1 0-9H10m4 0h3.5a4.5 4.5 0 0 1 0 9H14m-6-4.5h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+      <span id="slide-number" aria-hidden="true">02</span>
+    </footer>
+    <div class="deck-navigation" id="deck-navigation" role="navigation" aria-label="Điều khiển trình chiếu">
+      <div class="nav-controls">
+        <button id="prev" type="button" aria-label="Slide trước" title="Slide trước (←)">←</button>
+        <button id="overview" type="button" aria-label="Tổng quan và chuyển tới slide" title="Tổng quan (O)">Tổng quan</button>
+        <button id="notes" type="button" title="Ghi chú (N)">Ghi chú</button>
+        <button id="reset" type="button" title="Đặt lại (R)">Đặt lại</button>
+        <button id="fullscreen" type="button" title="Toàn màn hình (F)">Toàn màn hình</button>
+        <button id="next" type="button" aria-label="Slide sau" title="Slide sau (→)">→</button>
+      </div>
+    </div>
+    <dialog id="overlay" aria-labelledby="overlay-title">
+      <div class="overlay-content">
+        <header class="overlay-heading"><h2 id="overlay-title"></h2><button type="button" id="close-overlay" title="Đóng (Esc)" aria-label="Đóng">×</button></header>
+        <div id="overlay-body"></div>
+      </div>
+    </dialog>
+  </div>
+</main>
+</body>
+</html>

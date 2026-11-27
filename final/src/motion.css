@@ -1,0 +1,127 @@
+/* Motion augments the presentation vocabulary of the base pilot. */
+.motion-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.motion-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 4;
+}
+.motion-trail {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-opacity: .83;
+}
+.motion-figure .motion-trail {
+  stroke-width: 2.3;
+}
+.motion-dot {
+  stroke: white;
+  stroke-width: 1.8;
+}
+.motion-module-outline {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 2.5;
+}
+.motion-shared {
+  position: absolute;
+  z-index: 20;
+  display: block;
+  pointer-events: none;
+  background: white;
+  color: var(--teal-deep);
+}
+
+.tiger-dock {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 53px;
+  margin: 9px 0 7px;
+  color: var(--navy);
+  font-family: KaTeX_Main, "Cambria Math", serif;
+  font-size: 28px;
+}
+.tiger-token {
+  display: inline-grid;
+  width: 41px;
+  height: 42px;
+  place-items: center;
+  border: 2px dashed var(--rule);
+  border-radius: 4px;
+  color: transparent;
+  margin: 0;
+}
+.tiger-token.landed {
+  background: var(--token-fill);
+  border: 2px solid var(--token-stroke);
+  color: var(--navy);
+}
+.tiger-token:last-child { margin-left: 7px; }
+.tiger-flying-token text {
+  fill: var(--navy);
+  font-family: KaTeX_Main, "Cambria Math", serif;
+  font-size: 28px;
+}
+.tiger-explanations article:nth-child(3).is-active,
+.tiger-explanations article:nth-child(4).is-active {
+  background: var(--soft);
+  border-top-color: var(--teal);
+}
+
+.fen.is-distributing .bar-track i {
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--motion-mass, 0));
+  transition: none;
+}
+.fen .bar-row output { font-variant-numeric: tabular-nums; }
+
+.movies.motion-request .movie-request { border-color: var(--teal); }
+.movies.motion-request blockquote { color: var(--teal-deep); }
+#movies-ranked {
+  position: relative;
+  min-height: 427px;
+}
+#movies-ranked.motion-swapping { overflow: clip; }
+#movies-ranked li { position: relative; }
+.movie-rank {
+  position: absolute;
+  z-index: 1;
+  inset: 9px auto auto 9px;
+  min-width: 29px;
+  padding: 2px 7px 3px;
+  background: #ffffffed;
+  color: var(--teal-deep);
+  font-size: 19px;
+  font-weight: 800;
+  text-align: center;
+}
+.movie-rank:empty { visibility: hidden; }
+
+.motion-mask-fill { fill: #007e8944; }
+.motion-mask-front { stroke: #007e89; stroke-width: 4; }
+.motion-mask-sweep[data-active="0"] .motion-mask-fill { fill: #45677644; }
+.motion-mask-sweep[data-active="0"] .motion-mask-front { stroke: #365d6f; }
+.motion-kept-cell {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 3;
+  rx: 4;
+}
+@media (prefers-reduced-motion: reduce) {
+}
+@media print {
+  .motion-control, .motion-overlay, .motion-shared { display: none !important; }
+}
