@@ -19,7 +19,7 @@
         <section class="film-panel film-panel-history" aria-labelledby="film-chosen"><h2 id="film-chosen">Phim đã chọn</h2><ol id="movie-demo-history"></ol></section>
         <section class="film-panel film-panel-results" aria-labelledby="film-recommended"><h2 id="film-recommended">Phim được gợi ý</h2><ol id="movie-demo-results" aria-live="polite"></ol></section>
       </div>
-      <section class="film-pool" aria-label="Danh mục phim"><ul id="movie-demo-pool"></ul></section>
+      <section class="film-pool" aria-label="Kho phim"><header><h2>Kho phim</h2><p>Chọn tối đa 5 phim, rồi kéo để đổi thứ tự xem.</p></header><ul id="movie-demo-pool"></ul></section>
     </section>
 
     <section class="slide sas" data-slide="06" aria-labelledby="title-06" hidden>
@@ -61,7 +61,7 @@
         <p>III. Biểu diễn ngữ nghĩa và Generative Retrieval</p>
         <h1 id="title-12">3.2. TIGER — RQ-VAE và Semantic ID</h1>
       </header>
-      <p class="lead">Sentence-T5 mã hóa mô tả phim thành <span data-tex="x"></span>. DNN Encoder tạo residual ban đầu <span data-tex="r_0=E(x)"></span>.</p>
+      <p class="lead tiger-config"><strong>Cấu hình trong bài báo.</strong> Ghép title + price + brand + category, rồi dùng Sentence-T5 tạo embedding 768 chiều. Encoder qua các lớp 512, 256, 128 đến latent 32 chiều. Lượng tử hóa 3 mức, mỗi codebook có 256 vector 32 chiều.</p>
       <figure class="paper-figure tiger-figure">
         <div class="interactive-figure" id="tiger-figure" data-figure="tiger">
           <img src="assets/tiger-figure-3.png" alt="Figure 3 của TIGER. 3 codebook lượng tử hóa residual, chọn lần lượt các mã 7, 1 và 4. Tổng 3 vector được đưa vào DNN Decoder.">
@@ -86,6 +86,7 @@
           <p>Token cuối phân biệt các item trùng bộ mã.</p>
         </article>
       </div>
+      <div class="tiger-loss"><h2>Loss RQ-VAE</h2><div class="equation" data-tex="\mathcal L=\lVert x-\widehat x\rVert_2+\sum_{d=0}^{2}\left(\lVert\operatorname{sg}[r_d]-e_{d,c_d}\rVert_2+\beta\lVert r_d-\operatorname{sg}[e_{d,c_d}]\rVert_2\right)"></div><p><span data-tex="\operatorname{sg}"></span> chặn gradient. Bài báo dùng <span data-tex="\beta=0.25"></span>.</p></div>
     </section>
 
     <section class="slide fen" data-slide="16" aria-labelledby="title-16" hidden>
@@ -95,7 +96,8 @@
       </header>
       <div class="fen-film-layout">
       <div class="fen-film-example"><div><h2>Lịch sử xem phim</h2><div class="demo-items mini" data-items="dark inception"></div></div><div><h2>3 phim kế tiếp trong tập train</h2><div id="fen-film-targets" class="demo-items mini" data-items="titanic begins rises"></div></div></div>
-      <figure class="paper-figure fen-figure">
+      <div class="fen-label-key"><p><strong>Hard Label</strong> gán 100% cho phim kế tiếp.</p><p><strong>Soft Label</strong> chia trọng số cho các phim tiếp sau, giảm theo khoảng cách.</p><button type="button" class="quiet" data-zoom="fen">Hình gốc trong bài báo ↗</button></div>
+      <figure class="paper-figure fen-figure" hidden>
         <div class="interactive-figure" id="fen-figure" data-figure="fen">
           <img src="assets/fenrec-figure-1.png" alt="Figure 1 của FENRec. 2 người dùng có cùng item tiếp theo là băng keo, nhưng 2 tương tác tiếp sau khác nhau. Viền xanh dương bao prefix, viền cam bao target đầu, viền xanh lá bao 3 target.">
         </div>
@@ -105,11 +107,11 @@
       <div class="fen-layout">
         <div class="fen-explanations">
           <h2>Trọng số giảm theo khoảng cách đến prefix</h2>
-          <div class="equation" data-tex="p_j=\frac{\gamma^j}{\sum_{k=0}^{m-1}\gamma^k},\qquad j=0,\ldots,m-1,\quad 1\le m\le3"></div>
+          <div class="equation" data-tex="p_j=\frac{\gamma^j}{\sum_{k=0}^{m-1}\gamma^k},\qquad j=0,\ldots,m-1,\quad 1\le m\le3,\quad 0<\gamma<1"></div>
           <p><span data-tex="m"></span> là số target có sẵn sau prefix. Khi <span data-tex="\gamma"></span> tăng, phân phối phẳng hơn.</p>
-          <h2>Recommendation loss</h2>
-          <div class="equation" data-tex="\mathcal L'_{\mathrm{rec}}=-\sum_{i=1}^{N} y'_i\log \widehat y_i"></div>
-          <p class="training-note">Training-only · Tạo nhãn từ các tương tác trong tập train.</p>
+          <h2>Revised Cross-Entropy Loss</h2>
+          <div class="equation" data-tex="\mathcal L'_{\mathrm{rec}}=-\sum_{i=1}^{N} {y'}_i^{u_s}\log \widehat y_i^{u_s}"></div>
+          <p class="training-note"><span data-tex="u_s"></span> là chuỗi con của người dùng. Nhãn lấy từ các tương tác trong tập train.</p>
         </div>
         <div class="fen-demo">
           <div class="row-heading">
@@ -169,7 +171,7 @@
       <div class="cramer-layout">
         <div class="cramer-explanations">
           <article>
-            <h2>Gate logits và ngân sách</h2>
+            <h2>Gate logits và Gate budget (k)</h2>
             <div class="equation" data-tex="z=W_{\mathrm{proj}}e_q+b_{\mathrm{proj}}"></div>
             <div class="equation" data-tex="k=\left\lceil(1-\rho)d\right\rceil"></div>
             <p><span data-tex="\rho"></span> là drop ratio. <span data-tex="d"></span> đếm tổng gate và <span data-tex="k"></span> là số gate được giữ.</p>
@@ -187,11 +189,12 @@
           </article>
         </div>
         <section class="matrix-demo" aria-labelledby="matrix-title">
-          <div class="row-heading"><h2 id="matrix-title">Ví dụ với ma trận 3 × 3</h2></div>
+          <div class="row-heading"><h2 id="matrix-title">Mask theo yêu cầu gợi ý phim</h2></div>
           <div class="mask-equations">
             <div class="equation" data-tex="M=rc^{\mathsf T}"></div>
             <div class="equation" data-tex="W_{\mathrm{eff}}=W\odot M"></div>
           </div>
+          <p id="gate-vectors" class="gate-vectors"></p>
           <div class="matrix-line">
             <div id="original-grid" class="matrix-panel">
               <h3>Trọng số gốc <span data-tex="W"></span></h3>
@@ -211,13 +214,13 @@
             <p>Gate được giữ <strong id="gate-count">4/6</strong><span id="gate-drop"></span></p>
             <p>Phần tử mask bằng 1 <strong id="mask-count">4/9</strong><span id="mask-drop"></span></p>
           </div>
-          <p class="matrix-hint">Bật hoặc tắt gate hàng và cột để xem tích ngoài thay đổi.</p>
           <p class="small muted">Minh họa phép toán với gate tự do. Trong CRAMER, Top-k cố định số gate được giữ.</p>
         </section>
       </div>
     </section>
 
     <footer class="slide-footer">
+      <button type="button" id="footer-overview" title="Tổng quan (O)">Mục lục</button>
       <button type="button" id="source-button" aria-label="Mở nguồn trích dẫn" title="Nguồn (S)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18H6.5a4.5 4.5 0 0 1 0-9H10m4 0h3.5a4.5 4.5 0 0 1 0 9H14m-6-4.5h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </button>

@@ -4,11 +4,12 @@
   const number = "13";
   const svg = $("#beam-tree");
   const lookup = $("#beam-lookup");
-  const history = $$("#beam-history > span").slice(0, 2);
+  const history = $("#beam-input");
+  const decoder = $("#beam-decoder");
   const beamWidth = 2;
   const conditionals = {
-    "": [[12, .65], [9, .35]], "12": [[41, .60], [23, .40]], "9": [[21, .70], [41, .30]],
-    "12,41": [[55, .70], [78, .30]], "12,23": [[55, .55], [42, .45]],
+    "": [[5, .65], [9, .35]], "5": [[23, .60], [25, .40]], "9": [[21, .70], [41, .30]],
+    "5,23": [[42, .70], [78, .30]], "5,25": [[55, .55], [42, .45]],
   };
   const root = { score: 1, path: [], kept: true, x: 36, y: 85 };
   const levels = [[root]];
@@ -26,7 +27,7 @@
     });
     levels.push(candidates);
   }
-  const end = levels.at(-1).find(node => node.kept);
+  const end = levels.at(-1).filter(node => node.kept).sort((a, b) => b.score - a.score)[0];
   lookup.dataset.score = end.score.toFixed(3);
   const branch = node => "M" + (node.parent.x + 27) + " " + node.parent.y + " C" + (node.parent.x + 79) + " " +
     node.parent.y + " " + (node.x - 71) + " " + node.y + " " + (node.x - 52) + " " + node.y;
@@ -67,7 +68,7 @@
   }
 
   function clean() {
-    fullMotion.clearStandard(number, [...wave, ...history, lookup, zoomAnchor]);
+    fullMotion.clearStandard(number, [...wave, history, decoder, lookup, zoomAnchor]);
     $$(".motion-trail, .motion-dot", svg).forEach(node => node.remove());
     $$(".beam-pruned", svg).forEach(node => { node.style.opacity = ""; });
   }
@@ -75,18 +76,14 @@
   function run(paused) {
     let lookupToken, from, to;
     motion.start(number, [
-      motion.step(730, "Mã hóa 2 phim lịch sử vào encoder", t => {
-        history.forEach((node, i) => {
-          const p = motion.ease(motion.phase(t, i * .2, .66 + i * .2));
-          fullMotion.translate(node, 112 * p, -8 * p);
-          node.style.opacity = String(1 - .68 * p);
-        });
-      }, () => {
+      motion.step(520, "Mã hóa 2 phim lịch sử vào encoder", null, () => {
         wave.slice(1).forEach(group => { group.style.opacity = ".05"; });
+        decoder.style.opacity = ".25";
         lookup.style.opacity = ".18";
-      }, () => fullMotion.clearStandard(number, history)),
-      motion.pathStage(number, "retrieval", 570, "Encoder truyền ngữ cảnh vào decoder",
-        ["M755 399H812Q822 399 824 399"]),
+      }),
+      fullMotion.clip(number, "Encoder truyền ngữ cảnh vào Transformer decoder", 570, () => [
+        fullMotion.connect(fullMotion.center(history, .98, .19), fullMotion.center(decoder, .05, .19)),
+      ], () => { decoder.style.opacity = "1"; }),
       beamStep(1), beamStep(2), beamStep(3),
       motion.step(630, "Mã thắng đi đến item lookup", t => {
         const p = motion.ease(t);
@@ -94,12 +91,12 @@
           (motion.mix(from[1], to[1], p) - 45 * Math.sin(Math.PI * p)) + ")");
       }, () => {
         from = fullMotion.center(end.title);
-        to = fullMotion.center($("span", lookup));
+        to = fullMotion.center($("span[data-tex]", lookup));
         lookupToken = svgElement("text", { "text-anchor": "middle", "dominant-baseline": "central", class: "lookup-token" });
         lookupToken.textContent = "(" + end.path.join(", ") + ")";
         motion.layer(number).append(lookupToken);
       }, () => lookupToken.remove()),
-      motion.step(460, "Trả về The Dark Knight Rises theo mã (12, 41, 55)", t => {
+      motion.step(460, "Tra mã (5, 23, 42) ra Avengers: Infinity War", t => {
         lookup.style.opacity = String(motion.mix(.18, 1, motion.ease(t)));
         fullMotion.translate(zoomAnchor, 38 * (1 - t), 0);
       }),
@@ -118,7 +115,11 @@
     cl: ["M481 646H594", "M693 609H744", "M787 740V803H861V790"],
   };
   function focus(mode) {
-    items.forEach(node => node.classList.toggle("active-explanation", node.dataset.fenBranch === mode));
+    items.forEach(node => {
+      const active = node.dataset.fenBranch === mode;
+      node.classList.toggle("active-explanation", active);
+      $("button", node).setAttribute("aria-pressed", String(active));
+    });
   }
   const captions = {
     prefix: "Prefix đi vào encoder",
@@ -128,13 +129,16 @@
   function stage(mode) {
     return motion.pathStage(number, "framework", mode === "prefix" ? 615 : 930, captions[mode], paths[mode], () => focus(mode));
   }
-  function run(paused, modes = ["prefix", "rec", "cl"]) {
-    motion.start(number, modes.map(stage), {
+  function run(paused) {
+    motion.start(number, ["prefix", "rec", "cl"].map(stage), {
       paused, cancel: () => { focus(""); motion.clear(number); },
       complete: () => focus(""), finalLabel: "Hai nhánh bổ sung tín hiệu huấn luyện",
     });
   }
-  $$("[data-branch]").forEach(button => button.addEventListener("click", () => run(false, [button.dataset.branch])));
+  $$("[data-branch]").forEach(button => button.addEventListener("click", () => {
+    motion.stop();
+    focus(button.dataset.branch);
+  }));
   motion.register(number, { run });
   fullDeck.onReset(number, () => focus(""));
 })();
@@ -144,9 +148,7 @@
   const slider = $("#mix-slider");
   const svg = $("#negative-plane");
   const anchor = [1.45, .62];
-  const positive = [1.08, 1.15];
   const negative = [-.55, 1.05];
-  const other = [-1.23, -.42];
   const base = [254, 299], factor = 143;
   const norm = a => Math.hypot(...a);
   const normalize = a => { const length = norm(a); return a.map(value => value / length); };
@@ -164,11 +166,9 @@
     svgElement("path", { d: "M35 299H646M254 52V371", class: "vector-axes" }),
     svgElement("path", { d: "M640 294l6 5-6 5M249 57l5-6 5 6", class: "vector-axes" }),
   );
-  const original = record("#617985", "Negative n", [-118, -9]);
-  const sample = record("#8da4ac", "Negative khác", [-38, 29], true);
-  const view = record("#397b88", "Positive view", [12, -8], true);
+  const original = record("#617985", "Negative được chọn", [-130, -13]);
   const h = record("#10364a", "Anchor", [13, 20]);
-  const synthesis = record("#007e89", "Hard negative", [12, 22]);
+  const synthesis = record("#007e89", "Hard negative tổng hợp", [10, -13]);
   const arc = svgElement("path", { class: "mix-orbit", fill: "none" });
   svg.insertBefore(arc, synthesis.edge);
 
@@ -197,7 +197,7 @@
     svg.dataset.norm = norm(mixed);
     svg.dataset.dot = dot(anchor, mixed);
   }
-  [[original, negative], [sample, other], [view, positive], [h, anchor]].forEach(([actor, v]) => paintNode(actor, v));
+  [[original, negative], [h, anchor]].forEach(([actor, v]) => paintNode(actor, v));
   render(.45);
   slider.addEventListener("input", () => { motion.stop(); render(Number(slider.value)); });
   function run(paused) {
@@ -207,7 +207,7 @@
       fullMotion.clip(number, "Đưa negative tổng hợp vào contrastive objective", 760, () => {
         const basis = motion.rect(svg), [x, y] = point(mixture(.78));
         return [fullMotion.connect([basis.x + basis.w * x / 690, basis.y + basis.h * y / 400],
-          fullMotion.center($(".negative-layout > div:first-child .equation:last-of-type"), .96, .53), 50)];
+          fullMotion.center($("#negative-term"), .96, .53), 50)];
       }),
     ], { paused, cancel: () => motion.clear(number), finalLabel: "Hard negative gần anchor hơn trong ví dụ" });
   }

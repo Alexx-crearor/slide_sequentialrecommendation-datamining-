@@ -81,12 +81,12 @@ const newSlideNotes = {
     "Candidate negatives khác nhau. Sau nhánh biểu diễn chuỗi, đặt câu hỏi đổi biểu diễn của item có giúp truy hồi hay không.",
   ]],
   "11": ["tiger", 8, 12, 25, "t.u1sgo8ayy10z", "TIGER §3.1 và Figure 5. Các giá trị trên slide là mã minh họa.", [
-    "Giới thiệu Batman Begins và The Dark Knight. Nhấn P để căn các token chung 12 và 41.",
+    "Giới thiệu The Matrix và Inception. Nhấn P để thấy cùng token đầu tiên 5.",
     "Prefix tương đồng được học từ mô tả phim. Dẫn sang RQ-VAE để giải thích cách tạo mã.",
   ]],
   "13": ["tiger", 3, 14, 45, "t.eiyg0a1z3mkp", "Figures 1–2 và §3.2. Ví dụ beam width 2, mã cố định 3 token.", [
     "Nhấn P từng lần. 2 phim đã xem đi vào encoder dưới dạng mã. Decoder chấm token tiếp theo theo prefix đã sinh.",
-    "Điểm cả nhánh là tích xác suất token. Mã thắng (12,41,55) tra ra The Dark Knight Rises trong danh mục minh họa.",
+    "Điểm cả nhánh là tích xác suất token. Mã thắng (5,23,42) tra ra Avengers: Infinity War trong danh mục minh họa.",
     "Chuyển sang ablation cách tạo ID.",
   ]],
   "14": ["tiger", 7, 15, 45, "t.eiyg0a1z3mkp", "Tables 1–2 và Figures 5–6. Beauty NDCG@5 theo protocol TIGER.", [
@@ -94,7 +94,7 @@ const newSlideNotes = {
     "Mở Figures 5–6 khi hỏi về cold-start hoặc invalid IDs. Beam search phụ thuộc kích thước beam và danh mục mã hợp lệ.",
     "Chuyển từ cách biểu diễn item sang cách tận dụng tín hiệu huấn luyện.",
   ]],
-  "15": ["fen", 3, 16, 35, "t.ru0szrhuy3op", "Figure 3 và Table 2, 2 cải tiến huấn luyện.", [
+  "15": ["fen", 3, 16, 35, "t.ru0szrhuy3op", "Figure 3 và công thức (16), hai thành phần của mục tiêu huấn luyện.", [
     "Một người dùng chỉ có ít tương tác. Nhấn P từng bước để thấy prefix đi vào encoder và 2 hướng đóng góp vào loss.",
     "Nhánh trên dùng thêm các tương tác tiếp theo trong tập train. Nhánh dưới mix các negative để tạo tín hiệu khó hơn.",
     "Dẫn sang phân phối nhãn mềm trước khi giải thích cách tạo hard negative.",
@@ -102,7 +102,7 @@ const newSlideNotes = {
   "17": ["fen", 4, 18, 50, "t.ru0szrhuy3op", "Figure 2, Eqs. (9)–(16) và Experimental Setup.", [
     "Giải thích 3 histogram Beauty ở epoch 5, 25, 50. Đây là inner product đo được sau các giai đoạn train; hard negatives được thêm sau warm-up 20 epoch.",
     "Nhấn P hoặc kéo λ. Chuẩn hóa 2 vector, mix, chuẩn hóa lại và nhân norm của negative. So sánh tích vô hướng với anchor.",
-    "Stop-gradient chặn nhánh negative tổng hợp. Eq. (16) ghép soft CE và contrastive loss 2 chiều. Chuyển sang ablation S/N.",
+    "Stop-gradient chặn nhánh negative tổng hợp. Chuyển sang ablation S/N.",
   ]],
   "18": ["fen", 6, 19, 40, "t.lu2til3qf28z", "Tables 1–3 và Figure 4. Full ranking trong Experimental Setup.", [
     "Chỉ benchmark Beauty, sau đó chọn Beauty hoặc Yelp trong ablation. S bỏ soft labels. N bỏ enduring negatives.",
@@ -163,10 +163,12 @@ Object.assign(slidesMetadata["04"], { external: [
   ["Google Docs · 2.5 Định vị các paper", docsTabLink("t.45rm8idjo8kl")],
 ] });
 Object.assign(slidesMetadata["05"], { external: [["3Blue1Brown · Minh họa attention bằng vòng tròn", "https://www.youtube.com/watch?v=eMlx5fFNoYc&t=271s"]] });
-Object.assign(slidesMetadata["11"], { media: ["begins", "dark"] });
+Object.assign(slidesMetadata["11"], { media: ["matrix", "inception"] });
+Object.assign(slidesMetadata["13"], { media: ["matrix", "inception", "infinity"] });
+Object.assign(slidesMetadata["15"], { media: ["matrix", "dark", "inception", "titanic", "begins", "rises"] });
 const additionalEvidence = {
   "08": ["bert1"], "10": ["sas3", "sas4", "bert2", "bert3"], "11": ["tig5"],
-  "13": ["tig1", "tig2"], "14": ["tigT1", "tigT2", "tig5", "tig6"], "15": ["fen3", "fenT2"],
+  "13": ["tig1", "tig2"], "14": ["tigT1", "tigT2", "tig5", "tig6"], "15": ["fen3"],
   "17": ["fen2"], "18": ["fenT1", "fenT3", "fen4", "fenT2"], "20": ["cram1"],
   "22": ["cramT1", "cramT2", "cramT3", "cram2", "cram3", "cramT6", "cramT7"], "24": ["tigT6"],
   "28": ["sas4", "bert3", "tigT2", "fenT1", "fenT3", "cram2"], "29": ["tig6", "cramT2"],
@@ -185,7 +187,6 @@ for (const [number, bridge] of Object.entries(pilotBridges)) slidesMetadata[numb
 
 Object.assign(figureSpecs, {
   bert: { bounds: [0, 0, 1000, 1000], title: "BERT4Rec · Figure 1(a–b)", spots: {} },
-  retrieval: { bounds: [0, 0, 1000, 1000], title: "TIGER · Figure 2", spots: {} },
   framework: { bounds: [0, 0, 1000, 1000], title: "FENRec · Figure 3", spots: {} },
   controller: { bounds: [0, 0, 1000, 1000], title: "CRAMER · Figure 1", spots: {
     encode: { label: "Request encoding", hit: [5, 356, 157, 487], focus: [0, 350, 170, 520], clear: [[0, 337, 170, 525]] },

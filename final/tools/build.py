@@ -78,7 +78,7 @@ def build(include_experiments=False, experimental_path=FINAL / "experimental-dat
     html = re.sub(r'src="assets/([^"]+)\.png"', r'data-asset="\1"', html)
     movie_ids = {row[0] for row in json.loads(file_text(FINAL / "movie-catalogue.json"))}
     embedded = {path.stem: data_uri(path) for path in sorted((SOURCE / "assets").iterdir())
-                if path.suffix == ".png" and path.stem != "tig-shoe" or path.suffix == ".webp" and path.stem in movie_ids}
+                if path.suffix == ".png" and path.stem != "tig-shoe" or path.suffix == ".webp" and path.stem in movie_ids | {"matrix"}}
     scripts.insert(0, "window.deckAssets = " + json_script(embedded) + ";")
     notices = "\n\n".join(file_text(SOURCE / "vendor" / name) for name in ("LICENSE-KaTeX.txt", "OFL-BeVietnamPro.txt"))
     inline = "\n".join("<script>\n" + script + "\n</script>" for script in scripts)

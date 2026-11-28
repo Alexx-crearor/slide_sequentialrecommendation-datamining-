@@ -201,8 +201,8 @@ def exercise_motion(browser):
     slide = open_slide(page, "02")
     expect(page.locator(".motion-play")).to_have_count(0)
     expect(page.locator("#movie-demo-pool li")).to_have_count(15)
-    assert page.locator("#movie-demo-pool li").evaluate_all("cards => new Set(cards.map(card => card.offsetTop)).size") == 2
-    assert page.locator("#movie-demo-pool [aria-pressed=true] img").evaluate_all("images => images.every(image => getComputedStyle(image).filter.includes('grayscale(1)'))")
+    assert page.locator("#movie-demo-pool li").evaluate_all("cards => new Set(cards.map(card => card.offsetTop)).size") == 3
+    expect(page.locator("#movie-demo-pool .film-position:visible")).to_have_count(3)
     expect(page.locator("#movie-demo-results li")).to_have_count(5)
     history_selector = "#movie-demo-history [data-film]"
     results_selector = "#movie-demo-results [data-film]"
@@ -330,7 +330,7 @@ def exercise_motion(browser):
     slider = page.locator("#mix-slider")
     initial_norm = float(page.locator("#negative-plane").get_attribute("data-norm"))
     initial_dot = float(page.locator("#negative-plane").get_attribute("data-dot"))
-    slider.fill("0.70")
+    slider.fill("0.7")
     assert isclose(float(page.locator("#negative-plane").get_attribute("data-norm")), initial_norm, abs_tol=1e-12)
     assert float(page.locator("#negative-plane").get_attribute("data-dot")) > initial_dot
     play_demo(page, slide)

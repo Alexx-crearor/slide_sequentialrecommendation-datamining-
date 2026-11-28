@@ -237,6 +237,7 @@ function updateMatrix() {
     button.setAttribute("aria-pressed", String(gateState[axis][index] === 1));
     $("b", button).textContent = gateState[axis][index];
   });
+  $("#gate-vectors").textContent = "Row vector (" + row.join(", ") + ") × Column vector (" + column.join(", ") + ")ᵀ → Binary mask M";
   $("#gate-count").textContent = gateCount + "/6";
   $("#mask-count").textContent = maskCount + "/9";
   $("#gate-drop").textContent = "· tắt " + (6 - gateCount) + "/6";
@@ -485,6 +486,7 @@ async function toggleFullscreen() {
 
 $("#source-button").addEventListener("click", showSources);
 $("#close-overlay").addEventListener("click", () => overlay.close());
+$("#footer-overview").addEventListener("click", showOverview);
 $("#overview").addEventListener("click", showOverview);
 $("#notes").addEventListener("click", showNotes);
 $("#reset").addEventListener("click", resetCurrentSlide);

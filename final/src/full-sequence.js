@@ -152,6 +152,7 @@
     const amounts = mode === "train" ? [.58, .26, .16] : [.55, .27, .18];
     output.replaceChildren(...labels.map((label, i) => {
       const span = document.createElement("span");
+      span.style.setProperty("--probability", (amounts[i] * 100) + "%");
       span.textContent = label + " " + (amounts[i] * 100).toFixed(0) + "%";
       return span;
     }));
@@ -259,21 +260,20 @@
     codes.dataset.mode = mode;
     setPressed("id-mode", mode);
   }
-  function play(mode, paused) {
-    function clean() { fullMotion.clearStandard(number, pieces); }
-    if (mode === "atomic") { motion.stop(); view(mode); return; }
+  function run(paused) {
+    const clean = () => fullMotion.clearStandard(number, pieces);
     motion.start(number, [
-      motion.step(820, "Tách định danh thành các token ngữ nghĩa", t => pieces.forEach((node, i) => {
-        const p = motion.glide(motion.phase(t, (i % 4) * .11, .52 + (i % 4) * .11));
-        fullMotion.translate(node, (3 - i % 4) * 24 * (1 - p), (i < 4 ? 24 : -24) * (1 - p));
-        node.style.opacity = p;
-      }), () => view(mode)),
-      fullMotion.clip(number, "Hai mã chia sẻ prefix 12, 41", 680, () => [0, 1].map(i =>
-        fullMotion.connect(fullMotion.center(pieces[i], .5, .93), fullMotion.center(pieces[i + 4], .5, .93), -85 - 45 * i))),
-    ], { paused, complete: clean, cancel: clean, finalLabel: "Prefix chung · 12, 41" });
+      motion.step(600, "Semantic ID của hai phim", null, () => view("semantic")),
+      fullMotion.clip(number, "Hai mã chia sẻ prefix 5", 680, () => [
+        fullMotion.connect(...$$(".semantic-code b", codes).map(node => fullMotion.center(node)), -65),
+      ]),
+    ], { paused, complete: clean, cancel: clean, finalLabel: "Prefix chung · 5" });
   }
-  $$("[data-id-mode]").forEach(button => button.addEventListener("click", () => play(button.dataset.idMode)));
-  motion.register(number, { run: paused => play("semantic", paused) });
+  $$("[data-id-mode]").forEach(button => button.addEventListener("click", () => {
+    motion.stop();
+    view(button.dataset.idMode);
+  }));
+  motion.register(number, { run });
   fullDeck.onReset(number, () => view("atomic"));
   view("atomic");
 })();

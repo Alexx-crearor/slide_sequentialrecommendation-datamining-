@@ -86,7 +86,7 @@ Luồng mặc định có 27 slide và 17 phút 20 giây nội dung. Ba slide th
 
 25 giây.
 
-- Giới thiệu Batman Begins và The Dark Knight. Nhấn P để căn các token chung 12 và 41.
+- Giới thiệu The Matrix và Inception. Nhấn P để thấy cùng token đầu tiên 5.
 - Prefix tương đồng được học từ mô tả phim. Dẫn sang RQ-VAE để giải thích cách tạo mã.
 
 ## 12 · 3.2. TIGER — RQ-VAE và Semantic ID
@@ -103,7 +103,7 @@ Luồng mặc định có 27 slide và 17 phút 20 giây nội dung. Ba slide th
 45 giây.
 
 - Nhấn P từng lần. 2 phim đã xem đi vào encoder dưới dạng mã. Decoder chấm token tiếp theo theo prefix đã sinh.
-- Điểm cả nhánh là tích xác suất token. Mã thắng (12,41,55) tra ra The Dark Knight Rises trong danh mục minh họa.
+- Điểm cả nhánh là tích xác suất token. Mã thắng (5,23,42) tra ra Avengers: Infinity War trong danh mục minh họa.
 - Chuyển sang ablation cách tạo ID.
 
 ## 14 · 3.4. TIGER — Thực nghiệm và vai trò Semantic ID
@@ -137,7 +137,7 @@ Luồng mặc định có 27 slide và 17 phút 20 giây nội dung. Ba slide th
 
 - Giải thích 3 histogram Beauty ở epoch 5, 25, 50. Đây là inner product đo được sau các giai đoạn train; hard negatives được thêm sau warm-up 20 epoch.
 - Nhấn P hoặc kéo λ. Chuẩn hóa 2 vector, mix, chuẩn hóa lại và nhân norm của negative. So sánh tích vô hướng với anchor.
-- Stop-gradient chặn nhánh negative tổng hợp. Eq. (16) ghép soft CE và contrastive loss 2 chiều. Chuyển sang ablation S/N.
+- Stop-gradient chặn nhánh negative tổng hợp. Chuyển sang ablation S/N.
 
 ## 18 · 4.4. FENRec — Benchmark và Ablation
 

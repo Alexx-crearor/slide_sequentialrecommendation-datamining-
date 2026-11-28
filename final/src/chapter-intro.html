@@ -31,11 +31,11 @@
     <colgroup><col><col><col></colgroup>
     <thead><tr><th scope="col">Thách thức</th><th scope="col">Câu hỏi nghiên cứu</th><th scope="col">Hướng tiếp cận và bài báo</th></tr></thead>
     <tbody>
-      <tr data-rq-row><th scope="row">Phụ thuộc ngắn hạn và dài hạn<span>Tín hiệu quan trọng có thể nằm xa trong chuỗi.</span></th><td><b>RQ1</b> Học quan hệ giữa các lượt xem gần và xa như thế nào?</td><td><span>Học ngữ cảnh bằng attention</span><div><button data-jump="06">SASRec (2018)</button><button data-jump="08">BERT4Rec (2019)</button></div></td></tr>
+      <tr data-rq-row><th scope="row">Phụ thuộc ngắn hạn và dài hạn<span>Tín hiệu quan trọng có thể nằm xa trong chuỗi.</span></th><td><b>RQ1</b> Làm sao liên hệ lượt xem gần và xa?</td><td><span>Học ngữ cảnh bằng attention</span><div><button data-jump="06">SASRec (2018)</button><button data-jump="08">BERT4Rec (2019)</button></div></td></tr>
       <tr data-rq-row><th scope="row">Biểu diễn item<span>ID riêng lẻ thiếu thông tin về nội dung phim.</span></th><td><b>RQ2</b> Biểu diễn item ảnh hưởng thế nào đến gợi ý?</td><td><span>Dùng nội dung để học Semantic ID</span><div><button data-jump="12">TIGER (2023)</button></div></td></tr>
       <tr data-rq-row><th scope="row">Dữ liệu thưa và cold‑start<span>Người dùng hoặc phim mới có ít tương tác.</span></th><td><b>RQ2</b> Khai thác thêm tín hiệu từ lịch sử ngắn và phim mới thế nào?</td><td><span>Nhãn mềm, mẫu âm khó và truy hồi theo prefix</span><div><button data-jump="15">FENRec (2025)</button><button data-jump="14">TIGER (2023)</button></div></td></tr>
-      <tr data-rq-row><th scope="row">Danh mục lớn<span>Cần truy hồi nhanh từ nhiều ứng viên.</span></th><td><b>RQ3</b> Có thể truy hồi ứng viên hiệu quả ở quy mô lớn bằng cách nào?</td><td><span>Truy hồi sinh qua chuỗi Semantic ID</span><div><button data-jump="13">TIGER (2023)</button></div></td></tr>
-      <tr data-rq-row><th scope="row">Sở thích thay đổi theo ngữ cảnh<span>Yêu cầu hiện tại có thể khác lịch sử xem.</span></th><td><b>RQ3</b> Hệ gợi ý đáp ứng một yêu cầu mới bằng cách nào?</td><td><span>Điều khiển backbone bằng mask theo yêu cầu</span><div><button data-jump="20">CRAMER (2026)</button></div></td></tr>
+      <tr data-rq-row><th scope="row">Danh mục lớn<span>Cần truy hồi nhanh từ nhiều ứng viên.</span></th><td><b>RQ3</b> Làm sao truy hồi nhanh khi danh mục lớn?</td><td><span>Truy hồi sinh qua chuỗi Semantic ID</span><div><button data-jump="13">TIGER (2023)</button></div></td></tr>
+      <tr data-rq-row><th scope="row">Sở thích thay đổi theo ngữ cảnh<span>Yêu cầu hiện tại có thể khác lịch sử xem.</span></th><td><b>RQ3</b> Làm sao đáp ứng yêu cầu mới?</td><td><span>Điều khiển backbone bằng mask theo yêu cầu</span><div><button data-jump="20">CRAMER (2026)</button></div></td></tr>
     </tbody>
   </table>
 </section>
@@ -75,7 +75,7 @@
   </div>
   <div class="sas-workspace">
     <div class="sas-film-lanes">
-      <div class="training-lane" id="sas-input-lane"><b>Chuỗi<br>đầu vào</b><div id="sas-input" class="demo-items strip" data-items="begins dark inception odyssey"></div></div>
+      <div class="training-lane" id="sas-input-lane"><b>Chuỗi <br>đầu vào</b><div id="sas-input" class="demo-items strip" data-items="begins dark inception odyssey"></div></div>
       <div class="training-lane" id="sas-target-lane"><b>Mẫu dương</b><div id="sas-targets" class="demo-items strip" data-items="dark inception odyssey rises"></div></div>
       <div class="training-lane" id="sas-negative-lane"><b>Mẫu âm</b><div id="sas-negatives" class="demo-items strip" data-items="titanic godfather fight endgame"></div></div>
       <div id="sas-candidates-wrap" hidden><div class="row-heading"><h2 id="sas-rank-heading">Ứng viên</h2><span id="sas-score-hint"></span></div><div id="sas-rank" class="demo-items strip" data-items="titanic rises infinity hollywood endgame"></div></div>
@@ -95,7 +95,7 @@
   <div class="cloze-layout">
     <figure class="original-figure"><div class="interactive-figure" id="bert-figure" data-figure="bert"><img src="assets/bert-main.png" alt="Panels a và b của Figure 1, Transformer layer và kiến trúc BERT4Rec"></div><figcaption>Figure 1(a–b) · Transformer layer và BERT4Rec <button class="quiet" data-open-asset="bert1">Phóng to ↗</button></figcaption></figure>
     <div>
-      <div class="row-heading"><h2>Cloze task</h2><div class="segmented"><button data-cloze-mode="train" aria-pressed="true">Training</button><button data-cloze-mode="infer" aria-pressed="false">Inference</button></div></div>
+      <div class="row-heading"><h2>Dự đoán phim bị che</h2><div class="segmented"><button data-cloze-mode="train" aria-pressed="true">Training</button><button data-cloze-mode="infer" aria-pressed="false">Inference</button></div></div>
       <div id="cloze-items" class="demo-items strip cloze-items" data-items="begins dark inception odyssey" data-select="cloze"></div>
       <p class="small muted cloze-ground">Ground truth <span id="cloze-truth"></span></p>
       <div class="equation" data-tex="\mathcal L_{\rm mask}=-\frac1{\lvert\mathcal M\rvert}\sum_{j\in\mathcal M}\log P(i_j\mid\widetilde S)"></div>
@@ -136,12 +136,14 @@
 <section class="slide semantic-slide" data-slide="11" aria-labelledby="title-11" hidden>
   <header class="slide-heading"><p>III. Biểu diễn ngữ nghĩa và Generative Retrieval</p><h1 id="title-11">3.1. Từ Item ID đến Semantic ID</h1></header>
   <div class="semantic-layout">
-    <div><div class="row-heading"><h2>2 phim trong bộ 3 Batman của Nolan</h2><div class="segmented"><button data-id-mode="atomic" aria-pressed="true">Atomic ID</button><button data-id-mode="semantic" aria-pressed="false">Semantic ID</button></div></div>
-      <div id="semantic-items" class="demo-items" data-items="begins dark"></div>
-      <div id="semantic-codes"><div><span class="atomic-code">8261</span><span class="semantic-code"><b>12</b><b>41</b><i>7</i></span></div><div><span class="atomic-code">3902</span><span class="semantic-code"><b>12</b><b>41</b><i>92</i></span></div></div>
-      <p class="small muted">Mã minh họa. Các prefix học được có thể chia sẻ ngữ nghĩa ở nhiều mức.</p>
+    <div><div class="row-heading"><h2>Hai phim khoa học viễn tưởng</h2><div class="segmented"><button data-id-mode="atomic" aria-pressed="true">Atomic ID</button><button data-id-mode="semantic" aria-pressed="false">Semantic ID</button></div></div>
+      <div id="semantic-items" class="demo-items" data-items="matrix inception"></div>
+      <div id="semantic-codes"><div><span class="atomic-code">8261</span><span class="semantic-code"><b>5</b><i>23</i><i>55</i></span></div><div><span class="atomic-code">3902</span><span class="semantic-code"><b>5</b><i>25</i><i>78</i></span></div></div>
+      <p class="small muted">Ví dụ minh họa. Hai phim cùng chia sẻ token đầu tiên.</p>
     </div>
-    <div class="research-copy"><h2>Từ embedding đến cấu trúc mã</h2><p>Atomic ID gán một định danh riêng cho mỗi item. Semantic ID dùng chuỗi token mà các item gần nhau trong content space có thể chia sẻ.</p>
-      <h2>Cold-start cần retrieval phù hợp</h2><p>TIGER dùng prefix matching để đưa item mới vào tập ứng viên, phụ thuộc chất lượng mã và chính sách decoding.</p><button class="quiet" data-open-asset="tig5">Xem bằng chứng cold-start · Figure 5 ↗</button></div>
+    <div class="research-copy">
+      <h2>Atomic ID</h2><p>Mã nhận diện riêng của từng phim.</p>
+      <h2>Semantic ID</h2><p>Chuỗi token biểu diễn đặc trưng của phim. Phim có nội dung tương tự có thể chia sẻ prefix.</p>
+      <h2>Cold-start</h2><p>Phim mới chưa có lịch sử tương tác vẫn có thể nhận mã từ nội dung. Prefix matching dùng phần mã chung để đưa phim mới vào tập ứng viên.</p><button class="quiet" data-open-asset="tig5">Xem bằng chứng cold-start · Figure 5 ↗</button></div>
   </div>
 </section>

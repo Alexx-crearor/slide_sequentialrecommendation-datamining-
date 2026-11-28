@@ -1,15 +1,19 @@
 <section class="slide retrieval-slide" data-slide="13" aria-labelledby="title-13" hidden>
   <header class="slide-heading"><p>III. Biểu diễn ngữ nghĩa và Generative Retrieval</p><h1 id="title-13">3.3. TIGER — Generative Retrieval</h1></header>
-  <div class="retrieval-sources">
-    <figure class="original-figure"><img data-asset="tig-overview" alt="TIGER Figure 1, lịch sử item và lookup"><figcaption>Figure 1 · Mã hóa lịch sử và lookup <button class="quiet" data-open-asset="tig1">↗</button></figcaption></figure>
-    <figure class="original-figure"><div class="interactive-figure" id="retrieval-figure" data-figure="retrieval"><img src="assets/tig-architecture.png" alt="TIGER Figure 2, tokenization và encoder–decoder"></div><figcaption>Figure 2 · Tokenizer và encoder–decoder <button class="quiet" data-open-asset="tig2">↗</button></figcaption></figure>
+  <p class="lead">Ví dụ minh họa với Semantic ID dài 3 token</p>
+  <div class="retrieval-flow">
+    <article id="beam-input"><h2>Lịch sử xem phim</h2>
+      <div class="demo-items" data-items="matrix inception"></div>
+      <div id="beam-history"><span data-tex="(5,23,55)"></span><span data-tex="(5,25,78)"></span></div>
+      <p>Hai Semantic ID của hai phim đã xem đi vào encoder.</p>
+    </article>
+    <article id="beam-decoder"><h2>Transformer decoder</h2><p>Sinh từng token dựa trên lịch sử đã mã hóa và các token đã sinh.</p></article>
+    <article id="beam-search"><h2>Beam Search</h2><p><strong>Beam width = 2.</strong> Mỗi bước giữ hai chuỗi có tích xác suất cao nhất.</p>
+      <svg id="beam-tree" viewBox="0 0 650 168" role="img" aria-label="Các nhánh beam search, điểm là tích xác suất token"></svg>
+    </article>
+    <article id="beam-lookup" class="lookup-line"><h2>Tra mã ra phim</h2><span data-tex="(5,23,42)"></span><img data-movie-poster="infinity" alt="Poster Avengers: Infinity War"><b>Avengers: Infinity War</b></article>
   </div>
-  <div class="retrieval-demo">
-    <div><h2>Beam search · minh họa</h2><div class="beam-history" id="beam-history"><span>Batman Begins <i data-tex="(12,41,7)"></i></span><span>The Dark Knight <i data-tex="(12,41,92)"></i></span><span aria-hidden="true">→</span><strong>Encoder</strong></div><svg id="beam-tree" viewBox="0 0 650 168" role="img" aria-label="Các nhánh beam search, điểm là tích xác suất token"></svg></div>
-    <div><h2>Sinh token tự hồi quy</h2><div class="equation" data-tex="P(c_{1:m}\mid S_u)=\prod_{j=1}^m P(c_j\mid c_{<j},S_u)"></div><div class="equation" data-tex="\mathcal L=-\sum_{j=1}^m\log P(c_j^\star\mid c_{<j}^\star,S_u)"></div>
-      <div class="lookup-line" id="beam-lookup"><span data-tex="(12,41,55)"></span><span>→ lookup →</span><img data-movie-poster="rises" alt=""><b>The Dark Knight Rises</b></div>
-      <p class="small muted">Collision: nhiều item trùng mã. Invalid ID: mã sinh ra vắng trong bảng lookup.</p></div>
-  </div>
+  <p class="figure-instruction">Mã được tra trong danh mục phim. <button class="quiet" data-open-asset="tig2">Kiến trúc gốc của TIGER ↗</button></p>
 </section>
 
 <section class="slide evidence-slide tiger-evidence" data-slide="14" aria-labelledby="title-14" hidden>
@@ -18,39 +22,49 @@
     <div data-evidence="tiger"></div>
     <aside class="research-copy">
       <h2>Beauty · NDCG@5</h2><p class="number-line">0,0249 <span>→</span> 0,0321</p><p>SASRec và TIGER trong Table 1, tăng 29,04% theo paper.</p>
-      <h2>Vai trò của tokenizer</h2><p>Random ID gán mã ngẫu nhiên. LSH gom theo hash nhạy vị trí. RQ-VAE học mã lượng tử từ content embedding.</p>
-      <p class="small muted">Mã ngữ nghĩa hỗ trợ truy hồi và cold-start. Beam size, decoding và mã ngoài catalogue vẫn ảnh hưởng kết quả.</p>
+      <h2>Vai trò của tokenizer</h2><ul><li><strong>Random ID</strong> gán chuỗi token ngẫu nhiên.</li><li><strong>LSH</strong> dùng hàm băm nhạy với độ tương đồng.</li><li><strong>RQ-VAE</strong> học mã phân cấp từ embedding nội dung.</li></ul>
+      <p class="small muted">Table 1: TIGER dẫn đầu trên cả ba bộ dữ liệu. Table 2: RQ-VAE vượt LSH và Random ID ở mọi chỉ số được báo cáo.</p>
     </aside>
   </div>
 </section>
 
 <section class="slide fen-framework" data-slide="15" aria-labelledby="title-15" hidden>
   <header class="slide-heading"><p>IV. Học hiệu quả từ dữ liệu thưa</p><h1 id="title-15">4.1. FENRec — 2 nguồn tín hiệu huấn luyện</h1></header>
-  <figure class="original-figure framework-figure"><div class="interactive-figure" id="framework-figure" data-figure="framework"><img src="assets/fen-framework.png" alt="FENRec Figure 3, nhánh label mềm và nhánh contrastive hard negatives"></div><figcaption>Figure 3 · Prefix quan sát đi vào 2 nhánh học <button class="quiet" data-open-asset="fen3">Phóng to ↗</button></figcaption></figure>
+  <figure class="original-figure framework-figure"><div class="interactive-figure" id="framework-figure" data-figure="framework"><img src="assets/fen-framework.png" alt="Sơ đồ FENRec với lịch sử xem phim minh họa, nhánh nhãn mềm và nhánh hard negative">
+    <div class="framework-films">
+      <img data-movie-poster="matrix" alt="The Matrix" style="--slot:28.7%">
+      <img data-movie-poster="dark" alt="The Dark Knight" style="--slot:36.6%">
+      <img data-movie-poster="inception" alt="Inception" style="--slot:44.4%">
+      <img data-movie-poster="titanic" alt="Titanic" style="--slot:52.1%">
+      <img data-movie-poster="begins" alt="Batman Begins" style="--slot:59.9%">
+      <img data-movie-poster="rises" alt="The Dark Knight Rises" style="--slot:67.9%">
+    </div></div><figcaption>Figure 3 · Kiến trúc tổng thể của phương pháp FENRec (minh họa bằng phim) <button class="quiet" data-open-asset="fen3">Phóng to ↗</button></figcaption></figure>
   <div class="two-explanations">
-    <article data-fen-branch="rec"><h2><button class="table-action" data-branch="rec">Recommendation Learning</button></h2><p>Hard label dồn toàn bộ tín hiệu vào một item. FENRec phân bổ nhãn cho các tương tác kế tiếp trong train.</p></article>
-    <article data-fen-branch="cl"><h2><button class="table-action" data-branch="cl">Contrastive Learning</button></h2><p>Negative ngẫu nhiên dễ bị tách khi mô hình học tốt hơn. FENRec tổng hợp negative gần anchor và tăng trọng số đóng góp.</p></article>
+    <article data-fen-branch="rec"><h2><button class="table-action" data-branch="rec">Time-Dependent Soft Labeling</button></h2><p>Tận dụng chuỗi tương tác để tạo nhãn mềm từ các tương tác kế tiếp trong tập train.</p><p><strong>Đầu ra</strong> · Tính <span data-tex="\mathcal L^\prime_{\rm rec}"></span></p></article>
+    <article data-fen-branch="cl"><h2><button class="table-action" data-branch="cl">Enduring Hard Negatives Incorporation</button></h2><p>Tạo mẫu âm khó để Contrastive Learning tiếp tục phân biệt các biểu diễn tương tự.</p><p><strong>Đầu ra</strong> · Tính <span data-tex="\mathcal L^\prime_{\rm cl}"></span></p></article>
   </div>
-  <p class="figure-instruction">2 nhánh bổ sung tín hiệu vào cùng mục tiêu huấn luyện. <button class="quiet" data-open-asset="fenT2">Compatibility · Table 2 ↗</button></p>
+  <div class="fen-total"><p>Multi-Task Learning tối ưu đồng thời hai loss trong công thức (16).</p>
+    <div class="equation" data-tex="\mathcal L_{\rm total}=\mathcal L'_{\rm rec}+\alpha\!\left[\mathcal L'_{\rm cl}(h_i,h_i^+)+\mathcal L'_{\rm cl}(h_i^+,h_i)\right]"></div></div>
 </section>
 
 <section class="slide negatives-slide" data-slide="17" aria-labelledby="title-17" hidden>
   <header class="slide-heading"><p>IV. Học hiệu quả từ dữ liệu thưa</p><h1 id="title-17">4.3. FENRec — Enduring Hard Negatives</h1></header>
   <div class="negative-layout">
     <div>
-      <figure class="original-figure"><img data-asset="fen-distribution" alt="FENRec Figure 2, phân phối inner product ở epoch 5, 25 và 50"><figcaption>Figure 2 · Beauty, inner product ở epoch 5, 25 và 50 <button class="quiet" data-open-asset="fen2">↗</button></figcaption></figure>
-      <h2>Mixing và khôi phục norm</h2>
+      <figure class="original-figure"><img data-asset="fen-distribution" alt="FENRec Figure 2, phân phối inner product ở epoch 5, 25 và 50"><figcaption>Figure 2 · Phân phối tích vô hướng giữa các mẫu và anchor trên Beauty ở epoch 5, 25 và 50 <button class="quiet" data-open-asset="fen2">↗</button></figcaption></figure>
+      <p class="small figure-reading">Sau warm-up 20 epoch, FENRec thêm hard negatives. Khi huấn luyện tiếp diễn, độ tương đồng của negative ban đầu giảm, còn các mẫu tổng hợp duy trì độ tương đồng cao hơn với anchor.</p>
+      <h2>Chuẩn hóa (9) và trộn vector (10)</h2>
+      <div class="equation" data-tex="\widetilde h_u=h_u/\lVert h_u\rVert_2 \qquad (h_u\in\{h_i,n\})"></div>
       <div class="equation" data-tex="h^-_{i,n}=\lVert n\rVert_2\,\frac{\lambda\widetilde h_i+(1-\lambda)\widetilde n}{\lVert\lambda\widetilde h_i+(1-\lambda)\widetilde n\rVert_2}"></div>
-      <div class="equation" data-tex="\mathcal L_{\rm total}=\mathcal L'_{\rm rec}+\alpha\!\left[\mathcal L'_{\rm cl}(h_i,h_i^+)+\mathcal L'_{\rm cl}(h_i^+,h_i)\right]"></div>
-      <p class="small muted">Dùng stop-gradient cho negative tổng hợp. Sau warm-up 20 epoch, thêm hard negatives và upweight các negative khó trong contrastive loss.</p>
+      <p class="small"><span data-tex="h_i"></span> là anchor, <span data-tex="n"></span> là negative được chọn, <span data-tex="\lambda"></span> là tỷ lệ trộn anchor. Nhân với <span data-tex="\lVert n\rVert_2"></span> để khôi phục norm của negative.</p>
     </div>
     <div class="negative-demo">
       <h2>Embedding của lịch sử xem phim</h2>
-      <svg id="negative-plane" viewBox="0 0 690 400" role="img" aria-label="Các vector anchor, positive, negative và hard negative"></svg>
-      <div class="range-line"><label for="mix-slider">Mixing λ <output id="mix-value">0,45</output></label><input id="mix-slider" type="range" min="0" max="0.95" step="0.01" value="0.45"></div>
+      <svg id="negative-plane" viewBox="0 0 690 400" role="img" aria-label="Anchor và negative được chọn tạo thành enduring hard negative"></svg>
+      <div class="range-line"><label for="mix-slider">Tỷ lệ đóng góp của Anchor (λ) <output id="mix-value">0,45</output></label><input id="mix-slider" type="range" min="0" max="0.95" step="0.01" value="0.45"></div>
       <p class="negative-score">Tích vô hướng với anchor <strong id="negative-scores"></strong></p>
       <p id="negative-term" class="negative-term">Hạng thêm vào mẫu số từng negative tổng hợp <span data-tex="\mu e^{h_i^\mathsf T\mathrm{SG}(h^-_{i,n})\,s^-_{i,n}/\tau_1}"></span></p>
-      <p class="small muted">Vị trí được tính từ 2 vector chuẩn hóa. Dữ liệu minh họa tách biệt với phân phối đo trong Figure 2.</p>
+      <p class="small muted">Stop-gradient dùng vector tổng hợp để tính loss ở lượt forward và chặn gradient qua nhánh tạo vector khi lan truyền ngược.</p>
       <button class="quiet" data-open-asset="fen2">Xem toàn bộ phân phối gốc ↗</button>
     </div>
   </div>
@@ -60,21 +74,18 @@
   <header class="slide-heading"><p>IV. Học hiệu quả từ dữ liệu thưa</p><h1 id="title-18">4.4. FENRec — Benchmark và Ablation</h1></header>
   <div class="evidence-layout">
     <div data-evidence="fen"></div>
-    <aside class="research-copy">
-      <h2>Beauty · NDCG@10</h2><p class="number-line">0,0590 <span>→</span> 0,0608</p><p>BSARec và FENRec trong Table 1.</p>
-      <h2>Bỏ từng nguồn tín hiệu</h2><p>Beauty · 0,0608 / 0,0585 / 0,0593.</p><p>Yelp · 0,0246 / 0,0232 / 0,0230.</p><p class="small muted">Thứ tự Full / FENRec–S / FENRec–N. Cả 2 thành phần đều hữu ích trong ablation này, mức đóng góp thay đổi theo dataset.</p>
-    </aside>
+    <aside class="research-copy" data-evidence-summary aria-live="polite"></aside>
   </div>
 </section>
 
 <section class="slide controller-slide" data-slide="20" aria-labelledby="title-20" hidden>
   <header class="slide-heading"><p>V. Gợi ý thích ứng theo yêu cầu</p><h1 id="title-20">5.2. CRAMER — Kiến trúc tổng thể</h1></header>
-  <div class="controller-request"><span data-tex="q_u"></span><p data-movie-request></p></div>
+  <div class="controller-request"><div><strong>Input</strong> · <span data-tex="q_u"></span> là yêu cầu của người dùng<p data-movie-request></p></div><div><strong>Output</strong> · Phim được gợi ý theo yêu cầu<p>The Dark Knight Rises (ví dụ minh họa)</p></div></div>
   <figure class="original-figure controller-figure"><div class="interactive-figure" id="controller-figure" data-figure="controller"><img src="assets/cram-architecture.png" alt="CRAMER Figure 1, mã hóa yêu cầu, tạo gate và áp dụng mask vào frozen backbone"></div><figcaption>Figure 1 · Request encoder, row–column gating và frozen recommender <button class="quiet" data-open-asset="cram1">Phóng to ↗</button></figcaption></figure>
   <div class="controller-steps">
     <article data-controller-step="encode"><h2><button class="table-action" data-controller="encode">Mã hóa yêu cầu</button></h2><p>PLM và mean pooling tạo embedding <span data-tex="e_q"></span>.</p></article>
-    <article data-controller-step="mask"><h2><button class="table-action" data-controller="mask">Tạo mask</button></h2><p>Projection học logits và chọn gate theo ngân sách.</p></article>
-    <article data-controller-step="edit"><h2><button class="table-action" data-controller="edit">Điều chỉnh backbone</button></h2><p>Mask thay đổi trọng số hiệu dụng theo yêu cầu. Tham số backbone được đóng băng.</p></article>
+    <article data-controller-step="mask"><h2><button class="table-action" data-controller="mask">Tạo mask</button></h2><p>Học các điểm người dùng ưu tiên trong yêu cầu và mã hóa chúng thành mask.</p></article>
+    <article data-controller-step="edit"><h2><button class="table-action" data-controller="edit">Điều chỉnh backbone</button></h2><p>Áp mask lên ma trận trọng số của các phép chiếu attention trong backbone đóng băng để tạo gợi ý theo yêu cầu.</p></article>
   </div>
 </section>
 
@@ -84,7 +95,7 @@
     <div data-evidence="cramer"></div>
     <aside class="research-copy">
       <h2>Kết quả có ý nghĩa thống kê</h2><p class="number-line">41 <span>/</span> 48</p><p>CRAMER vượt baseline mạnh nhất ở 41 thiết lập sau hiệu chỉnh Benjamini–Hochberg (FDR 0,05).</p>
-      <h2>Chi phí · SASRec backbone</h2><p>0,033 + 0,018 = 0,051 s mỗi yêu cầu.</p><p>2.024,1 + 1.355,6 = 3.379,7 MiB peak GPU.</p>
+      <h2 data-efficiency-model>Chi phí · SASRec backbone</h2><p data-efficiency-time>0,033 + 0,018 = 0,051 s mỗi yêu cầu.</p><p data-efficiency-memory>2.024,1 + 1.355,6 = 3.379,7 MiB peak GPU.</p>
       <p class="small muted">Các kết quả trải trên 4 domain. Drop ratio và request encoder ảnh hưởng đánh đổi chất lượng–chi phí.</p>
     </aside>
   </div>

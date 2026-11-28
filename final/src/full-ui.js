@@ -129,15 +129,15 @@ const fullDeck = (() => {
       lenses: ["Beauty", "Yelp", "Sports", "Toys"],
       views: [
         ["Ablation", [["fenT3", "fen-abl"]]], ["Benchmark", [["fenT1", "fen-benchmark"]]],
-        ["Độ dài chuỗi", [["fen4", "fen4"]]], ["Compatibility", [["fenT2", "fenT2"]]],
+        ["Độ dài chuỗi", [["fen4", "fen4"]]], ["Compatibility", [["fenT2", "fen-compatibility"]]],
       ],
     },
     cramer: {
       lenses: ["ReDial", "KuaiSAR", "Beauty", "CDs&Vinyl", "SASRec", "BERT4Rec"],
       views: [
         ["Performance / Efficiency", [["cramT1", "cram-recent"], ["cramT2", "cram-cost-sas"]]],
-        ["Sensitivity", [["cram2", "cram2"], ["cram3", "cram3"]]],
-        ["Request và scaling", [["cramT3", "cramT3"], ["cramT7", "cramT7"]]],
+        ["Drop ratio", [["cram2", "cram-drop"]]], ["Request encoder", [["cram3", "cram-encoder"]]],
+        ["Ngữ nghĩa yêu cầu", [["cramT3", "cram-request"]]], ["Scaling", [["cramT7", "cram-scaling"]]],
       ],
     },
   };
@@ -158,7 +158,7 @@ const fullDeck = (() => {
     }
     if (["tiger-benchmark", "tiger-abl"].includes(key)) {
       const column = ["Sports and Outdoors", "Beauty", "Toys and Games"].indexOf(lens);
-      if (column !== -1) return [.142 + .282 * column, .02, .274, .966];
+      if (column !== -1) return [.138 + .284 * column, .025, .283, .957];
       const row = ["Random ID", "LSH ID", "RQ-VAE ID"].indexOf(lens);
       return key === "tiger-abl" && row !== -1 ? [.004, .538 + row * .144, .993, .131] : null;
     }
@@ -171,9 +171,46 @@ const fullDeck = (() => {
       if (lens === "SASRec" || lens === "BERT4Rec") return [.01, lens === "SASRec" ? .145 : .55, .975, .40];
       return col < 0 ? null : [col % 2 ? .582 : .169, .01, .406, .98];
     }
+    if (key === "fen-compatibility") {
+      const row = ["Sports", "Beauty", "Toys", "Yelp"].indexOf(lens);
+      return row < 0 ? null : [.006, .054 + row * .235, .987, .229];
+    }
     if (key.startsWith("cram-cost")) return [.01, .84, .975, .151];
     return null;
   }
+
+  const fenReadings = {
+    Sports: { ablation: ["0,0361", "0,0339", "0,0354"], benchmark: ["0,0339", "6,49%"], compatible: ["5,47%", "5,32%"] },
+    Beauty: { ablation: ["0,0608", "0,0585", "0,0593"], benchmark: ["0,0590", "3,05%"], compatible: ["0,24%", "3,73%"] },
+    Toys: { ablation: ["0,0686", "0,0659", "0,0675"], benchmark: ["0,0662", "3,63%"], compatible: ["2,49%", "6,60%"] },
+    Yelp: { ablation: ["0,0246", "0,0232", "0,0230"], benchmark: ["0,0220", "11,82%"], compatible: ["1,96%", "4,95%"] },
+  };
+
+  function fenExplanation(view, lens) {
+    const { ablation: [full, noSoft, noHard], benchmark: [baseline, gain], compatible: [cl, duo] } = fenReadings[lens];
+    return [
+      [lens + " · Ablation", "NDCG@10 của FENRec đầy đủ: " + full + ".",
+        "FENRec-S (" + noSoft + ") bỏ Time-Dependent Soft Labeling.",
+        "FENRec-N (" + noHard + ") bỏ Enduring Hard Negatives Incorporation."],
+      [lens + " · Benchmark", "NDCG@10 tăng từ " + baseline + " lên " + full + " (+" + gain + " so với baseline tốt nhất theo Table 1).",
+        "Trên cả bốn tập, mức tăng trung bình so với baseline tốt nhất là 6,34% cho HIT và 5,99% cho NDCG."],
+      [lens + " · Độ dài chuỗi", "Cột biểu diễn số người dùng theo độ dài lịch sử. Đường biểu diễn NDCG@20.",
+        lens === "Yelp" ? "Các phương pháp contrastive cải thiện nhiều hơn ở nhóm chuỗi ngắn trên Yelp." :
+          "Các phương pháp contrastive cải thiện nhiều hơn ở nhóm chuỗi dài trên các tập Amazon."],
+      [lens + " · Compatibility", "Với NDCG@10, tích hợp FENRec cải thiện CL4SRec " + cl + " và DuoRec " + duo + " so với mô hình gốc."],
+    ][view];
+  }
+
+  const cramerReadings = [
+    null,
+    ["Độ nhạy theo drop ratio", "Figure 2 đo NDCG@10 trung bình qua 5 lượt đánh giá cho mỗi cấu hình.",
+      "Trong đa số trường hợp, ρ quanh 0,10 cân bằng tác động của yêu cầu và năng lực backbone. ρ quá thấp làm yêu cầu ảnh hưởng ít, còn ρ quá cao che quá nhiều trọng số."],
+    ["Độ nhạy theo request encoder", "Figure 3 so sánh PLM dùng để khởi tạo request encoder theo NDCG@10.",
+      "Theo bài báo, RoBERTa thường phù hợp với ReDial và Beauty, còn ModernBERT có lợi thế trên KuaiSAR và CDs&Vinyl."],
+    ["Ngữ nghĩa yêu cầu trên ReDial", "Với 100 người dùng, tỷ lệ phim lãng mạn trong top 10 là 28,6% khi không có yêu cầu, 43,2% khi yêu cầu rom-com và 13,5% khi yêu cầu tránh phim lãng mạn."],
+    ["Scaling trên KuaiSAR", "Table 7 tăng độ sâu BERT4Rec từ 4 đến 10 lớp. CRAMER cải thiện NDCG@10 ở cả bốn cấu hình.",
+      "Chi phí tăng thêm tuyệt đối tăng theo độ sâu. So với backbone gốc, tỷ lệ tăng thời gian giảm từ 55,3% xuống 41,5%, tỷ lệ tăng bộ nhớ giảm từ 66,4% xuống 43,7%."],
+  ];
 
   function buildEvidence(root) {
     const category = root.dataset.evidence;
@@ -189,6 +226,8 @@ const fullDeck = (() => {
     group.lenses.forEach(label => select.add(new Option(label, label)));
     const gallery = document.createElement("div");
     gallery.className = "evidence-gallery";
+    const aside = $(".research-copy", root.closest(".slide"));
+    const defaultSummary = category === "cramer" ? Array.from(aside.childNodes) : [];
     let currentView = 0;
     group.views.forEach(([label], i) => {
       const button = document.createElement("button");
@@ -210,6 +249,27 @@ const fullDeck = (() => {
           lens === "BERT4Rec" ? ["cramT6", "cram-cost-bert"] : ["cramT2", "cram-cost-sas"],
         ];
       }
+      if (category === "fen" && currentView === 2) {
+        assets = [["fen4", "fen-length-" + lens.toLowerCase()]];
+      }
+      const reading = category === "fen" ? fenExplanation(currentView, lens) :
+        category === "cramer" ? cramerReadings[currentView] : null;
+      if (reading) {
+        aside.replaceChildren(...reading.map((line, i) => {
+          const node = document.createElement(i === 0 ? "h2" : "p");
+          node.textContent = line;
+          return node;
+        }));
+      } else if (category === "cramer") {
+        aside.replaceChildren(...defaultSummary);
+        const bert = lens === "BERT4Rec";
+        $("[data-efficiency-model]", aside).textContent = "Chi phí · " + (bert ? "BERT4Rec" : "SASRec") + " backbone";
+        $("[data-efficiency-time]", aside).textContent =
+          (bert ? "0,038 + 0,021 = 0,059" : "0,033 + 0,018 = 0,051") + " s mỗi yêu cầu.";
+        $("[data-efficiency-memory]", aside).textContent =
+          (bert ? "2.119,6 + 1.408,1 = 3.527,7" : "2.024,1 + 1.355,6 = 3.379,7") + " MiB peak GPU.";
+      }
+      select.hidden = category === "cramer" && currentView !== 0;
       gallery.dataset.view = String(currentView);
       gallery.replaceChildren();
       assets.forEach(([key, asset]) => {
@@ -233,7 +293,9 @@ const fullDeck = (() => {
         }
         surface.addEventListener("click", () => openAsset(key, asset, region));
         const caption = document.createElement("figcaption");
-        caption.textContent = originalAssets[key][2];
+        caption.textContent = key === "fen4" ? "Figure 4 · (" + "abcd"[group.lenses.indexOf(lens)] + ") " + lens :
+          asset === "cram-recent" ? "Table 1 · ReDial và KuaiSAR" :
+          asset === "cram-retail" ? "Table 1 · Beauty và CDs&Vinyl" : originalAssets[key][2];
         box.append(surface, caption);
         gallery.append(box);
       });
@@ -249,6 +311,18 @@ const fullDeck = (() => {
     const asText = value => value == null ? "" : Array.isArray(value) ? value.join(", ") :
       typeof value === "object" ? Object.entries(value).map(([key, val]) => key + " " + val).join(" · ") : String(value);
     $$("[data-setup]").forEach(cell => { cell.textContent = asText(values.setup?.[cell.dataset.setup]); });
+    const emptySections = [
+      ["25", $$("[data-setup]").some(cell => cell.textContent.trim()), "Nhóm chưa điền cấu hình thực nghiệm."],
+      ["26", values.benchmark?.length || values.insights?.length, "Nhóm chưa cập nhật kết quả xếp hạng."],
+      ["27", values.efficiency?.length || values.cases?.length, "Nhóm chưa cập nhật số đo chi phí và các trường hợp dự đoán sai."],
+    ];
+    for (const [number, hasData, message] of emptySections) {
+      if (hasData) continue;
+      const note = document.createElement("p");
+      note.className = "experiment-status";
+      note.textContent = message;
+      $(`.slide[data-slide="${number}"] .slide-heading`).append(note);
+    }
     const formatMetric = value => typeof value === "object" && value !== null && Number.isFinite(value.mean) ?
       value.mean.toFixed(4) + (Number.isFinite(value.std) ? " ± " + value.std.toFixed(4) : "") : asText(value);
     function formatRows(target, rows, fields) {

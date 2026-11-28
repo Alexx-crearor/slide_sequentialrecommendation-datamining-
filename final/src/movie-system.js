@@ -4,6 +4,7 @@ const movieCatalogue = JSON.parse(document.querySelector("#movie-catalogue").tex
   ([id, title, short, year, tmdb, poster, genres], rank) => ({ id, title, short, year, tmdb, poster, genres, rank: rank + 1 })
 );
 const moviesById = Object.fromEntries(movieCatalogue.map(movie => [movie.id, movie]));
+moviesById.matrix = { id: "matrix", title: "The Matrix", short: "The Matrix", year: 1999, genres: ["action", "scifi", "thriller"] };
 const defaultWatchHistory = ["begins", "dark", "inception"];
 const movieRequest = "Tôi muốn xem phim Batman do Christopher Nolan đạo diễn.";
 const movieGenreNames = {
@@ -17,6 +18,8 @@ const movieCredits = Object.fromEntries(movieCatalogue.map(movie => [movie.id, {
     : "https://www.themoviedb.org/movie/" + movie.tmdb + "/images/posters",
   credit: movie.id === "odyssey" ? "Poster · Universal Pictures" : "Poster · TMDB",
 }]));
+
+movieCredits.matrix = { url: "https://www.themoviedb.org/movie/603-the-matrix/images/posters", credit: "Poster · TMDB" };
 
 function rankMovies(history, { limit = 5, genre = null } = {}) {
   const watched = new Set(history);

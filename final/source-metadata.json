@@ -30,12 +30,12 @@
       "doc": "t.u1sgo8ayy10z",
       "locator": "TIGER §3.1 và Figure 5. Các giá trị trên slide là mã minh họa.",
       "notes": [
-        "Giới thiệu Batman Begins và The Dark Knight. Nhấn P để căn các token chung 12 và 41.",
+        "Giới thiệu The Matrix và Inception. Nhấn P để thấy cùng token đầu tiên 5.",
         "Prefix tương đồng được học từ mô tả phim. Dẫn sang RQ-VAE để giải thích cách tạo mã."
       ],
       "media": [
-        "begins",
-        "dark"
+        "matrix",
+        "inception"
       ],
       "assets": [
         "tig5"
@@ -68,8 +68,13 @@
       "locator": "Figures 1–2 và §3.2. Ví dụ beam width 2, mã cố định 3 token.",
       "notes": [
         "Nhấn P từng lần. 2 phim đã xem đi vào encoder dưới dạng mã. Decoder chấm token tiếp theo theo prefix đã sinh.",
-        "Điểm cả nhánh là tích xác suất token. Mã thắng (12,41,55) tra ra The Dark Knight Rises trong danh mục minh họa.",
+        "Điểm cả nhánh là tích xác suất token. Mã thắng (5,23,42) tra ra Avengers: Infinity War trong danh mục minh họa.",
         "Chuyển sang ablation cách tạo ID."
+      ],
+      "media": [
+        "matrix",
+        "inception",
+        "infinity"
       ],
       "assets": [
         "tig1",
@@ -105,15 +110,22 @@
       "old": 16,
       "time": "35 giây",
       "doc": "t.ru0szrhuy3op",
-      "locator": "Figure 3 và Table 2, 2 cải tiến huấn luyện.",
+      "locator": "Figure 3 và công thức (16), hai thành phần của mục tiêu huấn luyện.",
       "notes": [
         "Một người dùng chỉ có ít tương tác. Nhấn P từng bước để thấy prefix đi vào encoder và 2 hướng đóng góp vào loss.",
         "Nhánh trên dùng thêm các tương tác tiếp theo trong tập train. Nhánh dưới mix các negative để tạo tín hiệu khó hơn.",
         "Dẫn sang phân phối nhãn mềm trước khi giải thích cách tạo hard negative."
       ],
+      "media": [
+        "matrix",
+        "dark",
+        "inception",
+        "titanic",
+        "begins",
+        "rises"
+      ],
       "assets": [
-        "fen3",
-        "fenT2"
+        "fen3"
       ],
       "inDefaultFlow": true
     },
@@ -144,7 +156,7 @@
       "notes": [
         "Giải thích 3 histogram Beauty ở epoch 5, 25, 50. Đây là inner product đo được sau các giai đoạn train; hard negatives được thêm sau warm-up 20 epoch.",
         "Nhấn P hoặc kéo λ. Chuẩn hóa 2 vector, mix, chuẩn hóa lại và nhân norm của negative. So sánh tích vô hướng với anchor.",
-        "Stop-gradient chặn nhánh negative tổng hợp. Eq. (16) ghép soft CE và contrastive loss 2 chiều. Chuyển sang ablation S/N."
+        "Stop-gradient chặn nhánh negative tổng hợp. Chuyển sang ablation S/N."
       ],
       "assets": [
         "fen2"
