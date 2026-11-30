@@ -1897,11 +1897,12 @@ figcaption button { flex-shrink: 0; }
 <section class="slide compare-attention" data-slide="09" aria-labelledby="title-09" hidden>
   <header class="slide-heading"><p>II. Mô hình hóa và học biểu diễn chuỗi</p><h1 id="title-09">2.5. So sánh SASRec và BERT4Rec</h1></header>
   <table class="academic"><thead><tr><th>Tiêu chí</th><th>SASRec gốc</th><th>BERT4Rec gốc</th></tr></thead><tbody>
-    <tr><th>Attention và context</th><td>Causal. Chỉ dùng đến vị trí hiện tại.</td><td>2 chiều trên chuỗi đã che target.</td></tr>
-    <tr><th>Training target</th><td>Item kế tiếp ở các vị trí hợp lệ.</td><td>Khôi phục item tại các vị trí được mask.</td></tr>
-    <tr><th>Objective</th><td>BCE với sampled negatives.</td><td>Masked-item cross-entropy trên catalogue.</td></tr>
+    <tr><th>Attention và context</th><td>Mỗi vị trí chỉ nhìn các item từ đầu chuỗi đến chính nó</td><td>2 chiều trên chuỗi bao gồm token [MASK]</td></tr>
+    <tr><th>Training target</th><td>Item kế tiếp tại mọi vị trí (không tính padding).</td><td>Khôi phục item tại các vị trí được mask.</td></tr>
+    <tr><th>Hàm loss</th><td>BCE với sampled negatives.</td><td>Masked-item cross-entropy trên catalogue.</td></tr>
     <tr><th>Inference</th><td>Score ứng viên từ hidden state cuối.</td><td>Nối [MASK] cuối lịch sử rồi score tại đó.</td></tr>
-    <tr><th>Đánh đổi</th><td>Sát bài toán next-item, context causal khi học.</td><td>Học từ 2 phía. Phân bố mask khi train khác vị trí mask khi test.</td></tr>
+    <tr><th>Ưu điểm</th><td>Khớp trực tiếp bài toán next-item; train và test cùng dạng dự đoán.</td><td>Mỗi item dùng ngữ cảnh 2 phía; một chuỗi tạo được nhiều mẫu mask khác nhau.</td></tr>
+    <tr><th>Nhược điểm</th><td>Chỉ thấy ngữ cảnh bên trái nên biểu diễn item bị hạn chế.</td><td>Lệch giữa train (mask ngẫu nhiên) và test (mask ở cuối)</td></tr>
   </tbody></table>
   <div class="compare-sequences" aria-label="Minh họa training targets">
     <div><h2>SASRec · shifted target</h2><div id="compare-sas" class="token-line comparison-tokens"><span>Batman Begins</span><span>The Dark Knight</span><span>Inception</span><strong>The Odyssey</strong></div></div>
