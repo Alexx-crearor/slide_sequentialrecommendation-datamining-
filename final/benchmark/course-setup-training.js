@@ -290,7 +290,7 @@
       } else {
         const button=el("button","Xem kết quả ↗","quiet");
         button.type="button";
-        button.addEventListener("click",()=>{setSlide(slideIndex("27"));$("[data-course-analysis=e8]").click();});
+        button.addEventListener("click",()=>{setSlide(slideIndex("26"));$("[data-course-analysis=e8]").click();});
         card.append(button);
       }
       boxes.append(card);

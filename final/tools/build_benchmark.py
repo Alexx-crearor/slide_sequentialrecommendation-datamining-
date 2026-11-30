@@ -126,7 +126,7 @@ def build(repo):
     source = re.sub(r'(?s)<(?:style|script) id="course-(?:style|script)">.*?</(?:style|script)>\n?', "", source)
     old_sections = {m[1]: m[0] for m in SECTION.finditer(source)}
     new_sections = {m[1]: m[0] for m in SECTION.finditer((BENCH/"course.html").read_text(encoding="utf-8"))}
-    assert set(new_sections) == {str(i) for i in range(23, 31)}
+    assert set(new_sections) == {str(i) for i in range(22, 30)}
     source = SECTION.sub(lambda m: new_sections.get(m[1], m[0]), source)
     atlas = ".course{--beauty-atlas:url(" + data_uri(BENCH/"assets/beauty-products.png") + ");}\n"
     source = source.replace("</head>", '<style id="course-style">\n'+atlas+(BENCH/"course.css").read_text(encoding="utf-8")+"\n</style>\n</head>", 1)
@@ -150,7 +150,7 @@ def build(repo):
     script = '<script id="course-script">\n' + "\n\n".join(chunks) + "\n</script>\n"
     source = source.replace("</body>", ("" if existing else "\n") + script + "</body>")
     new = {m[1]:m[0] for m in SECTION.finditer(source)}
-    assert len(new) == 30 and all(new[f"{i:02}"] == old_sections[f"{i:02}"] for i in range(1,23))
+    assert len(new) == 29 and all(new[f"{i:02}"] == old_sections[f"{i:02}"] for i in range(1,22))
     OUTPUT.write_text(source, encoding="utf-8", newline="\n")
     print(f"{OUTPUT.name} · {OUTPUT.stat().st_size:,} bytes")
 

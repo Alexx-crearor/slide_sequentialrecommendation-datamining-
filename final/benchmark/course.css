@@ -145,15 +145,12 @@
 #course-setup-nodes,#course-setup-wires { position:absolute; inset:0; width:100%; height:100%; }
 #course-setup-wires { pointer-events:none; }
 .setup-wire { fill:none; stroke:#78a3ad; stroke-width:3.1; stroke-linecap:round; stroke-linejoin:round; }
-.setup-wire-test { stroke:#a25f3c; stroke-dasharray:7 6; }
 .setup-wire.is-active { stroke:#0b7c88; stroke-width:4.1; }
-.setup-wire-test.is-active { stroke:#a25f3c; }
 .setup-e1-edge { position:absolute; left:50%; top:58%; translate:-50% 0; padding:2px 6px; color:var(--teal-deep); background:#f7fafa; font-size:17px; font-weight:750; }
 .is-focused .setup-e1-edge { display:none; }
-.setup-heldout { position:absolute; right:27px; top:69%; padding:4px 8px; border-radius:4px; background:#f8eee8; color:#804623; font-size:17px; font-weight:750; }
-.is-focused .setup-heldout { right:30px; top:70.5%; font-size:13px; }
 .setup-node { position:absolute; left:var(--x); top:var(--y); transform:translate(-50%,-50%); display:grid; place-items:center; gap:4px; width:min(66%,545px); min-height:70px; padding:7px 10px; border:1px solid #a7cbd0; border-radius:11px; background:#f2f8f8; box-shadow:0 3px 9px #1643500d; text-align:center; color:var(--navy); }
 .setup-node:is([data-setup-stage=tuning],[data-setup-stage=training]) { width:min(44%,430px); }
+.setup-endpoint { width:min(44%,250px); pointer-events:none; border-color:#86b9bb; background:#e5f3f1; }
 .setup-node strong { font-size:25px; line-height:1.08; }
 .setup-node span { font-size:17px; line-height:1.13; color:var(--course-muted); }
 .setup-node:hover { border-color:#137c88; background:#e4f2f1; }
@@ -177,9 +174,6 @@
 .setup-view .beauty-tile { grid-template-columns:minmax(0,1fr); }
 .setup-view .beauty-label { min-width:0; max-width:100%; overflow-wrap:anywhere; }
 .setup-view.setup-leaving { position:absolute; inset:0; pointer-events:none; }
-.setup-protocol { pointer-events:none; border-style:dashed; background:#ebf5f4; }
-.setup-protocol strong { font-size:21px; }
-.is-focused .setup-protocol strong { font-size:17px; }
 .setup-detail-actions { display:flex; gap:8px; }
 .setup-summary-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
 .setup-summary-stats .setup-block { padding:18px 14px; gap:6px; }
@@ -546,7 +540,7 @@
 #course-recall-films .demo-name { font-size:21px; padding:7px 5px 0; }
 #course-recall-films .demo-item { position:relative; padding-bottom:39px; }
 #course-recall-films .conclusion-output { background:#e0f0ed; border-color:#55a0a4; }
-#course-recall-films .conclusion-output::before { content:"Gợi ý"; position:absolute; z-index:1; top:9px; right:9px; padding:3px 9px; border-radius:4px; background:#086e75; color:white; font-size:17px; font-weight:750; }
+#course-recall-films .conclusion-output::before { content:"Gợi ý minh họa"; position:absolute; z-index:1; top:9px; right:9px; padding:3px 9px; border-radius:4px; background:#086e75; color:white; font-size:17px; font-weight:750; }
 .course-recall-overlay { position:absolute; inset:auto 7px 6px; min-height:30px; text-align:center; color:#0c4d57; background:#ebf5f6; font-weight:750; font-size:18px; padding:3px 5px; border-radius:5px; }
 .course-recall-overlay:empty { display:none; }
 .course-recall-overlay.related { background:#d6efdd; color:#135b3a; }

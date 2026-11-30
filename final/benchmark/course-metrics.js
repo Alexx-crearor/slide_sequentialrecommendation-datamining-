@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const number = "23";
+  const number = "22";
   const board = $("#course-rankings");
   const cutoffInput = $("#course-cutoff");
   const inspector = $("#course-metric-inspector");

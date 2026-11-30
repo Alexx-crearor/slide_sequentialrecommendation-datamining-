@@ -10,45 +10,45 @@ const course = (() => {
     A3: ["Causal", "Masked-item CE"], A4: ["Bidirectional", "Masked-item CE"],
   };
   const notes = {
-    "23": ["SASRec §IV và báo cáo benchmark. Ví dụ điểm và thứ hạng là minh họa.", [
+    "22": ["SASRec §IV và báo cáo benchmark. Ví dụ điểm và thứ hạng là minh họa.", [
       "Chọn phim cần tìm từ kho phim, chọn K trong menu rồi bấm hoặc kéo thẻ phim để đổi hạng. Với 1 target, HR@K và Recall@K bằng nhau.",
       "Nhấn P đi từng bước trong chuỗi ngoài Top-K → hạng 3 → hạng 1. Hai độ đo hit giữ nguyên khi hạng 3 lên 1, NDCG và RR tăng.",
       "Chọn RR/MRR để đặt phim cần tìm và đổi hạng riêng cho cả 3 người. MRR là trung bình RR, kể cả lượt không tìm thấy phim trong Top-K."
     ]],
-    "24": ["SASRec §IV-A; BERT4Rec §4.1–4.2; TIGER §3.2, §4 và App. C; FENRec §4; CRAMER §4.1–4.2 và App. B.1.", [
+    "23": ["SASRec §IV-A; BERT4Rec §4.1–4.2; TIGER §3.2, §4 và App. C; FENRec §4; CRAMER §4.1–4.2 và App. B.1.", [
       "Chọn paper để xem dữ liệu và quy trình. Bấm vào một bước để xem ngay hoặc nhấn P để đi từng bước qua các paper.",
       "SASRec và CRAMER lấy 100 negatives ngẫu nhiên. BERT4Rec ưu tiên item phổ biến khi lấy mẫu. FENRec xếp trên toàn kho. TIGER sinh Semantic ID rồi tra ngược ra item.",
       "CRAMER dùng request để thay đổi điểm trên mẫu đã chọn. Slide sau trình bày thiết kế full catalogue của nhóm."
     ]],
-    "25": ["Course Final Report §2–4, split và cấu hình đã chốt ngày 27/11/2026.", [
+    "24": ["Course Final Report §2–4, split và cấu hình đã chốt ngày 27/11/2026.", [
       "Nhấn P qua 7 giai đoạn từ Amazon Beauty đến Experimental Design. Khi cần giải thích sâu, bấm vào mô hình hoặc chọn Xem chi tiết.",
       "Giữ 2 tương tác cuối cho validation và test. Chọn 1 trong 3 cấu hình của mỗi mô hình neural theo Validation NDCG@10.",
       "E1 có 16 runs, E2 có 12 runs. Mô hình neural chạy với 3 seeds. Hai nhánh dùng chung giao thức full-catalogue."
     ]],
-    "26": ["Official test full cohort. Mean và sample SD từ metric_summary.csv. Paired CI từ paired_bootstrap.csv.", [
+    "25": ["Official test full cohort. Mean và sample SD từ metric_summary.csv. Paired CI từ paired_bootstrap.csv.", [
       "E1, NDCG@10: SASRec-BCE → SASRec-CE khoảng +92,55%. SASRec-CE vượt BERT4Rec; FENRec cao hơn SASRec-CE khoảng 5,60%. Thanh sai số là sample SD, MostPopular chỉ chạy 1 lần.",
       "E2 là matched setting khác E1. A1→A2 thay objective kèm negative coverage và normalization. A2→A3 thay gói corruption và supervision. A3→A4 chỉ mở visibility trong masked-item regularization đã dùng.",
       "A2 đạt điểm cao nhất ở E2. Bootstrap ghép user trên 3 fitted seeds, pointwise, chưa hiệu chỉnh đa so sánh và có điều kiện trên các mô hình đã fit."
     ]],
-    "27": ["E7 từ số đo Kaggle đã lưu. E8 từ dự đoán E1 đã lưu, không chạy thêm thực nghiệm.", [
+    "26": ["E7 từ số đo Kaggle đã lưu. E8 từ dự đoán E1 đã lưu, không chạy thêm thực nghiệm.", [
       "So FENRec với SASRec-CE. Hai latency scoring gần như bằng nhau, còn training gần 20× và peak allocated GPU memory cao hơn. Đây là số đo đã ghi, không phải GPU profiling chuyên dụng.",
       "E8: ~83,86% user không có hit@10 ở cả 6 mô hình, trung bình qua seeds. Điểm trên slide minh họa tỷ lệ, không phải từng user.",
       "Cả hai có Recall@10 bằng 0 ở cold targets. Chênh lệch ở nhóm 1–5 tương tác là quan sát phân đoạn. E4 chưa chạy nên chưa bóc tách được đóng góp từng thành phần."
     ]],
-    "28": ["Tổng hợp 5 paper và benchmark của nhóm. TIGER và CRAMER chỉ có bằng chứng từ paper.", [
+    "27": ["Tổng hợp 5 paper và benchmark của nhóm. TIGER và CRAMER chỉ có bằng chứng từ paper.", [
       "Nhấn P để lần lượt thấy SASRec, BERT4Rec, TIGER, FENRec và CRAMER tác động vào khâu nào trên pipeline.",
       "Ở chế độ Khả năng kết hợp, sơ đồ nét liền thể hiện kết hợp đã thử trong paper. Nét đứt thể hiện hướng đề xuất."
     ]],
-    "29": ["Tổng hợp course-final; phối hợp kỹ thuật là đề xuất nghiên cứu.", [
+    "28": ["Tổng hợp course-final; phối hợp kỹ thuật là đề xuất nghiên cứu.", [
       "Quay lại lịch sử xem phim. Nhấn P qua kiến trúc, objective, ngữ nghĩa và ý định. Lần nhấn tiếp theo hiện thông điệp kết luận.",
       "Khép lại bằng 4 giới hạn thực nghiệm và hướng kết hợp chưa được thực nghiệm đầy đủ."
     ]],
-    "30": ["6 paper gốc.", [
+    "29": ["6 paper gốc.", [
       "Mời câu hỏi."
     ]],
   };
   Object.entries(notes).forEach(([number, [locator, script]]) => {
-    Object.assign(slidesMetadata[number], { locator, time: courseData.times[Number(number)-23]+" giây", notes: script });
+    Object.assign(slidesMetadata[number], { locator, time: courseData.times[Number(number)-22]+" giây", notes: script });
   });
 
   function el(tag, text = "", cls = "") {
@@ -99,7 +99,7 @@ const course = (() => {
 })();
 
 (() => {
-  const number = "24";
+  const number = "23";
   const pool = $("#course-pool"), beam = $("#course-beam"), board = $("#course-protocol-demo");
   const flow = $("#course-protocol-flow");
   const posters = $$(".demo-item", pool);

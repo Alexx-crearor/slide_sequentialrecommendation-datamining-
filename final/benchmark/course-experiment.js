@@ -25,7 +25,7 @@ const beauty = (() => {
 })();
 
 const setup25 = (() => {
-  const number = "25";
+  const number = "24";
   const shell = $("#course-setup"), map = $(".setup-map", shell);
   const graph = $("#course-setup-nodes"), wires = $("#course-setup-wires");
   const detail = $("#course-setup-detail"), heading = $("#course-setup-title"), body = $("#course-setup-body");
@@ -38,7 +38,7 @@ const setup25 = (() => {
     architecture: ["Model Architecture", "6 mô hình trên Amazon Beauty", .50, .470],
     tuning: ["Hyperparameter Tuning", "15 trials · Validation NDCG@10", .25, .625],
     training: ["Model Training", "Forward · loss · backprop · update", .75, .625],
-    designs: ["Experimental Design", "E1 · 16 runs     E2 · 12 runs", .50, .785],
+    designs: ["Experimental Design", "So sánh mô hình và biến thể", .50, .775],
   };
   const keys = Object.keys(stages);
   const plans = new Map();
@@ -55,35 +55,36 @@ const setup25 = (() => {
     graph.append(button);
     return [key,button];
   }));
+  const nodes = { ...buttons, e1: $("#course-setup-e1"), e2: $("#course-setup-e2") };
   const links = [
     ["dataset","preprocess"], ["preprocess","split"], ["split","architecture"],
     ["architecture","tuning"], ["architecture","training"], ["tuning","training"],
-    ["training","designs"], ["designs","protocol"], ["split","protocol","test"],
-  ].map(([from,to,kind]) => {
+    ["training","designs"], ["designs","e1"], ["designs","e2"],
+  ].map(([from,to]) => {
     const path = svgElement("path", {
-      class:"setup-wire" + (kind ? " setup-wire-test" : ""),
+      class:"setup-wire",
       "marker-end":"url(#setup-arrow-tip)",
     });
     wires.append(path);
-    return {from,to,kind,path};
+    return {from,to,path};
   });
   function edges() {
     if (!map.clientWidth) return;
     const w = map.clientWidth, h = map.clientHeight;
     wires.setAttribute("viewBox", "0 0 " + w + " " + h);
     const bounds = key => {
-      const btn = key === "protocol" ? $("#course-setup-protocol") : buttons[key];
-      const x = btn.offsetLeft, y = btn.offsetTop;
-      return {x,y, left:x-btn.offsetWidth/2, right:x+btn.offsetWidth/2, top:y-btn.offsetHeight/2, bottom:y+btn.offsetHeight/2};
+      const node = nodes[key];
+      const x = node.offsetLeft, y = node.offsetTop;
+      return {x,y, left:x-node.offsetWidth/2, right:x+node.offsetWidth/2, top:y-node.offsetHeight/2, bottom:y+node.offsetHeight/2};
     };
-    links.forEach(({from,to,kind,path}) => {
+    links.forEach(({from,to,path}) => {
       const a = bounds(from), b = bounds(to), mid = (a.bottom + b.top) / 2;
-      const x = from === "architecture" ? a.x + (b.x < a.x ? -31 : 31) : a.x;
-      const d = kind === "test" ? "M"+a.right+","+a.y+"H"+(w-21)+"V"+b.y+"H"+(b.right+5) :
-        from === "tuning" ? "M"+a.right+","+a.y+"H"+(b.left-5) :
+      const fork = from === "architecture" || from === "designs";
+      const x = fork ? a.x + (b.x < a.x ? -31 : 31) : a.x;
+      const d = from === "tuning" ? "M"+a.right+","+a.y+"H"+(b.left-5) :
         "M"+x+","+a.bottom+"V"+mid+"H"+b.x+"V"+(b.top-5);
       path.setAttribute("d",d);
-      path.classList.toggle("is-active",to===active?.key);
+      path.classList.toggle("is-active",to===active?.key || (from==="designs" && active?.key==="designs"));
     });
   }
   new ResizeObserver(edges).observe(map);

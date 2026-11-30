@@ -1,5 +1,5 @@
 (() => {
-  const number = "28";
+  const number = "27";
   const {el} = course;
   const interventions = {
     sas: {attention: "Causal Attention", loss: "Next-item Learning"},
@@ -112,7 +112,7 @@
 })();
 
 (() => {
-  const number = "29";
+  const number = "28";
   const {el} = course;
   const movies = $$("#course-recall-films .demo-item");
   const paths = $(".course-recall-edges");
@@ -133,7 +133,7 @@
     semantics: {
       tags: ["(7, 1, 4)", "(7, 1, 8)", "(5, 25, 78)", "(7, 1, 9)"],
       lines: ["M125 93 Q250 27 375 93", "M375 93 Q625 -16 875 93"],
-      text: "Các phim Batman chia sẻ tiền tố Semantic ID (7, 1).",
+      text: "Các mã Semantic ID là ví dụ minh họa. Phim Batman chia sẻ tiền tố (7, 1).",
     },
     intent: {
       tags: ["Batman · Nolan", "Batman · Nolan", "Nolan", "Batman · Nolan"],

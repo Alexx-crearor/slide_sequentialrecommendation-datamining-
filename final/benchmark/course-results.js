@@ -1,6 +1,6 @@
 
 (() => {
-  const number="26";
+  const number="25";
   const modelKeys=Object.keys(course.names);
   const stats=courseData.metrics;
   const variantKeys=Object.keys(course.variants);
@@ -280,7 +280,7 @@
 })();
 
 (() => {
-  const number="27";
+  const number="26";
   const {num,pct,integer,el,textSVG,lineSVG}=course;
   const keys=Object.keys(course.names).filter(key=>key!=="mostpopular");
   const models=courseData.costs;
