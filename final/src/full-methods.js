@@ -4,16 +4,16 @@
   const number = "13";
   const svg = $("#beam-tree");
   const lookup = $("#beam-lookup");
-  const history = $("#beam-input");
+  const history = $("#beam-encoder");
   const decoder = $("#beam-decoder");
   const beamWidth = 2;
   const conditionals = {
-    "": [[5, .65], [9, .35]], "5": [[23, .60], [25, .40]], "9": [[21, .70], [41, .30]],
-    "5,23": [[42, .70], [78, .30]], "5,25": [[55, .55], [42, .45]],
+    "": [[5, .65], [9, .35]], "5": [[25, .60], [23, .40]], "9": [[21, .70], [41, .30]],
+    "5,25": [[55, .70], [78, .30]], "5,23": [[42, .72], [55, .28]],
   };
-  const root = { score: 1, path: [], kept: true, x: 36, y: 85 };
+  const root = { score: 1, path: [], kept: true, x: 40, y: 165 };
   const levels = [[root]];
-  const xs = [36, 155, 345, 553];
+  const xs = [40, 207, 415, 646];
   for (let depth = 1; depth <= 3; depth++) {
     const candidates = levels.at(-1).filter(node => node.kept).flatMap(parent =>
       (conditionals[parent.path.join(",")] || []).map(([token, probability]) => ({
@@ -22,27 +22,34 @@
     const keep = candidates.slice().sort((a, b) => b.score - a.score).slice(0, beamWidth);
     candidates.forEach((node, i) => {
       node.x = xs[depth];
-      node.y = candidates.length === 2 ? 48 + i * 73 : 22 + i * 39;
+      node.y = candidates.length === 2 ? 92 + i * 146 : 43 + i * 80;
       node.kept = keep.includes(node);
     });
     levels.push(candidates);
   }
-  const end = levels.at(-1).filter(node => node.kept).sort((a, b) => b.score - a.score)[0];
+  const winners = levels.at(-1).filter(node => node.kept).sort((a, b) => b.score - a.score);
+  const [end] = winners;
   lookup.dataset.score = end.score.toFixed(3);
-  const branch = node => "M" + (node.parent.x + 27) + " " + node.parent.y + " C" + (node.parent.x + 79) + " " +
-    node.parent.y + " " + (node.x - 71) + " " + node.y + " " + (node.x - 52) + " " + node.y;
+  const branch = node => {
+    const x = node.parent.x + (node.parent.path.length > 1 ? 49 : 29);
+    const to = node.x - (node.path.length > 1 ? 58 : 21);
+    const mid = (x + to) / 2;
+    return "M" + x + " " + node.parent.y + " C" + mid + " " + node.parent.y + " " + mid + " " + node.y + " " + to + " " + node.y;
+  };
   const wave = levels.map((nodes, depth) => {
     const group = svgElement("g", { class: "beam-level", "data-depth": depth });
     nodes.forEach(node => {
       const discarded = !node.kept;
+      const rank = winners.indexOf(node) + 1;
       if (node.parent) group.append(svgElement("path", { d: branch(node), class: "beam-edge" + (discarded ? " beam-pruned" : "") }));
-      const title = svgElement("text", { x: node.x, y: node.y - (depth ? 3 : 0), "text-anchor": "middle", class: discarded ? "beam-pruned" : "" });
-      title.textContent = depth ? node.path.join("·") : "BOS";
+      const title = svgElement("text", { x: node.x, y: node.y - (depth ? 3 : 0), "text-anchor": "middle", class: discarded ? "beam-pruned" : rank ? "beam-winner" : "" });
+      title.textContent = depth ? node.path.join("-") : "BOS";
+      if (rank) title.setAttribute("data-beam-rank", rank);
       node.title = title;
       group.append(title);
       if (depth) {
-        const score = svgElement("text", { x: node.x, y: node.y + 14, "text-anchor": "middle", class: "beam-score" + (discarded ? " beam-pruned" : "") });
-        score.textContent = node.score.toFixed(3).replace(".", ",");
+        const score = svgElement("text", { x: node.x, y: node.y + 22, "text-anchor": "middle", class: "beam-score" + (discarded ? " beam-pruned" : "") });
+        score.textContent = node.score.toFixed(3);
         const detail = svgElement("title");
         detail.textContent = node.parent.score.toFixed(3) + " × " + node.probability + " = " + node.score.toFixed(3);
         score.append(detail);
@@ -60,7 +67,7 @@
     return motion.step(860, titles[depth], t => {
       actors.forEach((actor, i) => actor.paint(motion.ease(motion.phase(t, i * .085, .70 + i * .085))));
       wave[depth].style.opacity = String(motion.phase(t, .30, .69));
-      $$(".beam-pruned", wave[depth]).forEach(node => { node.style.opacity = String(motion.mix(1, .39, motion.phase(t, .70, 1))); });
+      $$(".beam-pruned", wave[depth]).forEach(node => { node.style.opacity = String(motion.mix(1, .84, motion.phase(t, .70, 1))); });
     }, () => {
       wave[depth].style.opacity = 0;
       actors = levels[depth].map(node => motion.trace(svg, branch(node), 4.6, node.kept ? "#007e89" : "#78949b"));
@@ -76,13 +83,13 @@
   function run(paused) {
     let lookupToken, from, to;
     motion.start(number, [
-      motion.step(520, "Mã hóa 2 phim lịch sử vào encoder", null, () => {
+      motion.step(520, "Mã hóa User_5 cùng Semantic ID của 2 phim đã xem", null, () => {
         wave.slice(1).forEach(group => { group.style.opacity = ".05"; });
         decoder.style.opacity = ".25";
         lookup.style.opacity = ".18";
       }),
       fullMotion.clip(number, "Encoder truyền ngữ cảnh vào Transformer decoder", 570, () => [
-        fullMotion.connect(fullMotion.center(history, .98, .19), fullMotion.center(decoder, .05, .19)),
+        fullMotion.connect(fullMotion.center(history, .98, .5), fullMotion.center(decoder, .03, .24)),
       ], () => { decoder.style.opacity = "1"; }),
       beamStep(1), beamStep(2), beamStep(3),
       motion.step(630, "Mã thắng đi đến item lookup", t => {
@@ -96,11 +103,11 @@
         lookupToken.textContent = "(" + end.path.join(", ") + ")";
         motion.layer(number).append(lookupToken);
       }, () => lookupToken.remove()),
-      motion.step(460, "Tra mã (5, 23, 42) ra Avengers: Infinity War", t => {
+      motion.step(460, "Tra mã (5, 25, 55) ra Interstellar", t => {
         lookup.style.opacity = String(motion.mix(.18, 1, motion.ease(t)));
         fullMotion.translate(zoomAnchor, 38 * (1 - t), 0);
       }),
-    ], { paused, complete: clean, cancel: clean, finalLabel: "Beam width 2 · điểm mã thắng 0,273" });
+    ], { paused, complete: clean, cancel: clean, finalLabel: "Beam width 2 · điểm mã thắng 0.273" });
   }
   motion.register(number, { run });
   fullDeck.onReset(number, clean);
@@ -110,9 +117,9 @@
   const number = "15";
   const items = $$("[data-fen-branch]");
   const paths = {
-    prefix: ["M304 304V412", "M346 486H408"],
-    rec: ["M714 184H742", "M809 339V392H858V488"],
-    cl: ["M481 646H594", "M693 609H744", "M787 740V803H861V790"],
+    prefix: ["M320 99V138", "M363 164H430"],
+    rec: ["M744 67H771", "M842 109V131H895V166"],
+    cl: ["M503 217H614", "M697 165H714V208H770", "M801 254V301H895V264"],
   };
   function focus(mode) {
     items.forEach(node => {
@@ -139,80 +146,144 @@
     motion.stop();
     focus(button.dataset.branch);
   }));
-  motion.register(number, { run });
+  motion.register(number, {
+    run,
+    checkpoint() {
+      const mode = items.find(node => node.classList.contains("active-explanation"))?.dataset.fenBranch;
+      return () => focus(mode);
+    },
+  });
   fullDeck.onReset(number, () => focus(""));
 })();
 
 (() => {
   const number = "17";
-  const slider = $("#mix-slider");
-  const svg = $("#negative-plane");
-  const anchor = [1.45, .62];
-  const negative = [-.55, 1.05];
-  const base = [254, 299], factor = 143;
-  const norm = a => Math.hypot(...a);
-  const normalize = a => { const length = norm(a); return a.map(value => value / length); };
-  const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
-  const point = ([x, y]) => [base[0] + x * factor, base[1] - y * factor];
-  const record = (color, label, offset, dash = false) => {
-    const edge = svgElement("line", { x1: base[0], y1: base[1], stroke: color, "stroke-width": 4, "stroke-dasharray": dash ? "10 5" : "none" });
-    const tip = svgElement("circle", { r: 7, fill: color, stroke: "white", "stroke-width": 2 });
-    const text = svgElement("text", { fill: color, class: "vector-label" });
-    text.textContent = label;
-    svg.append(edge, tip, text);
-    return { edge, tip, text, offset };
+  const panel = motion.slide(number);
+  const views = $$("[data-fen-stage]", panel);
+  let stage;
+
+  function render(next, play = true) {
+    stage = next;
+    setPressed("fen-step", String(Math.max(stage, 0)));
+    const selected = views[Math.max(stage, 0)];
+    views.forEach(view => { view.hidden = view !== selected; });
+    if (!play || reducedMotion.matches) return;
+    selected.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+    animate(selected, [{ opacity: .45, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], 300);
+
+    if (stage === 0) {
+      $$(".fen-encode-flow .fen-role", selected).forEach((node, i) =>
+        node.animate([{ opacity: 0, transform: "translateX(-18px)" }, { opacity: 1, transform: "none" }],
+          { duration: 420, delay: i * 120 + 140, fill: "backwards", easing: "ease-out" }));
+    } else if (stage === 1) {
+      $(".fen-mix-flow .fen-hard", selected).animate([
+        { opacity: 0, transform: "translateX(-28px)" }, { opacity: 1, transform: "none" },
+      ], { duration: 450, delay: 120, fill: "backwards", easing: "ease-out" });
+      $(".fen-sim-track .fen-hard", selected).animate([
+        { left: "12%", opacity: 0 }, { left: "12%", opacity: 1, offset: .2 }, { left: "58%", opacity: 1 },
+      ], { duration: 760, delay: 330, fill: "backwards", easing: "ease-out" });
+    } else if (stage === 2) {
+      [[".fen-positive", 58], [".fen-hard", -58]].forEach(([selector, x]) =>
+        $(selector, selected).animate([{ transform: "translateX(" + x + "px)", opacity: .5 }, { transform: "none", opacity: 1 }],
+          { duration: 520, delay: 160, fill: "backwards", easing: "ease-out" }));
+    }
+  }
+
+  $$("[data-fen-step]", panel).forEach(button => button.addEventListener("click", () => render(Number(button.dataset.fenStep))));
+  motion.setStepper(number, () => {
+    if (stage < views.length - 1) render(stage + 1);
+  }, () => {
+    const previous = stage;
+    return stage === views.length - 1 ? null : () => render(previous, false);
+  });
+  fullDeck.onReset(number, () => render(-1, false));
+  render(-1, false);
+})();
+
+(() => {
+  const number = "18";
+  const panel = motion.slide(number);
+  const datasets = ["Sports", "Beauty", "Toys", "Yelp"];
+  const views = $$("[data-fen-result-view]", panel);
+  const make = (tag, content, className) => {
+    const node = document.createElement(tag);
+    node.textContent = content;
+    if (className) node.className = className;
+    return node;
   };
-  svg.append(
-    svgElement("path", { d: "M35 299H646M254 52V371", class: "vector-axes" }),
-    svgElement("path", { d: "M640 294l6 5-6 5M249 57l5-6 5 6", class: "vector-axes" }),
-  );
-  const original = record("#617985", "Negative được chọn", [-130, -13]);
-  const h = record("#10364a", "Anchor", [13, 20]);
-  const synthesis = record("#007e89", "Hard negative tổng hợp", [10, -13]);
-  const arc = svgElement("path", { class: "mix-orbit", fill: "none" });
-  svg.insertBefore(arc, synthesis.edge);
+  const findMetric = rows => rows.find(row => row[0] === "NDCG@10");
 
-  function paintNode(actor, vector) {
-    const [x, y] = point(vector);
-    actor.edge.setAttribute("x2", x);
-    actor.edge.setAttribute("y2", y);
-    actor.tip.setAttribute("cx", x);
-    actor.tip.setAttribute("cy", y);
-    actor.text.setAttribute("x", x + actor.offset[0]);
-    actor.text.setAttribute("y", y + actor.offset[1]);
+  function showTable(key, headers, rows) {
+    const table = make("table", "", "academic fen-results-table");
+    const highlighted = key === "benchmark" ? 2 : 1;
+    table.createCaption().textContent = "NDCG@10";
+    const head = table.createTHead().insertRow();
+    headers.forEach((label, i) => {
+      const cell = make("th", label, i === highlighted ? "fen-result-highlight" : "");
+      cell.scope = "col";
+      head.append(cell);
+    });
+    const body = table.createTBody();
+    rows.forEach(row => {
+      const tr = body.insertRow();
+      row.forEach((value, i) => {
+        const cell = make(i === 0 ? "th" : "td", "", i === highlighted ? "fen-result-highlight" : "");
+        if (i === 0) cell.scope = "row";
+        if (Array.isArray(value)) cell.append(make("b", value[0]), " ", make("span", value[1], "fen-baseline-score"));
+        else cell.textContent = value;
+        if (key === "benchmark" && i === 3) cell.classList.add("fen-result-gain");
+        tr.append(cell);
+      });
+    });
+    $('[data-fen-table="' + key + '"]', panel).append(table);
   }
 
-  const a = normalize(anchor), n = normalize(negative);
-  function mixture(lambda) {
-    return normalize(a.map((value, i) => lambda * value + (1 - lambda) * n[i])).map(value => value * norm(negative));
+  const benchmark = evidenceTables.fenT1;
+  showTable("benchmark", ["Dataset", "Baseline tốt nhất", "FENRec", "Mức cải thiện"], datasets.map(dataset => {
+    const [, ...scores] = findMetric(benchmark.datasets[dataset]);
+    const baseline = scores.slice(0, -2).map(Number);
+    const best = baseline.indexOf(Math.max(...baseline));
+    const [fen, gain] = scores.slice(-2);
+    return [dataset, [benchmark.columns[best + 1], scores[best]], fen, "+" + gain];
+  }));
+
+  const ablation = evidenceTables.fenT3;
+  const ndcgColumn = ablation.columns.indexOf("NDCG@10");
+  showTable("ablation", ["Dataset", "FENRec đầy đủ", "FENRec-S", "FENRec-N"],
+    datasets.map(dataset => {
+      const [full, noSoft, noHard] = ablation.datasets[dataset].map(row => row[ndcgColumn]);
+      return [dataset, full, noSoft, noHard];
+    }));
+
+  const [, cl, clFen, clGain, duo, duoFen, duoGain] = findMetric(evidenceTables.fenT2.datasets.Toys);
+  [["CL4SRec", cl, clFen, clGain], ["DuoRec", duo, duoFen, duoGain]].forEach(([method, before, after, gain]) => {
+    const card = make("article", "", "fen-compatibility-card");
+    const values = make("div", "", "fen-compatibility-values");
+    [["Mô hình gốc", before], ["Tích hợp FENRec", after]].forEach(([name, score], index) => {
+      if (index) values.append(make("span", "→", "fen-compatibility-arrow"));
+      const cell = make("div", "", index ? "fen-result-highlight" : "");
+      cell.append(make("span", name), make("strong", score));
+      values.append(cell);
+    });
+    card.append(make("h3", method), values, make("strong", "+" + gain, "fen-compatibility-gain"));
+    $("[data-fen-compatibility]", panel).append(card);
+  });
+
+  let view;
+  function show(index, play = true) {
+    view = index;
+    setPressed("fen-result", String(view));
+    views.forEach((node, i) => { node.hidden = i !== view; });
+    if (play) animate(views[view], [{ opacity: .6 }, { opacity: 1 }], 220);
   }
-  function render(lambda) {
-    const mixed = mixture(lambda);
-    slider.value = lambda;
-    $("#mix-value").value = lambda.toFixed(2).replace(".", ",");
-    paintNode(synthesis, mixed);
-    const prefix = Array.from({ length: 25 }, (_, i) => point(mixture(lambda * i / 24)));
-    arc.setAttribute("d", prefix.map(([x, y], i) => (i ? "L" : "M") + x + " " + y).join(" "));
-    $("#negative-scores").textContent = dot(anchor, negative).toFixed(2).replace(".", ",") + " → " + dot(anchor, mixed).toFixed(2).replace(".", ",");
-    svg.dataset.norm = norm(mixed);
-    svg.dataset.dot = dot(anchor, mixed);
-  }
-  [[original, negative], [h, anchor]].forEach(([actor, v]) => paintNode(actor, v));
-  render(.45);
-  slider.addEventListener("input", () => { motion.stop(); render(Number(slider.value)); });
-  function run(paused) {
-    motion.start(number, [
-      motion.step(480, "Chọn một negative trong batch", null, () => render(0)),
-      motion.step(1380, "Trộn vector chuẩn hóa, khôi phục norm", t => render(motion.ease(t) * .78)),
-      fullMotion.clip(number, "Đưa negative tổng hợp vào contrastive objective", 760, () => {
-        const basis = motion.rect(svg), [x, y] = point(mixture(.78));
-        return [fullMotion.connect([basis.x + basis.w * x / 690, basis.y + basis.h * y / 400],
-          fullMotion.center($("#negative-term"), .96, .53), 50)];
-      }),
-    ], { paused, cancel: () => motion.clear(number), finalLabel: "Hard negative gần anchor hơn trong ví dụ" });
-  }
-  motion.register(number, { run });
-  fullDeck.onReset(number, () => render(.45));
+
+  $$("[data-fen-result]", panel).forEach(button => button.addEventListener("click", () => show(Number(button.dataset.fenResult))));
+  motion.setStepper(number, () => show((view + 1) % views.length), () => {
+    const previous = view;
+    return () => show(previous, false);
+  });
+  fullDeck.onReset(number, () => show(0, false));
+  show(0, false);
 })();
 
 (() => {
@@ -240,6 +311,13 @@
     motion.stop();
     select(button.dataset.controller);
   }));
-  motion.register(number, { run, select(part) { motion.stop(); select(part); } });
+  motion.register(number, {
+    run,
+    select(part) { motion.stop(); select(part); },
+    checkpoint() {
+      const part = figureState.controller;
+      return () => select(part);
+    },
+  });
   fullDeck.onReset(number, () => select(null));
 })();

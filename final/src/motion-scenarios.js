@@ -120,6 +120,10 @@
   }
 
   motion.register(number, {
+    checkpoint() {
+      const mode = currentMode;
+      return () => settle(mode);
+    },
     run(paused) {
       motion.stop();
       if (currentMode === "request") settle("history");

@@ -19,7 +19,7 @@ const originalAssets = {
   bert2: ["bert", 7, "Table 2 · Benchmark"],
   bert3: ["bert", 7, "Table 3 · Bidirection và Cloze"],
   tig1: ["tiger", 1, "Figure 1 · Generative retrieval"],
-  tig2: ["tiger", 3, "Figure 2 · Tokenizer và encoder–decoder"],
+  tig2: ["tiger", 3, "Figure 2 · Sinh Semantic ID và kiến trúc Encoder–Decoder"],
   tigT1: ["tiger", 7, "Table 1 · Benchmark"],
   tigT2: ["tiger", 8, "Table 2 · Cách tạo ID"],
   tig5: ["tiger", 8, "Figure 5 · Cold-start"],
@@ -85,13 +85,13 @@ const newSlideNotes = {
     "Prefix tương đồng được học từ mô tả phim. Dẫn sang RQ-VAE để giải thích cách tạo mã.",
   ]],
   "13": ["tiger", 3, 14, 45, "t.eiyg0a1z3mkp", "Figures 1–2 và §3.2. Ví dụ beam width 2, mã cố định 3 token.", [
-    "Nhấn P từng lần. 2 phim đã xem đi vào encoder dưới dạng mã. Decoder chấm token tiếp theo theo prefix đã sinh.",
-    "Điểm cả nhánh là tích xác suất token. Mã thắng (5,23,42) tra ra Avengers: Infinity War trong danh mục minh họa.",
-    "Chuyển sang ablation cách tạo ID.",
+    "Nhấn P từng lần. Token User_5 qua Hashing Trick và 2 Semantic ID phim đã xem đi vào encoder. Decoder chấm token tiếp theo theo prefix đã sinh.",
+    "Điểm nhánh là tích xác suất token. Mã (5,25,55) có điểm 0.273 và tra ra Interstellar. Nhánh (5,23,42) đứng thứ 2.",
+    "Invalid IDs chiếm khoảng 0.1%–1.6% ở Top‑10. Tăng beam size và lọc hoặc nghiên cứu Prefix Matching.",
   ]],
-  "14": ["tiger", 7, 15, 45, "t.eiyg0a1z3mkp", "Tables 1–2 và Figures 5–6. Beauty NDCG@5 theo protocol TIGER.", [
-    "Nêu chênh lệch Beauty và đổi tập dữ liệu để đọc đúng cột. Table 2 giữ kiến trúc và thay cách tạo ID.",
-    "Mở Figures 5–6 khi hỏi về cold-start hoặc invalid IDs. Beam search phụ thuộc kích thước beam và danh mục mã hợp lệ.",
+  "14": ["tiger", 7, 15, 45, "t.eiyg0a1z3mkp", "Tables 1–2. Beauty NDCG@5 theo protocol TIGER.", [
+    "Đọc Table 1 theo 3 nhóm dataset. Các ô gạch chân là baseline được đánh dấu trong bài báo.",
+    "Table 2 giữ kiến trúc và thay cách tạo ID. Hàng RQ-VAE SID có điểm cao nhất trên cả 3 dataset.",
     "Chuyển từ cách biểu diễn item sang cách tận dụng tín hiệu huấn luyện.",
   ]],
   "15": ["fen", 3, 16, 35, "t.ru0szrhuy3op", "Figure 3 và công thức (16), hai thành phần của mục tiêu huấn luyện.", [
@@ -99,24 +99,25 @@ const newSlideNotes = {
     "Nhánh trên dùng thêm các tương tác tiếp theo trong tập train. Nhánh dưới mix các negative để tạo tín hiệu khó hơn.",
     "Dẫn sang phân phối nhãn mềm trước khi giải thích cách tạo hard negative.",
   ]],
-  "17": ["fen", 4, 18, 50, "t.ru0szrhuy3op", "Figure 2, Eqs. (9)–(16) và Experimental Setup.", [
-    "Giải thích 3 histogram Beauty ở epoch 5, 25, 50. Đây là inner product đo được sau các giai đoạn train; hard negatives được thêm sau warm-up 20 epoch.",
-    "Nhấn P hoặc kéo λ. Chuẩn hóa 2 vector, mix, chuẩn hóa lại và nhân norm của negative. So sánh tích vô hướng với anchor.",
-    "Stop-gradient chặn nhánh negative tổng hợp. Chuyển sang ablation S/N.",
+  "17": ["fen", 4, 18, 50, "t.ru0szrhuy3op", "Enduring Hard Negatives Incorporation.", [
+    "Chỉ lịch sử xem của A và B. Encoder tạo Anchor từ A và Negative từ chuỗi khác trong cùng batch.",
+    "Nhấn P qua 3 bước. Mixing đưa mẫu âm tổng hợp gần Anchor hơn mẫu âm ban đầu.",
+    "Contrastive Learning kéo Positive View gần Anchor và tách mẫu âm khó. Stop Gradient chặn truyền ngược qua nhánh tạo mẫu âm tổng hợp.",
   ]],
   "18": ["fen", 6, 19, 40, "t.lu2til3qf28z", "Tables 1–3 và Figure 4. Full ranking trong Experimental Setup.", [
-    "Chỉ benchmark Beauty, sau đó chọn Beauty hoặc Yelp trong ablation. S bỏ soft labels. N bỏ enduring negatives.",
-    "Mức giảm phụ thuộc dataset. Figure 4 phân tầng theo độ dài chuỗi và Table 2 kiểm tra phối hợp với CL4SRec/DuoRec.",
+    "Đọc NDCG@10 trên 4 dataset. Các mức trung bình +6.34% HIT và +5.99% NDCG là kết quả tổng hợp của tác giả.",
+    "Mở Compatibility để so sánh 2 mô hình trên Toys. Mở Ablation để thấy NDCG@10 giảm khi bỏ từng thành phần. Figure 4 so sánh theo độ dài lịch sử.",
     "Đặt câu hỏi liệu lịch sử một mình có đủ khi người dùng vừa thay đổi mục đích.",
   ]],
   "20": ["cramer", 5, 21, 45, "t.pdp7psncrneg", "CRAMER Figure 1, §3.3–3.4. Controller học, backbone cố định.", [
     "Nhắc lại yêu cầu phim ở slide trước. Nhấn P từng bước để truyền tín hiệu qua encoder, projection, vector gate, mask và backbone.",
+    "Mở Projection để xem cách tính gate logits từ embedding yêu cầu. Mở Row–Column Vector để xem Top-k chọn các gate hàng và cột.",
     "Chỉ các tham số được điều khiển. Trọng số hiệu dụng theo request là kết quả áp mask lên trọng số gốc cố định.",
     "Chuyển sang ma trận 3 × 3 để phân biệt ngân sách gate và mật độ phần tử.",
   ]],
-  "22": ["cramer", 7, 23, 40, "t.kbup4fqn8sbe", "Tables 1–3, 6–7; Figures 2–3; §4.2–4.5.", [
+  "22": ["cramer", 7, 23, 40, "t.kbup4fqn8sbe", "Tables 1–3 và 6; §4.2–4.3.", [
     "Chỉ Table 1 và nêu 41/48 so sánh với baseline mạnh nhất sau hiệu chỉnh BH. Con số đếm số thiết lập có ý nghĩa thống kê.",
-    "Table 2 báo baseline SASRec và phần tăng thêm của controller. Table 6 báo chi phí cho BERT4Rec. Có thể mở hình drop ratio khi được hỏi.",
+    "Table 2 báo chi phí với SASRec, Table 6 báo chi phí với BERT4Rec. Table 3 minh họa phản ứng với yêu cầu về thể loại phim.",
     "Dẫn sang cách đọc các metric và vì sao số liệu giữa paper cần cùng protocol.",
   ]],
   "23": ["tiger", 5, 24, 40, "t.2jg3f636l45z", "Single-target HR, Recall, NDCG và RR; TIGER §4 và CRAMER §4.1.", [
@@ -148,7 +149,7 @@ const newSlideNotes = {
     "Kết luận rằng lựa chọn cơ chế tùy yêu cầu và dữ liệu. Mời câu hỏi.",
   ]],
   "30": [null, 0, 33, 15, "t.hwnaufi7zj3b", "Sáu tài liệu dùng trong bài, ghi phiên bản PDF.", [
-    "Kết thúc và mời câu hỏi. Dùng liên kết đến kiến trúc, cơ chế, bằng chứng, protocol hoặc so sánh theo câu hỏi.",
+    "Mời câu hỏi.",
   ]],
 };
 
@@ -164,13 +165,14 @@ Object.assign(slidesMetadata["04"], { external: [
 ] });
 Object.assign(slidesMetadata["05"], { external: [["3Blue1Brown · Minh họa attention bằng vòng tròn", "https://www.youtube.com/watch?v=eMlx5fFNoYc&t=271s"]] });
 Object.assign(slidesMetadata["11"], { media: ["matrix", "inception"] });
+Object.assign(slidesMetadata["13"], { media: ["matrix", "inception", "interstellar"] });
 Object.assign(slidesMetadata["13"], { media: ["matrix", "inception", "infinity"] });
 Object.assign(slidesMetadata["15"], { media: ["matrix", "dark", "inception", "titanic", "begins", "rises"] });
 const additionalEvidence = {
-  "08": ["bert1"], "10": ["sas3", "sas4", "bert2", "bert3"], "11": ["tig5"],
-  "13": ["tig1", "tig2"], "14": ["tigT1", "tigT2", "tig5", "tig6"], "15": ["fen3"],
-  "17": ["fen2"], "18": ["fenT1", "fenT3", "fen4", "fenT2"], "20": ["cram1"],
-  "22": ["cramT1", "cramT2", "cramT3", "cram2", "cram3", "cramT6", "cramT7"], "24": ["tigT6"],
+  "08": ["bert1"], "10": ["sas3", "sas4", "bert2", "bert3"],
+  "13": ["tig1", "tig2"], "14": ["tigT1", "tigT2"], "15": ["fen3"],
+  "18": ["fenT1", "fenT2", "fenT3", "fen4"], "20": ["cram1"],
+  "22": ["cramT1", "cramT2", "cramT3", "cramT6"], "24": ["tigT6"],
   "28": ["sas4", "bert3", "tigT2", "fenT1", "fenT3", "cram2"], "29": ["tig6", "cramT2"],
 };
 for (const [number, assets] of Object.entries(additionalEvidence)) slidesMetadata[number].assets = assets;
@@ -186,8 +188,8 @@ const pilotBridges = {
 for (const [number, bridge] of Object.entries(pilotBridges)) slidesMetadata[number].notes.push(bridge);
 
 Object.assign(figureSpecs, {
-  bert: { bounds: [0, 0, 1000, 1000], title: "BERT4Rec · Figure 1(a–b)", spots: {} },
-  framework: { bounds: [0, 0, 1000, 1000], title: "FENRec · Figure 3", spots: {} },
+  bert: { bounds: [0, 0, 930, 673], title: "BERT4Rec · Figure 1(a–b)", spots: {} },
+  framework: { bounds: [0, 0, 1040, 327.35], title: "FENRec · Figure 3", spots: {} },
   controller: { bounds: [0, 0, 1000, 1000], title: "CRAMER · Figure 1", spots: {
     encode: { label: "Request encoding", hit: [5, 356, 157, 487], focus: [0, 350, 170, 520], clear: [[0, 337, 170, 525]] },
     mask: { label: "Mask generation", hit: [163, 22, 494, 863], focus: [160, 15, 505, 885], clear: [[158, 12, 506, 885]] },

@@ -1,7 +1,9 @@
 "use strict";
 
 const fullDeck = (() => {
-  $$("[data-movie-request]").forEach(node => { node.textContent = "?" + movieRequest + "?"; });
+  $$("[data-movie-request]").forEach(node => {
+    node.textContent = node.dataset.movieRequest === "plain" ? movieRequest : "?" + movieRequest + "?";
+  });
   $$("[data-movie-poster]").forEach(node => { node.src = mediaPath(node.dataset.moviePoster); });
   const resets = new Map();
   const entry = new Map();
@@ -45,9 +47,15 @@ const fullDeck = (() => {
     map.get(number).push(callback);
   }
 
-  function openAsset(key, crop = null, region = null) {
-    const [paperKey, page, title] = originalAssets[key] || [];
+  function openAsset(key, crop = null, lens = "", photo = null) {
+    const [paperKey, , title] = originalAssets[key] || [];
     if (!paperKey) return;
+    if (evidenceTables[key] && !photo) {
+      openOverlay(title, body => {
+        body.append(renderEvidenceTable(key, lens, true));
+      });
+      return;
+    }
     openOverlay(title, body => {
       const svg = svgElement("svg", { class: "figure-zoom evidence-zoom", role: "img", "aria-label": title });
       const tools = document.createElement("div");
@@ -55,16 +63,15 @@ const fullDeck = (() => {
       const toggle = document.createElement("button");
       toggle.type = "button";
       toggle.className = "quiet";
-      toggle.textContent = "Xem toàn bộ nguồn";
-      const link = sourceLink(paper[paperKey][1] + "#page=" + page, "Mở paper · trang " + page);
+      toggle.textContent = "Xem toàn bộ hình";
       const help = document.createElement("p");
       help.textContent = "Chọn vùng trên hình để phóng to.";
-      tools.append(link, help, toggle);
+      tools.append(help, toggle);
       body.append(svg, tools);
       let full = !crop;
       let whole = null;
       let baseline = null;
-      function draw(asset, focus) {
+      function draw(asset, region = null) {
         const sample = new Image();
         sample.onload = () => {
           if (!svg.isConnected) return;
@@ -75,12 +82,12 @@ const fullDeck = (() => {
           delete svg.dataset.magnified;
           svg.setAttribute("viewBox", all.join(" "));
           svg.replaceChildren(svgElement("image", { href: assetPath(asset), width: w, height: h }));
-          if (focus) {
-            const [x, y, rw, rh] = focus;
-            const box = [Math.max(0, x - .02) * w, Math.max(0, y - .045) * h,
-              Math.min(1, rw + .04) * w, Math.min(1, rh + .09) * h];
-            baseline = box;
-            window.pilotMotion.zoom(svg, box, all);
+          if (region) {
+            const [x, y, rw, rh] = region;
+            const left = Math.max(0, x - .02), top = Math.max(0, y - .045);
+            baseline = [left * w, top * h, (Math.min(1, x + rw + .02) - left) * w,
+              (Math.min(1, y + rh + .045) - top) * h];
+            window.pilotMotion.zoom(svg, baseline, all);
           }
         };
         sample.src = assetPath(asset);
@@ -88,8 +95,8 @@ const fullDeck = (() => {
       toggle.hidden = !crop;
       toggle.addEventListener("click", () => {
         full = !full;
-        toggle.textContent = full ? "Về vùng đang phân tích" : "Xem toàn bộ nguồn";
-        draw(full ? key : crop, full ? null : region);
+        toggle.textContent = full ? "Về vùng đang phân tích" : "Xem toàn bộ hình";
+        draw(full ? key : crop, full ? null : photo?.region);
       });
       svg.addEventListener("click", event => {
         if (!whole) return;
@@ -105,8 +112,139 @@ const fullDeck = (() => {
         svg.dataset.magnified = "";
         window.pilotMotion.zoom(svg, [x, y, width, height], whole);
       });
-      draw(crop || key, region);
+      draw(crop || key, photo?.region);
     });
+  }
+
+  function renderTigerTable(key) {
+    const benchmark = key === "tigT1";
+    const { columns, datasets, underlined } = evidenceTables[key];
+    const groups = Object.entries(datasets);
+    const labels = {
+      P5: "P5 [8]", Caser: "Caser [33]", HGN: "HGN [25]", GRU4Rec: "GRU4Rec [11]",
+      BERT4Rec: "BERT4Rec [32]", FDSA: "FDSA [42]", SASRec: "SASRec [17]", "S3-Rec": "S³-Rec [44]",
+      TIGER: "TIGER [Ours]", "LSH ID": "LSH SID", "RQ-VAE ID": "RQ-VAE SID",
+    };
+    const table = document.createElement("table");
+    table.className = "academic evidence-table tiger-paper-table";
+    table.dataset.table = key;
+    table.createCaption().textContent = benchmark ? "Table 1 · Kết quả gợi ý tuần tự" : "Table 2 · So sánh phương pháp tạo ID";
+    const labelColumn = document.createElement("colgroup");
+    labelColumn.className = "tiger-method-column";
+    table.append(labelColumn);
+    groups.forEach(() => {
+      const group = document.createElement("colgroup");
+      group.span = columns.length - 1;
+      table.append(group);
+    });
+
+    const header = table.createTHead();
+    const groupRow = header.insertRow();
+    const methodsHeader = document.createElement("th");
+    methodsHeader.scope = "col";
+    methodsHeader.rowSpan = 2;
+    methodsHeader.textContent = "Methods";
+    groupRow.append(methodsHeader);
+    const metrics = header.insertRow();
+    groups.forEach(([dataset]) => {
+      const header = document.createElement("th");
+      header.scope = "colgroup";
+      header.colSpan = columns.length - 1;
+      header.textContent = dataset;
+      groupRow.append(header);
+      columns.slice(1).forEach((metric, i) => {
+        const [name, k] = metric.split("@");
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.classList.toggle("tiger-dataset-start", i === 0);
+        cell.append(name, document.createElement("br"), "@" + k);
+        metrics.append(cell);
+      });
+    });
+
+    const body = table.createTBody();
+    const firstDataset = groups[0][1];
+    firstDataset.forEach(([method], rowIndex) => {
+      const row = body.insertRow();
+      const winner = method === (benchmark ? "TIGER" : "RQ-VAE ID");
+      const improvement = benchmark && rowIndex === firstDataset.length - 1;
+      row.classList.toggle("evidence-focus-row", winner);
+      row.classList.toggle("tiger-gain-row", improvement);
+      const label = document.createElement("th");
+      label.scope = "row";
+      if (improvement) label.setAttribute("aria-label", method);
+      else label.textContent = labels[method] ?? method;
+      row.append(label);
+      groups.forEach(([dataset, scores]) => {
+        scores[rowIndex].slice(1).forEach((value, i) => {
+          const cell = row.insertCell();
+          cell.textContent = value;
+          cell.classList.toggle("tiger-dataset-start", i === 0);
+          cell.classList.toggle("tiger-paper-underline", underlined?.[dataset][i] === method);
+        });
+      });
+    });
+    return table;
+  }
+
+  function renderEvidenceTable(key, lens = "", expanded = false) {
+    if (key === "tigT1" || key === "tigT2") return renderTigerTable(key);
+    const { columns, datasets } = evidenceTables[key];
+    const dataset = Object.hasOwn(datasets, lens) ? lens :
+      (Object.hasOwn(datasets, "Beauty") ? "Beauty" : Object.keys(datasets)[0]);
+    let headers = columns;
+    let rows = datasets[dataset];
+
+    if (key === "cramT1" && (lens === "SASRec" || lens === "BERT4Rec")) {
+      rows = rows.filter(([backbone]) => backbone === lens);
+    }
+    if (key === "fenT1" && !expanded) {
+      headers = ["Chỉ số", "Baseline tốt nhất", "Điểm baseline", "FENRec", "Δ"];
+      rows = rows.map(([metric, ...values]) => {
+        const scores = values.slice(0, -2).map(Number);
+        const best = scores.indexOf(Math.max(...scores));
+        return [metric, columns[best + 1], values[best], ...values.slice(-2)];
+      });
+    }
+
+    const table = document.createElement("table");
+    table.className = "academic evidence-table";
+    table.dataset.table = key;
+    table.dataset.dataset = dataset;
+    if (headers.length > 8) table.classList.add("evidence-table-dense");
+    const caption = table.createCaption();
+    caption.textContent = originalAssets[key][2] + (dataset ? " · " + dataset : "");
+    const header = table.createTHead().insertRow();
+    const markedColumn = key === "sas4" ? lens : "";
+    headers.forEach(name => {
+      const cell = document.createElement("th");
+      cell.scope = "col";
+      cell.textContent = name;
+      cell.classList.toggle("evidence-focus", name === markedColumn);
+      header.append(cell);
+    });
+    const body = table.createTBody();
+    rows.forEach(row => {
+      const tr = body.insertRow();
+      const [label, method] = row;
+      const strong = (
+        key === "fenT3" && label === "FENRec" ||
+        ["fenT1", "fenT2"].includes(key) && label === "NDCG@10" ||
+        key === "cramT1" && method === "+CRAMER" ||
+        ["cramT2", "cramT6"].includes(key) && label === "+CRAMER (Ours)" ||
+        key === "bert3" && label === "BERT4Rec"
+      );
+      tr.classList.toggle("evidence-focus-row", strong);
+      row.forEach((value, i) => {
+        const isLabel = i === 0 || key === "cramT1" && i === 1;
+        const cell = document.createElement(isLabel ? "th" : "td");
+        if (isLabel) cell.scope = "row";
+        if (headers[i] === markedColumn) cell.classList.add("evidence-focus");
+        cell.textContent = value;
+        tr.append(cell);
+      });
+    });
+    return table;
   }
 
   const groups = {
@@ -118,37 +256,21 @@ const fullDeck = (() => {
         ["BERT4Rec benchmark", [["bert2", "bert2"]]],
       ],
     },
-    tiger: {
-      lenses: ["Beauty", "Sports and Outdoors", "Toys and Games", "Random ID", "LSH ID", "RQ-VAE ID"],
-      views: [
-        ["Benchmark / ID ablation", [["tigT1", "tiger-benchmark"], ["tigT2", "tiger-abl"]]],
-        ["Cold-start", [["tig5", "tig5"]]], ["Invalid IDs", [["tig6", "tig6"]]],
-      ],
-    },
-    fen: {
-      lenses: ["Beauty", "Yelp", "Sports", "Toys"],
-      views: [
-        ["Ablation", [["fenT3", "fen-abl"]]], ["Benchmark", [["fenT1", "fen-benchmark"]]],
-        ["Độ dài chuỗi", [["fen4", "fen4"]]], ["Compatibility", [["fenT2", "fen-compatibility"]]],
-      ],
-    },
     cramer: {
       lenses: ["ReDial", "KuaiSAR", "Beauty", "CDs&Vinyl", "SASRec", "BERT4Rec"],
       views: [
-        ["Performance / Efficiency", [["cramT1", "cram-recent"], ["cramT2", "cram-cost-sas"]]],
-        ["Drop ratio", [["cram2", "cram-drop"]]], ["Request encoder", [["cram3", "cram-encoder"]]],
-        ["Ngữ nghĩa yêu cầu", [["cramT3", "cram-request"]]], ["Scaling", [["cramT7", "cram-scaling"]]],
+        ["Performance / Efficiency", [["cramT1"], ["cramT2"]]],
+        ["Ngữ nghĩa yêu cầu", [["cramT3"]]],
       ],
     },
   };
-
-  function evidenceRegion(key, lens) {
+  function sequenceEvidenceRegion(key, lens) {
     if (key === "sas-benchmark") {
-      const row = ["Beauty", "Games", "Steam", "ML-1M"].indexOf(lens);
+      const row = groups.sequence.lenses.indexOf(lens);
       return row < 0 ? null : [.011, .215 + row * .191, .978, .191];
     }
     if (key === "sas-abl") {
-      const col = ["Beauty", "Games", "Steam", "ML-1M"].indexOf(lens);
+      const col = groups.sequence.lenses.indexOf(lens);
       return col < 0 ? null : [.352 + col * .153, .015, .148, .96];
     }
     if (key === "bert-cloze") return lens === "Beauty" ? [.26, .06, .36, .92] : lens === "ML-1M" ? [.625, .06, .36, .92] : null;
@@ -156,60 +278,11 @@ const fullDeck = (() => {
       const row = ["Beauty", "Steam", "ML-1M"].indexOf(lens);
       return row < 0 ? null : [.02, .103 + row * .22, .959, .211];
     }
-    if (["tiger-benchmark", "tiger-abl"].includes(key)) {
-      const column = ["Sports and Outdoors", "Beauty", "Toys and Games"].indexOf(lens);
-      if (column !== -1) return [.138 + .284 * column, .025, .283, .957];
-      const row = ["Random ID", "LSH ID", "RQ-VAE ID"].indexOf(lens);
-      return key === "tiger-abl" && row !== -1 ? [.004, .538 + row * .144, .993, .131] : null;
-    }
-    if (["fen-abl", "fen-benchmark"].includes(key)) {
-      const row = ["Sports", "Beauty", "Toys", "Yelp"].indexOf(lens);
-      return row < 0 ? null : [.01, .082 + row * .222, .979, .216];
-    }
-    if (["cram-recent", "cram-retail"].includes(key)) {
-      const col = ["ReDial", "KuaiSAR", "Beauty", "CDs&Vinyl"].indexOf(lens);
-      if (lens === "SASRec" || lens === "BERT4Rec") return [.01, lens === "SASRec" ? .145 : .55, .975, .40];
-      return col < 0 ? null : [col % 2 ? .582 : .169, .01, .406, .98];
-    }
-    if (key === "fen-compatibility") {
-      const row = ["Sports", "Beauty", "Toys", "Yelp"].indexOf(lens);
-      return row < 0 ? null : [.006, .054 + row * .235, .987, .229];
-    }
-    if (key.startsWith("cram-cost")) return [.01, .84, .975, .151];
     return null;
   }
-
-  const fenReadings = {
-    Sports: { ablation: ["0,0361", "0,0339", "0,0354"], benchmark: ["0,0339", "6,49%"], compatible: ["5,47%", "5,32%"] },
-    Beauty: { ablation: ["0,0608", "0,0585", "0,0593"], benchmark: ["0,0590", "3,05%"], compatible: ["0,24%", "3,73%"] },
-    Toys: { ablation: ["0,0686", "0,0659", "0,0675"], benchmark: ["0,0662", "3,63%"], compatible: ["2,49%", "6,60%"] },
-    Yelp: { ablation: ["0,0246", "0,0232", "0,0230"], benchmark: ["0,0220", "11,82%"], compatible: ["1,96%", "4,95%"] },
-  };
-
-  function fenExplanation(view, lens) {
-    const { ablation: [full, noSoft, noHard], benchmark: [baseline, gain], compatible: [cl, duo] } = fenReadings[lens];
-    return [
-      [lens + " · Ablation", "NDCG@10 của FENRec đầy đủ: " + full + ".",
-        "FENRec-S (" + noSoft + ") bỏ Time-Dependent Soft Labeling.",
-        "FENRec-N (" + noHard + ") bỏ Enduring Hard Negatives Incorporation."],
-      [lens + " · Benchmark", "NDCG@10 tăng từ " + baseline + " lên " + full + " (+" + gain + " so với baseline tốt nhất theo Table 1).",
-        "Trên cả bốn tập, mức tăng trung bình so với baseline tốt nhất là 6,34% cho HIT và 5,99% cho NDCG."],
-      [lens + " · Độ dài chuỗi", "Cột biểu diễn số người dùng theo độ dài lịch sử. Đường biểu diễn NDCG@20.",
-        lens === "Yelp" ? "Các phương pháp contrastive cải thiện nhiều hơn ở nhóm chuỗi ngắn trên Yelp." :
-          "Các phương pháp contrastive cải thiện nhiều hơn ở nhóm chuỗi dài trên các tập Amazon."],
-      [lens + " · Compatibility", "Với NDCG@10, tích hợp FENRec cải thiện CL4SRec " + cl + " và DuoRec " + duo + " so với mô hình gốc."],
-    ][view];
-  }
-
-  const cramerReadings = [
-    null,
-    ["Độ nhạy theo drop ratio", "Figure 2 đo NDCG@10 trung bình qua 5 lượt đánh giá cho mỗi cấu hình.",
-      "Trong đa số trường hợp, ρ quanh 0,10 cân bằng tác động của yêu cầu và năng lực backbone. ρ quá thấp làm yêu cầu ảnh hưởng ít, còn ρ quá cao che quá nhiều trọng số."],
-    ["Độ nhạy theo request encoder", "Figure 3 so sánh PLM dùng để khởi tạo request encoder theo NDCG@10.",
-      "Theo bài báo, RoBERTa thường phù hợp với ReDial và Beauty, còn ModernBERT có lợi thế trên KuaiSAR và CDs&Vinyl."],
-    ["Ngữ nghĩa yêu cầu trên ReDial", "Với 100 người dùng, tỷ lệ phim lãng mạn trong top 10 là 28,6% khi không có yêu cầu, 43,2% khi yêu cầu rom-com và 13,5% khi yêu cầu tránh phim lãng mạn."],
-    ["Scaling trên KuaiSAR", "Table 7 tăng độ sâu BERT4Rec từ 4 đến 10 lớp. CRAMER cải thiện NDCG@10 ở cả bốn cấu hình.",
-      "Chi phí tăng thêm tuyệt đối tăng theo độ sâu. So với backbone gốc, tỷ lệ tăng thời gian giảm từ 55,3% xuống 41,5%, tỷ lệ tăng bộ nhớ giảm từ 66,4% xuống 43,7%."],
+  const cramerSemantics = [
+    "Ngữ nghĩa yêu cầu trên ReDial",
+    "Với 100 người dùng, tỷ lệ phim lãng mạn trong top 10 là 28,6% khi không có yêu cầu, 43,2% khi yêu cầu rom-com và 13,5% khi yêu cầu tránh phim lãng mạn.",
   ];
 
   function buildEvidence(root) {
@@ -245,15 +318,11 @@ const fullDeck = (() => {
       let assets = group.views[currentView][1];
       if (category === "cramer" && currentView === 0) {
         assets = [
-          ["cramT1", ["Beauty", "CDs&Vinyl"].includes(lens) ? "cram-retail" : "cram-recent"],
-          lens === "BERT4Rec" ? ["cramT6", "cram-cost-bert"] : ["cramT2", "cram-cost-sas"],
+          ["cramT1"],
+          [lens === "BERT4Rec" ? "cramT6" : "cramT2"],
         ];
       }
-      if (category === "fen" && currentView === 2) {
-        assets = [["fen4", "fen-length-" + lens.toLowerCase()]];
-      }
-      const reading = category === "fen" ? fenExplanation(currentView, lens) :
-        category === "cramer" ? cramerReadings[currentView] : null;
+      const reading = category === "cramer" && currentView === 1 ? cramerSemantics : null;
       if (reading) {
         aside.replaceChildren(...reading.map((line, i) => {
           const node = document.createElement(i === 0 ? "h2" : "p");
@@ -275,28 +344,39 @@ const fullDeck = (() => {
       assets.forEach(([key, asset]) => {
         const box = document.createElement("figure");
         box.className = "evidence-figure";
-        const surface = document.createElement("button");
-        surface.className = "evidence-surface";
-        surface.type = "button";
-        surface.setAttribute("aria-label", "Phóng to " + originalAssets[key][2]);
-        const image = new Image();
-        image.src = assetPath(asset);
-        image.alt = originalAssets[key][2];
-        surface.append(image);
-        const region = evidenceRegion(asset, lens);
-        if (region) {
-          const mark = document.createElement("span");
-          mark.className = "evidence-mark";
-          const [x, y, w, h] = region;
-          Object.assign(mark.style, { left: x * 100 + "%", top: y * 100 + "%", width: w * 100 + "%", height: h * 100 + "%" });
-          surface.append(mark);
+        const title = originalAssets[key][2];
+        const photo = category === "sequence" ? { region: sequenceEvidenceRegion(asset, lens) } : null;
+        if (evidenceTables[key] && !photo) {
+          const caption = document.createElement("figcaption");
+          const button = document.createElement("button");
+          button.className = "quiet evidence-table-open";
+          button.type = "button";
+          button.textContent = "Phóng to bảng ↗";
+          button.setAttribute("aria-label", "Phóng to " + title);
+          button.addEventListener("click", () => openAsset(key, null, lens));
+          caption.append(button);
+          box.append(renderEvidenceTable(key, lens), caption);
+        } else {
+          const surface = document.createElement("button");
+          surface.className = "evidence-surface";
+          surface.type = "button";
+          surface.setAttribute("aria-label", "Phóng to " + title);
+          const image = new Image();
+          image.src = assetPath(asset);
+          image.alt = title;
+          surface.append(image);
+          if (photo?.region) {
+            const [x, y, w, h] = photo.region;
+            const mark = document.createElement("span");
+            mark.className = "evidence-mark";
+            Object.assign(mark.style, { left: x * 100 + "%", top: y * 100 + "%", width: w * 100 + "%", height: h * 100 + "%" });
+            surface.append(mark);
+          }
+          surface.addEventListener("click", () => openAsset(key, asset, lens, photo));
+          const caption = document.createElement("figcaption");
+          caption.textContent = title;
+          box.append(surface, caption);
         }
-        surface.addEventListener("click", () => openAsset(key, asset, region));
-        const caption = document.createElement("figcaption");
-        caption.textContent = key === "fen4" ? "Figure 4 · (" + "abcd"[group.lenses.indexOf(lens)] + ") " + lens :
-          asset === "cram-recent" ? "Table 1 · ReDial và KuaiSAR" :
-          asset === "cram-retail" ? "Table 1 · Beauty và CDs&Vinyl" : originalAssets[key][2];
-        box.append(surface, caption);
         gallery.append(box);
       });
       if (transition && !reducedMotion.matches) gallery.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 200 });
@@ -369,19 +449,28 @@ const fullDeck = (() => {
     })));
   });
   $$("img[data-asset]").forEach(img => { img.src = assetPath(img.dataset.asset); });
+  $$("[data-evidence-table]").forEach(node => node.append(renderEvidenceTable(node.dataset.evidenceTable)));
+  $$("[data-tiger-table]").forEach(node => node.append(renderTigerTable(node.dataset.tigerTable)));
   $$("[data-evidence]").forEach(buildEvidence);
 
   deck.addEventListener("click", event => {
     const destination = event.target.closest("button[data-jump]");
     const asset = event.target.closest("button[data-open-asset]");
+    const calculation = event.target.closest("button[data-request-calculation]");
     if (destination) setSlide(slideIndex(destination.dataset.jump));
     if (asset) openAsset(asset.dataset.openAsset);
+    if (calculation) {
+      const type = calculation.dataset.requestCalculation;
+      const template = $("#request-" + type + "-example");
+      const title = type === "projection" ? "Projection · Từ embedding yêu cầu đến gate logits" :
+        "Row–Column Vector · Từ logits đến gate hàng và cột";
+      openOverlay(title, body => body.append(template.content.cloneNode(true)));
+    }
   });
 
   ["survey", "sas", "bert", "tiger", "fen", "cramer"].forEach(key => {
-    const [title, path] = paper[key];
     const li = document.createElement("li");
-    li.append(sourceLink(path, title), " ", sourceLink("https://arxiv.org/abs/" + paperArxiv[key], "arXiv:" + paperArxiv[key]));
+    li.append(sourceLink(paperPath(key), paper[key][0]), " ", sourceLink("https://arxiv.org/abs/" + paperArxiv[key], "arXiv:" + paperArxiv[key]));
     $("#references-list").append(li);
   });
 

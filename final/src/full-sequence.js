@@ -15,7 +15,7 @@
   const trainEquation = $("#sas-train-equation");
   const inferEquation = $("#sas-infer-equation");
   const flow = $(".sas-flow");
-  const work = $(".sas-workspace");
+  const explanation = $(".sas-stage-explanation");
   input.forEach((node, i) => {
     const position = document.createElement("b");
     position.className = "sas-position";
@@ -43,7 +43,8 @@
   });
   const score = node => scores[node.dataset.item];
 
-  function show(stage) {
+  let currentStage;
+  function show(stage, animateChange = true) {
     stages.forEach((node, i) => {
       node.classList.toggle("active", i === stage);
       if (i === stage) node.setAttribute("aria-current", "step");
@@ -58,9 +59,7 @@
     trainEquation.hidden = stage !== 2;
     inferEquation.hidden = stage < 3;
     flow.dataset.phase = stage < 3 ? "train" : "infer";
-    work.dataset.step = stage;
     $("#sas-input-state").hidden = stage > 0;
-    $("#sas-input-lane").classList.toggle("sas-infer-input", stage >= 3);
     Object.values(poolTile).forEach(node => node.classList.remove("is-selected"));
     input.at(-1).classList.toggle("is-selected", stage >= 3);
     $("#sas-rank-heading").textContent = stage < 4 ? "Điểm của 5 phim ứng viên" : "Top‑5 phim gợi ý";
@@ -74,16 +73,18 @@
       node.dataset.score = score(node).toFixed(2);
       labels[i].textContent = (stage === 4 ? "#" + ([...ranking.children].indexOf(node) + 1) + "  ·  " : "") + node.dataset.score.replace(".", ",");
     });
+    if (animateChange && currentStage !== stage) animate(explanation, [{ opacity: .5 }, { opacity: 1 }], 250);
+    currentStage = stage;
   }
 
   function reset() {
     candidates.forEach(node => ranking.append(node));
-    show(0);
+    show(0, false);
   }
 
   motion.register(number, {
     run(paused) {
-      let copies = [], start = [], end = [], flip;
+      let copies = [], start = [], end = [], flip, traces;
       motion.start(number, [
         fullMotion.clip(number, "Đọc chuỗi phim theo thứ tự", 650, () => input.slice(0, -1).map((node, i) =>
           fullMotion.connect(fullMotion.center(node, .9, .45), fullMotion.center(input[i + 1], .1, .45), 25)), () => show(0)),
@@ -98,7 +99,7 @@
           show(1);
           end = positive.map(node => fullMotion.center($(".demo-photo", node)));
           start = end.map(([x, y], i) => input[i + 1] ? fullMotion.center($(".demo-photo", input[i + 1])) : [x + 70, y - 30]);
-          copies = positive.map(node => fullMotion.picture(number, node.dataset.item, [72, 108]));
+          copies = positive.map(node => fullMotion.picture(number, node.dataset.item, [98, 147]));
         }, () => { copies.forEach(node => node.remove()); positive.forEach(node => { node.style.opacity = ""; }); }),
         motion.step(810, "Mỗi vị trí lấy mẫu một phim negative", t => negative.forEach((node, i) => {
           const p = motion.glide(motion.phase(t, .095 * i, .71 + .095 * i));
@@ -113,15 +114,31 @@
           copies = negative.map(node => fullMotion.picture(number, node.dataset.item, [64, 96]));
           picks.forEach(node => node.classList.add("is-selected"));
         }, () => fullMotion.clearStandard(number, negative)),
-        fullMotion.clip(number, "Tích vô hướng giữa state cuối và từng ứng viên", 685, () => candidates.map(node =>
-          fullMotion.connect(fullMotion.center(input.at(-1), .5, .92), fullMotion.center(node, .5, .05))), () => show(3)),
+        motion.step(900, "Tích vô hướng giữa state cuối và từng ứng viên", t => {
+          if (t < .24) {
+            targets.style.opacity = negatives.style.opacity = String(1 - motion.ease(t / .24));
+            return;
+          }
+          if (!traces.length) {
+            show(3);
+            targets.style.opacity = negatives.style.opacity = "";
+            const origin = fullMotion.center(input.at(-1), .5, .92);
+            traces = candidates.map(node => motion.trace(motion.layer(number),
+              fullMotion.connect(origin, fullMotion.center(node, .5, .05))));
+          }
+          results.style.opacity = String(motion.ease(motion.phase(t, .24, .53)));
+          traces.forEach(trace => trace.paint(motion.ease(motion.phase(t, .38, 1))));
+        }, () => { traces = []; }, () => {
+          results.style.opacity = "";
+          traces.forEach(trace => trace.drop());
+        }),
         motion.step(580, "Sắp xếp 5 ứng viên theo điểm", t => flip(motion.glide(t)), () => {
           const positions = motion.positions(candidates);
           [...candidates].sort((a, b) => score(b) - score(a)).forEach(node => ranking.append(node));
           show(4);
           flip = motion.flip(candidates, positions);
         }, () => fullMotion.clearStandard(number, candidates)),
-      ], { paused, cancel: () => fullMotion.clearStandard(number, [...positive, ...negative, ...candidates]) });
+      ], { paused, cancel: () => fullMotion.clearStandard(number, [targets, negatives, results, ...positive, ...negative, ...candidates]) });
     },
   });
   fullDeck.onReset(number, reset);
@@ -133,6 +150,13 @@
   const items = $("#cloze-items");
   const tiles = $$(".demo-item", items);
   const truth = $("#cloze-truth");
+  const figure = $("#bert-figure");
+  const diagramOverlay = $(".figure-overlay", figure);
+  // Coordinates in the original 930 × 673 image.
+  const diagramFocus = {
+    train: [[374, 169, 474, 228]],
+    infer: [[755, 583, 87, 32], [751, 445, 96, 118], [751, 87, 96, 55]],
+  };
   const end = document.createElement("span");
   end.className = "end-mask";
   end.textContent = "[MASK]";
@@ -162,6 +186,8 @@
     setPressed("cloze-mode", mode);
     hasMask = index;
     const inferred = mode === "infer";
+    figure.dataset.focus = mode;
+    diagramOverlay.replaceChildren(...diagramFocus[mode].map(rect => svgRect(rect, { class: "cloze-focus", rx: 5 })));
     items.classList.toggle("infer-state", inferred);
     end.hidden = !inferred;
     tiles.forEach((tile, i) => {
@@ -194,11 +220,7 @@
     return fullMotion.clip(number, inference ? "Lịch sử dự đoán tại [MASK] cuối" : "Ngữ cảnh 2 phía đi vào vị trí bị che", 970,
       () => tiles.flatMap((node, i) => !inference && i === index ? [] : [
         fullMotion.connect(fullMotion.center(node, .5, .03), fullMotion.center(focus(), .5, .03), 52 + i * 7),
-      ]), () => {
-        const svg = motion.layer(number, "bert");
-        const outline = svgRect([480, 108, 490, 725], { class: "motion-module-outline", rx: 9 });
-        svg.append(outline);
-      });
+      ]));
   }
   function appendMask(index) {
     return motion.step(610, "Nối một [MASK] mới sau observed history", t => {
@@ -234,7 +256,13 @@
     play(button.dataset.clozeMode === "train" ? [mask(index), contextualize(index, false), distribution(index)]
       : [appendMask(index), contextualize(index, true)]);
   }));
-  motion.register(number, { run: paused => play([mask(1), contextualize(1, false), distribution(1), appendMask(1), contextualize(1, true)], paused) });
+  motion.register(number, {
+    run: paused => play([mask(1), contextualize(1, false), distribution(1), appendMask(1), contextualize(1, true)], paused),
+    checkpoint() {
+      const mode = figure.dataset.focus, index = hasMask;
+      return () => view(mode, index);
+    },
+  });
   fullDeck.onReset(number, () => view("train", 1));
 })();
 
@@ -258,6 +286,7 @@
   const pieces = $$(".semantic-code > *", codes);
   function view(mode) {
     codes.dataset.mode = mode;
+    $("#semantic-note").hidden = mode !== "semantic";
     setPressed("id-mode", mode);
   }
   function run(paused) {
@@ -273,7 +302,13 @@
     motion.stop();
     view(button.dataset.idMode);
   }));
-  motion.register(number, { run });
+  motion.register(number, {
+    run,
+    checkpoint() {
+      const mode = codes.dataset.mode;
+      return () => view(mode);
+    },
+  });
   fullDeck.onReset(number, () => view("atomic"));
   view("atomic");
 })();

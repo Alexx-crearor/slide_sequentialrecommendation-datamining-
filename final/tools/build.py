@@ -49,10 +49,10 @@ def make_source(include_experiments, experimental_path):
     html = html.replace("· Pilot</title>", "· Data Mining</title>")
     html = html.replace("  <script src=\"slides.js\" defer></script>", "\n".join(
         f'  <script src="{name}.js" defer></script>'
-        for name in ("full-data", "slides", "motion", "motion-scenarios", "motion-models", "full-ui", "movie-demo", "full-motions", "film-intro-motion", "full-sequence", "full-methods", "full-evaluation")
+        for name in ("full-data", "evidence-data", "slides", "motion", "motion-scenarios", "motion-models", "full-ui", "movie-demo", "full-motions", "film-intro-motion", "full-sequence", "full-methods", "full-evaluation")
     ))
     html = html.replace('  <script src="content.js" defer></script>', '  <script src="movie-system.js" defer></script>\n  <script src="content.js" defer></script>')
-    styles = "\n".join(f'  <link rel="stylesheet" href="{name}.css">' for name in ("motion", "full-layout", "film-layout"))
+    styles = "\n".join(f'  <link rel="stylesheet" href="{name}.css">' for name in ("motion", "full-layout", "film-layout", "methods-layout"))
     html = html.replace("</head>", styles + "\n</head>")
     config = {"includeExperiments": include_experiments}
     data = json.loads(file_text(experimental_path))
@@ -67,7 +67,7 @@ def make_source(include_experiments, experimental_path):
 
 def build(include_experiments=False, experimental_path=FINAL / "experimental-data.json"):
     source = make_source(include_experiments, experimental_path)
-    (SOURCE / "index.html").write_text(source, encoding="utf-8")
+    (SOURCE / "index.html").write_text(source, encoding="utf-8", newline="\n")
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: inline_styles(m[1]), source)
     script_tag = r'\s*<script src="([^"]+)" defer></script>'
     scripts = []
@@ -77,13 +77,14 @@ def build(include_experiments=False, experimental_path=FINAL / "experimental-dat
     html = re.sub(script_tag, "", html)
     html = re.sub(r'src="assets/([^"]+)\.png"', r'data-asset="\1"', html)
     movie_ids = {row[0] for row in json.loads(file_text(FINAL / "movie-catalogue.json"))}
+    replaced_tables = set("tigT1 tigT2 tigT6 tiger-benchmark tiger-abl fenT1 fenT2 fenT3 fen-benchmark fen-compatibility fen-abl cramT1 cramT2 cramT3 cramT6 cramT7 cram-recent cram-retail cram-cost-sas cram-cost-bert cram-request cram-scaling".split())
     embedded = {path.stem: data_uri(path) for path in sorted((SOURCE / "assets").iterdir())
-                if path.suffix == ".png" and path.stem != "tig-shoe" or path.suffix == ".webp" and path.stem in movie_ids | {"matrix"}}
+                if path.suffix == ".png" and path.stem not in replaced_tables | {"tig-shoe"} or path.suffix == ".webp" and path.stem in movie_ids | {"matrix", "interstellar", "martian", "arrival"}}
     scripts.insert(0, "window.deckAssets = " + json_script(embedded) + ";")
     notices = "\n\n".join(file_text(SOURCE / "vendor" / name) for name in ("LICENSE-KaTeX.txt", "OFL-BeVietnamPro.txt"))
     inline = "\n".join("<script>\n" + script + "\n</script>" for script in scripts)
     output = ROOT / "sequential-recommendation-final.html"
-    output.write_text(html.replace("</body>", "<!--\n" + notices + "\n-->\n" + inline + "\n</body>"), encoding="utf-8")
+    output.write_text(html.replace("</body>", "<!--\n" + notices + "\n-->\n" + inline + "\n</body>"), encoding="utf-8", newline="\n")
     print(f"{output.name} · {output.stat().st_size:,} bytes")
 
 

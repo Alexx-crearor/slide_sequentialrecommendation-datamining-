@@ -217,6 +217,10 @@ const movieDemo = (() => {
   }
 
   motion.register(number, {
+    checkpoint() {
+      const watched = [...history];
+      return () => setHistory(watched);
+    },
     run(paused) {
       const rotate = () => history.length > 1 ? [...history.slice(1), history[0]] : [...defaultWatchHistory];
       const add = () => {

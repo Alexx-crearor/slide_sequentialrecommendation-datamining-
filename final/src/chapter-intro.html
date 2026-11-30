@@ -139,11 +139,11 @@
     <div><div class="row-heading"><h2>Hai phim khoa học viễn tưởng</h2><div class="segmented"><button data-id-mode="atomic" aria-pressed="true">Atomic ID</button><button data-id-mode="semantic" aria-pressed="false">Semantic ID</button></div></div>
       <div id="semantic-items" class="demo-items" data-items="matrix inception"></div>
       <div id="semantic-codes"><div><span class="atomic-code">8261</span><span class="semantic-code"><b>5</b><i>23</i><i>55</i></span></div><div><span class="atomic-code">3902</span><span class="semantic-code"><b>5</b><i>25</i><i>78</i></span></div></div>
-      <p class="small muted">Ví dụ minh họa. Hai phim cùng chia sẻ token đầu tiên.</p>
+      <p id="semantic-note" class="small muted" hidden>Ví dụ minh họa: Hai phim chia sẻ token đầu tiên</p>
     </div>
     <div class="research-copy">
       <h2>Atomic ID</h2><p>Mã nhận diện riêng của từng phim.</p>
-      <h2>Semantic ID</h2><p>Chuỗi token biểu diễn đặc trưng của phim. Phim có nội dung tương tự có thể chia sẻ prefix.</p>
-      <h2>Cold-start</h2><p>Phim mới chưa có lịch sử tương tác vẫn có thể nhận mã từ nội dung. Prefix matching dùng phần mã chung để đưa phim mới vào tập ứng viên.</p><button class="quiet" data-open-asset="tig5">Xem bằng chứng cold-start · Figure 5 ↗</button></div>
+      <h2>Semantic ID</h2><p>Chuỗi token biểu diễn đặc trưng của phim. Phim có nội dung tương tự có thể chia sẻ token chung.</p>
+      <h2>Cold-start</h2><p>Các phim mới chưa có lịch sử xem vẫn được gán mã Semantic ID từ nội dung. Hệ thống bổ sung phim mới vào tập ứng viên và dùng siêu tham số <span data-tex="\epsilon"></span> để giới hạn tỷ lệ tối đa trong Top-k.</p></div>
   </div>
 </section>

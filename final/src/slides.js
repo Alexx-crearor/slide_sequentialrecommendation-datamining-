@@ -75,7 +75,8 @@ function selectTiger(selection) {
   drawFigure("tiger", selection);
   $$("[data-tiger-math]").forEach(article => article.classList.toggle("is-active", Boolean(selection)));
   const code = $("#tiger-code");
-  const codes = ["(7,1,4)\\;\\longmapsto\\;(7,1,4,0)", "(7,\\_,\\_)", "(7,1,\\_)", "(7,1,4)\\;\\longmapsto\\;(7,1,4,0)"];
+  const resolved = code.dataset.tex;
+  const codes = [resolved, "(7,\\_,\\_)", "(7,1,\\_)", resolved];
   typeset(code, codes[Number(selection)]);
   code.classList.toggle("code-reveal", Boolean(selection));
   if (selection) animate(code, [{ opacity: .42 }, { opacity: 1 }], 300);
@@ -130,7 +131,7 @@ function renderLabels() {
   const exactFractions = ["4/7", "2/7", "1/7"];
   setPressed("label-mode", labelMode);
   gammaSlider.disabled = hard;
-  $("#gamma-value").value = gamma.toFixed(2).replace(".", ",");
+  $("#gamma-value").value = gamma.toFixed(1);
   $$(".bar-row").forEach((row, i) => {
     const probability = weights[i] / total;
     row.dataset.weight = String(probability);
@@ -139,7 +140,7 @@ function renderLabels() {
     const shown = (probability * 100).toFixed(1).replace(".", ",") + "%";
     $("output", row).value = !hard && gamma === 0.5 ? exactFractions[i] + " · " + shown : shown;
   });
-  $("#fen-reading").textContent = hard ? "Hard label dồn toàn bộ trọng số vào target đầu." : "3 phim tiếp theo nhận trọng số giảm dần theo khoảng cách.";
+  $("#fen-reading").textContent = hard ? "Hard label dồn toàn bộ trọng số vào target đầu." : "3 tương tác tiếp theo nhận trọng số giảm dần theo khoảng cách.";
   drawFigure("fen", labelMode);
 }
 
@@ -384,56 +385,9 @@ function sourceLink(href, label) {
   return link;
 }
 
-function showSources() {
-  const number = currentNumber();
-  const meta = slidesMetadata[number];
-  openOverlay("Nguồn trích dẫn · Slide " + number, body => {
-    const primary = document.createElement("p");
-    const locator = document.createElement("p");
-    if (meta.paper) {
-      const [title, path] = paper[meta.paper];
-      primary.append(sourceLink(path + "#page=" + meta.page, title));
-    }
-    locator.textContent = meta.locator;
-    const sources = document.createElement("ul");
-    const reference = document.createElement("li");
-    const google = document.createElement("li");
-    reference.append(sourceLink("../../reference/Sequential_Recommendation_Nhom1_V2_Final_Preview.pdf#page=" + parseInt(meta.old, 10), "V2 Final · Slide " + meta.old));
-    google.append(sourceLink(docRoot + "?tab=" + meta.doc, "Google Docs · Nội dung của nhóm"));
-    sources.append(reference, google);
-    body.append(primary, locator, sources);
-    if (meta.assets) {
-      const assets = document.createElement("ul");
-      assets.className = "source-media";
-      meta.assets.forEach(key => {
-        const [paperKey, pageNumber, label] = originalAssets[key];
-        const item = document.createElement("li");
-        item.append(sourceLink(paper[paperKey][1] + "#page=" + pageNumber, label));
-        assets.append(item);
-      });
-      body.append(assets);
-    }
-    if (meta.external) {
-      const links = document.createElement("ul");
-      meta.external.forEach(([label, url]) => {
-        const line = document.createElement("li");
-        line.append(sourceLink(url, label));
-        links.append(line);
-      });
-      body.append(links);
-    }
-    if (!meta.media) return;
-    const media = document.createElement("ul");
-    media.className = "source-media";
-    meta.media.forEach(key => {
-      const credit = movieCredits[key];
-      const item = document.createElement("li");
-      item.append(sourceLink(credit.url, moviesById[key].title));
-      if (credit.credit) item.append(" · " + credit.credit);
-      media.append(item);
-    });
-    body.append(media);
-  });
+function paperPath(key, page = null) {
+  const path = window.deckAssets ? "https://arxiv.org/pdf/" + paperArxiv[key] : paper[key][1];
+  return path + (page ? "#page=" + page : "");
 }
 
 function showZoom(key) {
@@ -466,25 +420,11 @@ function showZoom(key) {
   });
 }
 
-function showCramerDetail() {
-  openOverlay("CRAMER · Chọn gate và điều chuẩn", body => {
-    body.innerHTML = '<p>Controller tạo logits từ yêu cầu. Trong forward của huấn luyện, thêm nhiễu Gumbel rồi giữ đúng k phần tử lớn nhất. Straight-through estimator dùng phân phối mềm để truyền gradient.</p>' +
-      '<div class="equation detail-equation"></div>' +
-      '<p>Khi suy luận, Top-k chạy trực tiếp trên logits. Gate hàng và cột áp dụng lên các ma trận được chọn trong backbone đóng băng.</p>' +
-      '<div class="equation detail-equation"></div>' +
-      '<p>KL dùng posterior Bernoulli mean-field và prior Bernoulli. Các gate cứng vẫn phụ thuộc lẫn nhau qua ràng buộc k-hot, vì vậy hàm mục tiêu là một xấp xỉ lấy cảm hứng từ biến phân.</p>';
-    const equations = $$(".equation", body);
-    equations[0].dataset.tex = "\\widetilde z_i=z_i+g_i,\\quad g_i\\sim\\mathrm{Gumbel}(0,1),\\qquad m_i=\\mathbb I\\!\\left\\{i\\in\\operatorname{TopK}(\\widetilde z,k)\\right\\}";
-    equations[1].dataset.tex = "M_{ij}^{(\\ell)}=r_i^{(\\ell)}c_j^{(\\ell)},\\qquad W_{\\mathrm{eff}}^{(\\ell)}=W^{(\\ell)}\\odot M^{(\\ell)}";
-  });
-}
-
 async function toggleFullscreen() {
   if (document.fullscreenElement) await document.exitFullscreen();
   else await $("#stage").requestFullscreen();
 }
 
-$("#source-button").addEventListener("click", showSources);
 $("#close-overlay").addEventListener("click", () => overlay.close());
 $("#footer-overview").addEventListener("click", showOverview);
 $("#overview").addEventListener("click", showOverview);
@@ -494,7 +434,6 @@ $("#fullscreen").addEventListener("click", toggleFullscreen);
 $("#prev").addEventListener("click", () => setSlide(adjacent(-1)));
 $("#next").addEventListener("click", () => setSlide(adjacent(1)));
 $$("[data-zoom]").forEach(button => button.addEventListener("click", () => showZoom(button.dataset.zoom)));
-$('[data-detail="cramer"]').addEventListener("click", showCramerDetail);
 window.addEventListener("hashchange", () => {
   const index = slideIndex(location.hash.slice(1));
   if (index !== -1) setSlide(index, false);
@@ -530,7 +469,7 @@ document.addEventListener("keydown", event => {
     setSlide(adjacent(key === "ArrowLeft" ? -1 : 1));
     return;
   }
-  const actions = { f: toggleFullscreen, n: showNotes, s: showSources, r: resetCurrentSlide, o: showOverview };
+  const actions = { f: toggleFullscreen, n: showNotes, r: resetCurrentSlide, o: showOverview };
   if (actions[key] && !event.repeat) {
     event.preventDefault();
     actions[key]();

@@ -1,44 +1,43 @@
 <section class="slide retrieval-slide" data-slide="13" aria-labelledby="title-13" hidden>
   <header class="slide-heading"><p>III. Biểu diễn ngữ nghĩa và Generative Retrieval</p><h1 id="title-13">3.3. TIGER — Generative Retrieval</h1></header>
-  <p class="lead">Ví dụ minh họa với Semantic ID dài 3 token</p>
   <div class="retrieval-flow">
-    <article id="beam-input"><h2>Lịch sử xem phim</h2>
-      <div class="demo-items" data-items="matrix inception"></div>
-      <div id="beam-history"><span data-tex="(5,23,55)"></span><span data-tex="(5,25,78)"></span></div>
-      <p>Hai Semantic ID của hai phim đã xem đi vào encoder.</p>
+    <article id="beam-input"><h2>Đầu vào và mã hóa</h2>
+      <div class="beam-input-grid">
+        <div class="beam-user"><code>User_5</code><span>Token người dùng<br>qua Hashing Trick</span></div>
+        <div class="beam-movies">
+          <div class="demo-items" data-items="matrix inception"></div>
+          <div id="beam-history"><span data-tex="(5,23,55)"></span><span data-tex="(5,25,78)"></span></div>
+        </div>
+      </div>
+      <div class="beam-encoder" id="beam-encoder">Bidirectional Transformer Encoder</div>
+      <p>Mã hóa token người dùng cùng lịch sử xem thành ngữ cảnh.</p>
     </article>
-    <article id="beam-decoder"><h2>Transformer decoder</h2><p>Sinh từng token dựa trên lịch sử đã mã hóa và các token đã sinh.</p></article>
-    <article id="beam-search"><h2>Beam Search</h2><p><strong>Beam width = 2.</strong> Mỗi bước giữ hai chuỗi có tích xác suất cao nhất.</p>
-      <svg id="beam-tree" viewBox="0 0 650 168" role="img" aria-label="Các nhánh beam search, điểm là tích xác suất token"></svg>
+    <article id="beam-decoder"><h2>Transformer Decoder và Beam Search</h2>
+      <p><strong>Beam width = 2.</strong> Mỗi bước giữ 2 chuỗi có tích xác suất cao nhất.</p>
+      <svg id="beam-tree" viewBox="0 0 740 330" role="img" aria-label="Cây beam search với điểm là tích xác suất token. Nét đứt là nhánh bị cắt."></svg>
+      <p class="beam-key"><span>Giữ lại</span><span>Loại</span></p>
     </article>
-    <article id="beam-lookup" class="lookup-line"><h2>Tra mã ra phim</h2><span data-tex="(5,23,42)"></span><img data-movie-poster="infinity" alt="Poster Avengers: Infinity War"><b>Avengers: Infinity War</b></article>
+    <article id="beam-lookup" class="lookup-line"><h2>Tra mã ra phim</h2>
+      <span class="beam-code" data-tex="(5,25,55)"></span>
+      <img data-movie-poster="interstellar" alt="Poster Interstellar"><b>Interstellar</b>
+      <div class="invalid-id"><h3>Invalid IDs</h3><p>Khoảng <strong>0.1%–1.6%</strong> mã ở Top‑10 không tra được. Tăng beam size để sinh thêm mã và lọc. Có thể mở rộng bằng <strong>Prefix Matching</strong>.</p></div>
+    </article>
   </div>
-  <p class="figure-instruction">Mã được tra trong danh mục phim. <button class="quiet" data-open-asset="tig2">Kiến trúc gốc của TIGER ↗</button></p>
+  <p class="figure-instruction"><button class="quiet" data-open-asset="tig2">Figure 2 · Sinh Semantic ID và kiến trúc Encoder–Decoder ↗</button></p>
 </section>
 
 <section class="slide evidence-slide tiger-evidence" data-slide="14" aria-labelledby="title-14" hidden>
   <header class="slide-heading"><p>III. Biểu diễn ngữ nghĩa và Generative Retrieval</p><h1 id="title-14">3.4. TIGER — Thực nghiệm và vai trò Semantic ID</h1></header>
-  <div class="evidence-layout">
-    <div data-evidence="tiger"></div>
-    <aside class="research-copy">
-      <h2>Beauty · NDCG@5</h2><p class="number-line">0,0249 <span>→</span> 0,0321</p><p>SASRec và TIGER trong Table 1, tăng 29,04% theo paper.</p>
-      <h2>Vai trò của tokenizer</h2><ul><li><strong>Random ID</strong> gán chuỗi token ngẫu nhiên.</li><li><strong>LSH</strong> dùng hàm băm nhạy với độ tương đồng.</li><li><strong>RQ-VAE</strong> học mã phân cấp từ embedding nội dung.</li></ul>
-      <p class="small muted">Table 1: TIGER dẫn đầu trên cả ba bộ dữ liệu. Table 2: RQ-VAE vượt LSH và Random ID ở mọi chỉ số được báo cáo.</p>
-    </aside>
+  <div class="tiger-results">
+    <div data-tiger-table="tigT1"></div>
+    <div data-tiger-table="tigT2"></div>
   </div>
 </section>
 
 <section class="slide fen-framework" data-slide="15" aria-labelledby="title-15" hidden>
   <header class="slide-heading"><p>IV. Học hiệu quả từ dữ liệu thưa</p><h1 id="title-15">4.1. FENRec — 2 nguồn tín hiệu huấn luyện</h1></header>
-  <figure class="original-figure framework-figure"><div class="interactive-figure" id="framework-figure" data-figure="framework"><img src="assets/fen-framework.png" alt="Sơ đồ FENRec với lịch sử xem phim minh họa, nhánh nhãn mềm và nhánh hard negative">
-    <div class="framework-films">
-      <img data-movie-poster="matrix" alt="The Matrix" style="--slot:28.7%">
-      <img data-movie-poster="dark" alt="The Dark Knight" style="--slot:36.6%">
-      <img data-movie-poster="inception" alt="Inception" style="--slot:44.4%">
-      <img data-movie-poster="titanic" alt="Titanic" style="--slot:52.1%">
-      <img data-movie-poster="begins" alt="Batman Begins" style="--slot:59.9%">
-      <img data-movie-poster="rises" alt="The Dark Knight Rises" style="--slot:67.9%">
-    </div></div><figcaption>Figure 3 · Kiến trúc tổng thể của phương pháp FENRec (minh họa bằng phim) <button class="quiet" data-open-asset="fen3">Phóng to ↗</button></figcaption></figure>
+  <figure class="original-figure framework-figure"><div class="interactive-figure" id="framework-figure" data-figure="framework"><img src="assets/fen3.png" alt="Figure 3 gốc của FENRec. Chuỗi con được mã hóa để tính loss với nhãn mềm và loss contrastive với mẫu âm khó.">
+    </div><figcaption>Figure 3 · Kiến trúc FENRec trong bài báo <button class="quiet" data-open-asset="fen3">Phóng to ↗</button></figcaption></figure>
   <div class="two-explanations">
     <article data-fen-branch="rec"><h2><button class="table-action" data-branch="rec">Time-Dependent Soft Labeling</button></h2><p>Tận dụng chuỗi tương tác để tạo nhãn mềm từ các tương tác kế tiếp trong tập train.</p><p><strong>Đầu ra</strong> · Tính <span data-tex="\mathcal L^\prime_{\rm rec}"></span></p></article>
     <article data-fen-branch="cl"><h2><button class="table-action" data-branch="cl">Enduring Hard Negatives Incorporation</button></h2><p>Tạo mẫu âm khó để Contrastive Learning tiếp tục phân biệt các biểu diễn tương tự.</p><p><strong>Đầu ra</strong> · Tính <span data-tex="\mathcal L^\prime_{\rm cl}"></span></p></article>
@@ -49,44 +48,148 @@
 
 <section class="slide negatives-slide" data-slide="17" aria-labelledby="title-17" hidden>
   <header class="slide-heading"><p>IV. Học hiệu quả từ dữ liệu thưa</p><h1 id="title-17">4.3. FENRec — Enduring Hard Negatives</h1></header>
-  <div class="negative-layout">
-    <div>
-      <figure class="original-figure"><img data-asset="fen-distribution" alt="FENRec Figure 2, phân phối inner product ở epoch 5, 25 và 50"><figcaption>Figure 2 · Phân phối tích vô hướng giữa các mẫu và anchor trên Beauty ở epoch 5, 25 và 50 <button class="quiet" data-open-asset="fen2">↗</button></figcaption></figure>
-      <p class="small figure-reading">Sau warm-up 20 epoch, FENRec thêm hard negatives. Khi huấn luyện tiếp diễn, độ tương đồng của negative ban đầu giảm, còn các mẫu tổng hợp duy trì độ tương đồng cao hơn với anchor.</p>
-      <h2>Chuẩn hóa (9) và trộn vector (10)</h2>
-      <div class="equation" data-tex="\widetilde h_u=h_u/\lVert h_u\rVert_2 \qquad (h_u\in\{h_i,n\})"></div>
-      <div class="equation" data-tex="h^-_{i,n}=\lVert n\rVert_2\,\frac{\lambda\widetilde h_i+(1-\lambda)\widetilde n}{\lVert\lambda\widetilde h_i+(1-\lambda)\widetilde n\rVert_2}"></div>
-      <p class="small"><span data-tex="h_i"></span> là anchor, <span data-tex="n"></span> là negative được chọn, <span data-tex="\lambda"></span> là tỷ lệ trộn anchor. Nhân với <span data-tex="\lVert n\rVert_2"></span> để khôi phục norm của negative.</p>
+  <div class="segmented fen-stage-tabs" role="group" aria-label="Các bước tạo và sử dụng mẫu âm khó">
+    <button type="button" data-fen-step="0" aria-controls="fen-negative-input">1. Anchor và Negative</button>
+    <button type="button" data-fen-step="1" aria-controls="fen-negative-mix">2. Mixing</button>
+    <button type="button" data-fen-step="2" aria-controls="fen-negative-learn">3. Contrastive Learning</button>
+  </div>
+  <div class="fen-demo-layout">
+    <div class="fen-watch-histories">
+      <article class="fen-history fen-anchor">
+        <div class="row-heading"><h2>Người dùng A</h2><span class="fen-role">Anchor</span></div>
+        <div class="demo-items fen-films" data-items="interstellar martian arrival"></div>
+      </article>
+      <article class="fen-history fen-negative">
+        <div class="row-heading"><h2>Người dùng B</h2><span class="fen-role">Negative</span></div>
+        <div class="demo-items fen-films" data-items="begins dark rises"></div>
+      </article>
     </div>
-    <div class="negative-demo">
-      <h2>Embedding của lịch sử xem phim</h2>
-      <svg id="negative-plane" viewBox="0 0 690 400" role="img" aria-label="Anchor và negative được chọn tạo thành enduring hard negative"></svg>
-      <div class="range-line"><label for="mix-slider">Tỷ lệ đóng góp của Anchor (λ) <output id="mix-value">0,45</output></label><input id="mix-slider" type="range" min="0" max="0.95" step="0.01" value="0.45"></div>
-      <p class="negative-score">Tích vô hướng với anchor <strong id="negative-scores"></strong></p>
-      <p id="negative-term" class="negative-term">Hạng thêm vào mẫu số từng negative tổng hợp <span data-tex="\mu e^{h_i^\mathsf T\mathrm{SG}(h^-_{i,n})\,s^-_{i,n}/\tau_1}"></span></p>
-      <p class="small muted">Stop-gradient dùng vector tổng hợp để tính loss ở lượt forward và chặn gradient qua nhánh tạo vector khi lan truyền ngược.</p>
-      <button class="quiet" data-open-asset="fen2">Xem toàn bộ phân phối gốc ↗</button>
+    <div class="fen-demo-visual">
+      <section id="fen-negative-input" data-fen-stage="0" class="fen-demo-view" aria-labelledby="fen-input-heading">
+        <h2 id="fen-input-heading">Mã hóa hai lịch sử xem</h2>
+        <div class="fen-encode-flow">
+          <b>Lịch sử A</b><span aria-hidden="true">→</span><b>Encoder</b><span aria-hidden="true">→</span><b class="fen-role fen-anchor">Anchor</b>
+          <b>Lịch sử B</b><span aria-hidden="true">→</span><b>Encoder</b><span aria-hidden="true">→</span><b class="fen-role fen-negative">Negative</b>
+        </div>
+        <p>Mỗi lịch sử xem trở thành một biểu diễn. Negative là biểu diễn từ chuỗi tương tác khác trong cùng batch.</p>
+      </section>
+      <section id="fen-negative-mix" data-fen-stage="1" class="fen-demo-view" aria-labelledby="fen-mix-heading" hidden>
+        <h2 id="fen-mix-heading">Tạo mẫu âm khó</h2>
+        <div class="fen-mix-flow">
+          <div class="fen-mix-input"><b class="fen-role fen-anchor">Anchor</b><b class="fen-role fen-negative">Negative</b></div>
+          <span aria-hidden="true">→</span><b class="fen-mix-box">Mixing</b><span aria-hidden="true">→</span>
+          <b class="fen-role fen-hard">Enduring Hard Negative</b>
+        </div>
+        <div class="fen-similarity" role="img" aria-label="Mẫu âm khó tổng hợp nằm gần Anchor hơn mẫu Negative ban đầu.">
+          <div class="fen-sim-track" aria-hidden="true">
+            <span class="fen-sim-point fen-negative" style="--at:12%">Negative</span>
+            <span class="fen-sim-point fen-hard" style="--at:58%">Mẫu âm khó</span>
+            <span class="fen-sim-point fen-anchor" style="--at:89%">Anchor</span>
+          </div>
+          <div class="fen-sim-labels" aria-hidden="true"><span>Ít giống Anchor</span><span>Giống Anchor hơn</span></div>
+        </div>
+        <p>Trộn hai biểu diễn để tạo một mẫu âm giống Anchor hơn, nên khó phân biệt hơn.</p>
+      </section>
+      <section id="fen-negative-learn" data-fen-stage="2" class="fen-demo-view" aria-labelledby="fen-learn-heading" hidden>
+        <h2 id="fen-learn-heading">Học phân biệt các biểu diễn</h2>
+        <div class="fen-contrast-flow">
+          <b class="fen-role fen-anchor">Anchor</b><div class="fen-contrast-arrow fen-pull"><span>Kéo gần</span><b aria-hidden="true">←</b></div>
+          <div class="fen-pair fen-positive"><b>Positive View</b><span>Mã hóa lại lịch sử A với dropout khác</span></div>
+          <b class="fen-role fen-anchor">Anchor</b><div class="fen-contrast-arrow fen-push"><span>Tách xa</span><b aria-hidden="true">→</b></div>
+          <div class="fen-pair fen-hard"><b>Enduring Hard Negative</b><span>Mẫu âm từ bước Mixing</span></div>
+        </div>
+        <p>Hai cách biểu diễn của cùng lịch sử cần gần nhau. Mẫu âm tổng hợp cần được phân biệt dù có nét giống Anchor.</p>
+      </section>
     </div>
   </div>
+  <p class="fen-stop-note"><strong>Stop Gradient</strong> · Ngăn gradient truyền ngược qua nhánh tạo mẫu âm tổng hợp.</p>
 </section>
 
 <section class="slide evidence-slide fen-evidence" data-slide="18" aria-labelledby="title-18" hidden>
-  <header class="slide-heading"><p>IV. Học hiệu quả từ dữ liệu thưa</p><h1 id="title-18">4.4. FENRec — Benchmark và Ablation</h1></header>
-  <div class="evidence-layout">
-    <div data-evidence="fen"></div>
-    <aside class="research-copy" data-evidence-summary aria-live="polite"></aside>
+  <header class="slide-heading"><p>IV. Học hiệu quả từ dữ liệu thưa</p><h1 id="title-18">4.4. FENRec — Thực nghiệm và phân tích</h1></header>
+  <div class="segmented fen-result-tabs" role="group" aria-label="Kết quả thực nghiệm FENRec">
+    <button type="button" data-fen-result="0" aria-controls="fen-result-benchmark">Benchmark — Table 1</button>
+    <button type="button" data-fen-result="1" aria-controls="fen-result-compatibility">Compatibility — Table 2</button>
+    <button type="button" data-fen-result="2" aria-controls="fen-result-ablation">Ablation — Table 3</button>
+    <button type="button" data-fen-result="3" aria-controls="fen-result-length">Độ dài chuỗi — Figure 4</button>
   </div>
+  <section id="fen-result-benchmark" class="fen-results-view fen-results-grid" data-fen-result-view="0">
+    <div data-fen-table="benchmark"></div>
+    <aside class="research-copy fen-results-context">
+      <h2>FENRec đạt NDCG@10 tốt nhất trên cả 4 dataset.</h2>
+      <p>Mức cải thiện trung bình tác giả báo cáo</p>
+      <div class="fen-average-gains"><div><strong>+6.34%</strong><span>HIT</span></div><div><strong>+5.99%</strong><span>NDCG</span></div></div>
+    </aside>
+  </section>
+  <section id="fen-result-compatibility" class="fen-results-view" data-fen-result-view="1" hidden>
+    <h2 class="fen-table-caption">Toys · NDCG@10</h2>
+    <div class="fen-compatibility-cards" data-fen-compatibility></div>
+  </section>
+  <section id="fen-result-ablation" class="fen-results-view fen-results-grid" data-fen-result-view="2" hidden>
+    <div data-fen-table="ablation"></div>
+    <aside class="research-copy fen-results-context">
+      <h2>Bỏ từng thành phần đều làm giảm NDCG@10 trên 4 dataset.</h2>
+      <dl class="fen-ablation-key">
+        <div><dt>FENRec-S</dt><dd>Bỏ Time-Dependent Soft Labeling.</dd></div>
+        <div><dt>FENRec-N</dt><dd>Bỏ Enduring Hard Negatives.</dd></div>
+      </dl>
+    </aside>
+  </section>
+  <section id="fen-result-length" class="fen-results-view fen-length-view" data-fen-result-view="3" hidden>
+    <figure class="original-figure">
+      <img data-asset="fen4" alt="Figure 4 gốc gồm 4 biểu đồ so sánh NDCG@20 theo độ dài lịch sử tương tác trên Sports, Beauty, Toys và Yelp.">
+      <figcaption>Figure 4 · Sports, Beauty, Toys và Yelp <button type="button" class="quiet" data-open-asset="fen4">Phóng to ↗</button></figcaption>
+    </figure>
+    <aside class="research-copy fen-results-context">
+      <p>Contrastive Learning giúp nhiều hơn ở nhóm lịch sử dài trên Sports, Beauty và Toys. Trên Yelp, nhóm lịch sử ngắn hưởng lợi nhiều hơn.</p>
+    </aside>
+  </section>
 </section>
 
 <section class="slide controller-slide" data-slide="20" aria-labelledby="title-20" hidden>
   <header class="slide-heading"><p>V. Gợi ý thích ứng theo yêu cầu</p><h1 id="title-20">5.2. CRAMER — Kiến trúc tổng thể</h1></header>
   <div class="controller-request"><div><strong>Input</strong> · <span data-tex="q_u"></span> là yêu cầu của người dùng<p data-movie-request></p></div><div><strong>Output</strong> · Phim được gợi ý theo yêu cầu<p>The Dark Knight Rises (ví dụ minh họa)</p></div></div>
-  <figure class="original-figure controller-figure"><div class="interactive-figure" id="controller-figure" data-figure="controller"><img src="assets/cram-architecture.png" alt="CRAMER Figure 1, mã hóa yêu cầu, tạo gate và áp dụng mask vào frozen backbone"></div><figcaption>Figure 1 · Request encoder, row–column gating và frozen recommender <button class="quiet" data-open-asset="cram1">Phóng to ↗</button></figcaption></figure>
+  <figure class="original-figure controller-figure"><div class="interactive-figure" id="controller-figure" data-figure="controller"><img src="assets/cram-architecture.png" alt="CRAMER Figure 1, mã hóa yêu cầu, tạo gate và áp dụng mask vào frozen backbone">
+    <button type="button" class="controller-calculation-spot" data-request-calculation="projection" aria-haspopup="dialog" aria-label="Projection Layer &#xB7; Xem công thức" style="--left:14.8%;--top:39%;--width:9.1%;--height:21%"></button>
+    <button type="button" class="controller-calculation-spot" data-request-calculation="gates" aria-haspopup="dialog" aria-label="Row&#x2013;Column Gate Vector &#xB7; Xem ví dụ" style="--left:33.8%;--top:32%;--width:9.2%;--height:56%"></button>
+  </div><figcaption>Figure 1 · Request encoder, row–column gating và frozen recommender <button class="quiet" data-open-asset="cram1">Phóng to ↗</button></figcaption></figure>
   <div class="controller-steps">
     <article data-controller-step="encode"><h2><button class="table-action" data-controller="encode">Mã hóa yêu cầu</button></h2><p>PLM và mean pooling tạo embedding <span data-tex="e_q"></span>.</p></article>
-    <article data-controller-step="mask"><h2><button class="table-action" data-controller="mask">Tạo mask</button></h2><p>Học các điểm người dùng ưu tiên trong yêu cầu và mã hóa chúng thành mask.</p></article>
+    <article data-controller-step="mask">
+      <h2><button class="table-action" data-controller="mask">Tạo mask</button></h2>
+      <p>Học các điểm người dùng ưu tiên trong yêu cầu và mã hóa chúng thành mask.</p>
+      <div class="request-calculation-buttons" role="group" aria-label="Phép tính của CRAMER">
+        <button type="button" data-request-calculation="projection" aria-haspopup="dialog">Projection ↗</button>
+        <button type="button" data-request-calculation="gates" aria-haspopup="dialog">Row–Column Vector ↗</button>
+      </div>
+    </article>
     <article data-controller-step="edit"><h2><button class="table-action" data-controller="edit">Điều chỉnh backbone</button></h2><p>Áp mask lên ma trận trọng số của các phép chiếu attention trong backbone đóng băng để tạo gợi ý theo yêu cầu.</p></article>
   </div>
+  <template id="request-projection-example">
+    <div class="request-calculation">
+      <div class="request-math-flow"><span>Embedding yêu cầu <i data-tex="e_q"></i></span><b aria-hidden="true">→</b><span>Linear projection</span><b aria-hidden="true">→</b><span>Gate logits <i data-tex="z"></i></span></div>
+      <div class="equation" data-tex="z=W_{\mathrm{proj}}e_q+b_{\mathrm{proj}}"></div>
+      <div class="request-calculation-example">
+        <h3>Ví dụ tính logit của gate hàng đầu tiên</h3>
+        <div class="equation" data-tex="e_q=\begin{bmatrix}1\\0.5\end{bmatrix},\qquad z_{r_1}=\begin{bmatrix}1.5&0.6\end{bmatrix}e_q+0=1.8"></div>
+      </div>
+    </div>
+  </template>
+  <template id="request-gates-example">
+    <div class="request-calculation">
+      <div class="request-math-flow"><span>Gate logits <i data-tex="z"></i></span><b aria-hidden="true">→</b><span>Top-k với <i data-tex="k=4"></i></span><b aria-hidden="true">→</b><span>Row gate <i data-tex="r"></i> và column gate <i data-tex="c"></i></span></div>
+      <p>Ví dụ với một ma trận 3 × 3. Khi suy luận, chọn 4 logits cao nhất trong 6 gate.</p>
+      <ol class="request-gate-logits" aria-label="Logit của 6 gate. Các ô xanh là 4 gate được giữ.">
+        <li class="kept"><span data-tex="r_1"></span><b>1.8</b><small>Giữ</small></li>
+        <li><span data-tex="r_2"></span><b>−0.9</b><small>Tắt</small></li>
+        <li class="kept"><span data-tex="r_3"></span><b>0.8</b><small>Giữ</small></li>
+        <li class="kept"><span data-tex="c_1"></span><b>1.5</b><small>Giữ</small></li>
+        <li><span data-tex="c_2"></span><b>−0.6</b><small>Tắt</small></li>
+        <li class="kept"><span data-tex="c_3"></span><b>1.2</b><small>Giữ</small></li>
+      </ol>
+      <div class="request-calculation-example"><div class="equation" data-tex="r=[1,0,1]^{\mathsf T},\qquad c=[1,0,1]^{\mathsf T}"></div><p>Ghép hai vector bằng tích ngoài <span data-tex="M=rc^{\mathsf T}"></span> để tạo mask.</p></div>
+    </div>
+  </template>
 </section>
 
 <section class="slide evidence-slide cramer-evidence" data-slide="22" aria-labelledby="title-22" hidden>
@@ -96,7 +199,7 @@
     <aside class="research-copy">
       <h2>Kết quả có ý nghĩa thống kê</h2><p class="number-line">41 <span>/</span> 48</p><p>CRAMER vượt baseline mạnh nhất ở 41 thiết lập sau hiệu chỉnh Benjamini–Hochberg (FDR 0,05).</p>
       <h2 data-efficiency-model>Chi phí · SASRec backbone</h2><p data-efficiency-time>0,033 + 0,018 = 0,051 s mỗi yêu cầu.</p><p data-efficiency-memory>2.024,1 + 1.355,6 = 3.379,7 MiB peak GPU.</p>
-      <p class="small muted">Các kết quả trải trên 4 domain. Drop ratio và request encoder ảnh hưởng đánh đổi chất lượng–chi phí.</p>
+      <p class="small muted">Kết quả trên 4 miền dữ liệu với backbone SASRec và BERT4Rec.</p>
     </aside>
   </div>
 </section>
@@ -123,7 +226,7 @@
   <header class="slide-heading"><p>VI. Đánh giá và thực nghiệm</p><h1 id="title-24">6.2. Dataset và Evaluation Protocol</h1></header>
   <div class="protocol-layout">
     <div>
-      <figure class="original-figure"><img data-asset="tigT6" alt="TIGER Table 6, số người dùng, item và độ dài chuỗi"><figcaption>Số liệu sau lọc · TIGER Table 6 <button class="quiet" data-open-asset="tigT6">↗</button></figcaption></figure>
+      <figure class="evidence-figure"><div data-evidence-table="tigT6"></div><figcaption><button class="quiet" data-open-asset="tigT6">Phóng to bảng ↗</button></figcaption></figure>
       <p class="small muted protocol-filter">TIGER giữ user có ít nhất 5 review, sắp theo timestamp và giới hạn lịch sử train ở 20 item.</p>
       <div class="row-heading split-heading"><h2>Leave-one-out minh họa</h2><div class="segmented"><button data-ranking-mode="full" aria-pressed="true">Full ranking</button><button data-ranking-mode="sample" aria-pressed="false">Sampled</button></div></div>
       <div id="split-cases" class="token-line protocol-tokens"><span>i₁</span><span>i₂</span><span>i₃</span><span>Validation</span><span>Test</span></div>

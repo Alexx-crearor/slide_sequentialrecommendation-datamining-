@@ -89,7 +89,9 @@ figcaption button { flex-shrink: 0; }
 
 .tiger .slide-heading { margin-bottom: 40px; }
 .tiger-figure { width: 1135px; margin: 21px auto 0; }
-.tiger-figure figcaption { margin: 5px 0 0; }
+.tiger-figure figcaption { display: grid; grid-template-columns: 1fr auto 1fr; margin: 5px 0 0; }
+.tiger-figure figcaption > span { grid-column: 2; text-align: center; }
+.tiger-figure figcaption > button { grid-column: 3; justify-self: end; }
 .tiger-explanations { margin-top: 22px; display: grid; grid-template-columns: 1fr .90fr 1.15fr 1.15fr; gap: 24px; }
 .tiger-explanations article { border-top: 2px solid var(--rule); padding: 13px 11px 4px; }
 .tiger-explanations h2 { font-size: 27px; }
@@ -189,7 +191,6 @@ figcaption button { flex-shrink: 0; }
 .slide-footer { position: absolute; bottom: 38px; right: 95px; display: flex; align-items: center; gap: 14px; color: var(--teal-deep); font-size: 20px; font-weight: 800; }
 .slide-footer button { display: grid; place-items: center; width: 30px; height: 30px; border: 0; background: transparent; color: var(--teal-deep); padding: 2px; }
 .slide-footer button:hover { background: var(--soft); }
-.slide-footer svg { width: 24px; height: 24px; }
 .deck-navigation { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); padding: 20px 35px 25px; }
 .nav-controls { opacity: 0; pointer-events: none; display: flex; align-items: center; background: var(--navy); border-radius: 7px; transition: opacity .18s ease; }
 .deck-navigation.is-visible .nav-controls, .deck-navigation:focus-within .nav-controls { opacity: 1; pointer-events: auto; }
@@ -208,8 +209,6 @@ figcaption button { flex-shrink: 0; }
 #overlay p, #overlay li { font-size: 25px; line-height: 1.5; }
 #overlay ul { margin: 13px 0; padding-left: 31px; }
 #overlay a { color: var(--teal-deep); text-underline-offset: 4px; }
-#overlay .source-media { columns: 2; }
-#overlay .source-media li { break-inside: avoid; font-size: 20px; margin-bottom: 9px; }
 #overlay .detail-equation { margin: 13px 0; }
 #overlay .figure-zoom { display: block; width: 100%; height: min(680px, 63dvh); }
 #overlay .zoom-controls { margin-top: 9px; display: flex; align-items: center; justify-content: space-between; }
@@ -225,7 +224,7 @@ figcaption button { flex-shrink: 0; }
   .overlay-content { padding: 20px; }
   .overlay-heading h2 { font-size: 24px; }
   #overlay p, #overlay li, .overview-grid button { font-size: 17px; }
-  #overlay .source-media, .overview-grid { columns: 1; grid-template-columns: 1fr; }
+  .overview-grid { columns: 1; grid-template-columns: 1fr; }
   .overview-grid button { padding: 15px 7px; }
   .overview-grid strong { width: 35px; }
   #overlay .figure-zoom { height: min(400px, 58dvh); }

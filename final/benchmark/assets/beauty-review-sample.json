@@ -1,0 +1,41 @@
+{
+  "source": "https://snap.stanford.edu/data/amazon/productGraph/categoryFiles/reviews_Beauty_5.json.gz",
+  "sha256": "e5925ec99023f1dc9c7d3dff7ef34cfeacd40d1b981b5525e1e4ba9c8abc18fe",
+  "input": {
+    "users": 22363,
+    "items": 12101,
+    "interactions": 198502
+  },
+  "records": [
+    [
+      "U01",
+      "7806397051",
+      1.0,
+      1391040000
+    ],
+    [
+      "U02",
+      "B009HULFLW",
+      5.0,
+      1396224000
+    ],
+    [
+      "U01",
+      "B004756YJA",
+      5.0,
+      1318896000
+    ],
+    [
+      "U01",
+      "B0020YLEYK",
+      5.0,
+      1328140800
+    ],
+    [
+      "U02",
+      "B00G2TQNZ4",
+      4.0,
+      1396828800
+    ]
+  ]
+}

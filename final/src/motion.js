@@ -3,8 +3,8 @@
 const motion = (() => {
   const demos = new Map();
   const controls = new Map();
-  const completed = new Set();
   const layers = new Map();
+  const steppers = new Map();
   const clamp = value => Math.min(1, Math.max(0, value));
   const mix = (a, b, t) => a + (b - a) * t;
   const ease = t => t * t * (3 - 2 * t);
@@ -14,6 +14,8 @@ const motion = (() => {
   const slide = number => panels[slideIndex(number)];
   const belongs = number => currentNumber() === number;
   let run = null;
+  let sequence = null;
+  let undoSteps = [];
 
   function reflect(number, mode, label = "") {
     controls.get(number).textContent = label;
@@ -21,6 +23,7 @@ const motion = (() => {
   }
 
   function stop(reason = "interrupt") {
+    sequence = null;
     if (!run) return;
     const previous = run;
     run = null;
@@ -53,7 +56,6 @@ const motion = (() => {
     }
     run = null;
     active.complete?.();
-    if (active.gated) completed.add(active.number);
     reflect(active.number, "done", active.finalLabel);
   }
 
@@ -72,7 +74,6 @@ const motion = (() => {
   function start(number, steps, options = {}) {
     if (!belongs(number) || !steps.length) return;
     stop();
-    completed.delete(number);
     const gated = Boolean(options.paused);
     const active = { number, steps, index: 0, elapsed: 0, last: null, frame: 0, paused: gated, gated, entered: false,
       complete: options.complete, cancel: options.cancel, finalLabel: options.finalLabel || "" };
@@ -95,22 +96,73 @@ const motion = (() => {
 
   function nextStep() {
     const number = currentNumber();
-    if (!run && !completed.has(number)) demos.get(number)?.run(true);
+    const stepper = steppers.get(number);
+    if (stepper) {
+      const undo = stepper.checkpoint();
+      if (stepper.next() !== false) {
+        if (undo) undoSteps.push(undo);
+        return;
+      }
+    }
+    if (!run && !sequence) {
+      const demo = demos.get(number);
+      if (!demo) return;
+      const restore = demo.checkpoint?.();
+      demo.run(true);
+      if (!run?.gated) return;
+      sequence = { count: 0, restore };
+    }
     const active = run;
-    if (!active) return;
+    if (!active?.gated) return;
     if (!active.paused) {
-      if (!active.gated) return;
       cancelAnimationFrame(active.frame);
       advance(active);
       if (run !== active) return;
     }
-    active.gated = true;
     active.paused = false;
     active.last = null;
-    if (!active.entered) enter(active);
-    else reflect(active.number, "playing", active.steps[active.index].label);
+    if (!active.entered) {
+      if (sequence) sequence.count++;
+      enter(active);
+    } else reflect(active.number, "playing", active.steps[active.index].label);
     if (reducedMotion.matches) advance(active);
     else active.frame = requestAnimationFrame(frame);
+  }
+
+  function previousStep() {
+    if (!sequence?.count) {
+      const undo = undoSteps.pop();
+      if (undo) {
+        stop("rewind");
+        undo();
+        const number = currentNumber();
+        if (controls.has(number)) reflect(number, "ready");
+      }
+      return;
+    }
+    const { count, restore } = sequence;
+    const earlier = undoSteps;
+    resetCurrentSlide();
+    undoSteps = earlier;
+    restore?.();
+    if (count === 1) return;
+
+    // Rebuild the interrupted sequence and replay only the effects that preceded the undone one.
+    const number = currentNumber();
+    demos.get(number).run(true);
+    const active = run;
+    sequence = { count: count - 1, restore };
+    for (let i = 0; i < sequence.count && run === active; i++) {
+      enter(active);
+      advance(active);
+    }
+    slide(number).getAnimations({ subtree: true }).forEach(animation => {
+      if (animation.playState === "running" && Number.isFinite(animation.effect?.getComputedTiming().endTime)) animation.finish();
+    });
+  }
+
+  function setStepper(number, next, checkpoint) {
+    steppers.set(number, { next, checkpoint });
   }
 
   function register(number, demo) {
@@ -206,7 +258,7 @@ const motion = (() => {
 
   function reset(number) {
     stop("reset");
-    completed.delete(number);
+    undoSteps = [];
     clear(number);
     demos.get(number)?.reset?.();
     if (controls.has(number)) reflect(number, "ready");
@@ -218,14 +270,9 @@ const motion = (() => {
 
   const shared = new Map();
   const requestInline = $$("[data-tex]", $(".request-formula > p")).find(node => node.dataset.tex === "q_u");
-  const cramerHeading = $(".cramer-explanations article:nth-child(2) h2");
-  const gateRequest = document.createElement("span");
-  gateRequest.dataset.tex = "q_u";
-  cramerHeading.replaceChildren("Chọn gate theo yêu cầu ", gateRequest);
-  typeset(gateRequest);
   shared.set("19", requestInline);
   shared.set("20", $(".controller-request [data-tex]"));
-  shared.set("21", gateRequest);
+  shared.set("21", $("[data-request-flight]"));
   let sharedFlight = null;
 
   function clearShared() {
@@ -298,6 +345,24 @@ const motion = (() => {
     nextStep();
   });
 
+  function sideButton(event) {
+    return event.button === 3 || event.button === 4;
+  }
+  // Cancel browser Back/Forward for both parts of the click, and dispatch once on release.
+  document.addEventListener("mousedown", event => {
+    if (sideButton(event)) event.preventDefault();
+  }, true);
+  document.addEventListener("mouseup", event => {
+    if (!sideButton(event)) return;
+    event.preventDefault();
+    if (overlay.open) return;
+    if (event.button === 3) nextStep();
+    else previousStep();
+  }, true);
+  document.addEventListener("auxclick", event => {
+    if (sideButton(event)) event.preventDefault();
+  }, true);
+
   window.pilotMotion = {
     figure: (key, part) => demos.get({ sas: "06", tiger: "12", controller: "20" }[key])?.select(part),
     labels: () => demos.get("16").change(),
@@ -305,6 +370,6 @@ const motion = (() => {
     gate: (axis, index) => demos.get("21").change(axis, index),
     reset, afterReset, leave, arrive, zoom, pause,
   };
-  return { register, start, stop, step, layer, clear, rect, positions, flip, trace, pathStage, pointOnFigure,
+  return { register, setStepper, start, stop, step, layer, clear, rect, positions, flip, trace, pathStage, pointOnFigure,
     slide, scale, clamp, mix, phase, ease, glide, belongs, state: () => run };
 })();

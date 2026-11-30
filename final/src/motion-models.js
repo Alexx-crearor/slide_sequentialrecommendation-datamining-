@@ -27,6 +27,10 @@
   motion.register(number, {
     run,
     select(part) { motion.stop(); motion.clear(number); selectSas(part); },
+    checkpoint() {
+      const part = figureState.sas;
+      return () => selectSas(part);
+    },
   });
 })();
 
@@ -142,7 +146,10 @@
     setDock(already);
     motion.start(number, steps, {
       paused,
-      complete: () => motion.clear(number),
+      complete: () => {
+        motion.clear(number);
+        if (steps.length > 2) { dock.hidden = true; equation.hidden = false; }
+      },
       cancel: () => motion.clear(number),
       finalLabel: steps.length > 2 ? "Semantic ID đã tạo" : "Codeword đã được lưu",
     });
@@ -150,6 +157,16 @@
 
   motion.register(number, {
     run: paused => play([...quantize(0), ...quantize(1), ...quantize(2), sumStage(), decodeStage(), tokenStage(3, 530)], 0, paused),
+    checkpoint() {
+      const part = figureState.tiger;
+      const count = dock.hidden ? null : Number(dock.dataset.count);
+      const active = explain.flatMap((node, i) => node.classList.contains("is-active") ? [i] : []);
+      return () => {
+        drawFigure("tiger", part);
+        highlight(...active);
+        if (count !== null) setDock(count);
+      };
+    },
     select(part) {
       const index = Number(part) - 1;
       play(index === 2 ? [...quantize(index), sumStage(), decodeStage(), tokenStage(3, 530)] : quantize(index), index);
@@ -166,7 +183,7 @@
   const number = "16";
   const panel = motion.slide(number);
   const bars = $$(".bar-row", panel);
-  const targetFilms = $("#fen-film-targets");
+  const targets = bars.map(row => $(".bar-track", row));
   const hard = [1, 0, 0];
   let displayed = bars.map(row => Number(row.dataset.weight));
   bars.forEach(row => $("output", row).setAttribute("aria-live", "off"));
@@ -197,7 +214,7 @@
     panel.classList.add("is-distributing");
     setPressed("label-mode", mode);
     gammaSlider.disabled = mode === "hard";
-    $("#gamma-value").value = Number(gammaSlider.value).toFixed(2).replace(".", ",");
+    $("#gamma-value").value = Number(gammaSlider.value).toFixed(1);
     if (figureState.fen !== mode) drawFigure("fen", mode);
   }
 
@@ -244,10 +261,9 @@
       labelMode = mode;
       prepare(mode);
       const svg = motion.layer(number);
-      const targets = $$(".demo-photo", targetFilms);
       links = flows(from, values).map(({ i, j, mass }) => {
-        const a = fullMotion.center(targets[i], .5, .1);
-        const b = fullMotion.center(targets[j], .5, .1);
+        const a = fullMotion.center(targets[i], .14, .5);
+        const b = fullMotion.center(targets[j], .14, .5);
         return motion.trace(svg, fullMotion.connect(a, b, Math.abs(i - j) > 1 ? 40 : 27),
           3.6 + Math.min(3, mass * 12), "#007e89");
       });
@@ -259,6 +275,15 @@
   }
 
   motion.register(number, {
+    checkpoint() {
+      const gamma = gammaSlider.value, mode = labelMode;
+      return () => {
+        gammaSlider.value = gamma;
+        labelMode = mode;
+        renderLabels();
+        showResting();
+      };
+    },
     run(paused) {
       motion.stop();
       const gamma = Number(gammaSlider.value);
@@ -390,6 +415,14 @@
 
   const cancel = () => { motion.clear(number); updateMatrix(); };
   motion.register(number, {
+    checkpoint() {
+      const { row, column } = gateState;
+      return () => {
+        gateState.row = [...row];
+        gateState.column = [...column];
+        updateMatrix();
+      };
+    },
     run(paused) {
       motion.start(number, [
         motion.step(520, "Tất cả gate bật · M toàn 1", null, () => {

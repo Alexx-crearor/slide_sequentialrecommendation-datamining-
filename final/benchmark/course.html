@@ -1,0 +1,186 @@
+<section class="slide metrics-slide course" data-slide="23" aria-labelledby="title-23" hidden>
+  <header class="slide-heading"><p>VI. Đánh giá và thực nghiệm</p><h1 id="title-23">6.1. Độ đo đánh giá</h1></header>
+  <div class="course-metrics" role="group" aria-label="Chọn công thức độ đo">
+    <button data-course-study-metric="hr" aria-pressed="false" aria-controls="course-metric-inspector"><strong>HR@K</strong><output id="metric-hr">1</output><span data-tex="\mathbf{1}[r\le K]"></span></button>
+    <button data-course-study-metric="recall" aria-pressed="false" aria-controls="course-metric-inspector"><strong>Recall@K</strong><output id="metric-recall">1</output><span data-tex="\frac{\lvert G\cap\mathrm{TopK}\rvert}{\lvert G\rvert}"></span></button>
+    <button data-course-study-metric="ndcg" aria-pressed="true" aria-controls="course-metric-inspector"><strong>NDCG@K</strong><output id="metric-ndcg">0.5</output><span data-tex="\frac{\mathrm{DCG}@K}{\mathrm{IDCG}@K}"></span></button>
+    <button data-course-study-metric="rr" aria-pressed="false" aria-controls="course-metric-inspector"><strong>RR@K → MRR@K</strong><output id="metric-mrr">0.444</output><span data-tex="\frac{1}{U}\sum_{u=1}^{U}\mathrm{RR}_u@K"></span></button>
+  </div>
+  <div class="course-metric-layout">
+    <div class="course-ranks">
+      <div class="course-row course-rank-header">
+        <h2 id="course-rank-title">Danh sách gợi ý</h2>
+        <label class="course-cutoff" for="course-cutoff">Số phim được xét (K)
+          <select id="course-cutoff"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+        </label>
+      </div>
+      <div id="course-rankings"></div>
+    </div>
+    <article id="course-metric-inspector" class="course-metric-inspector">
+      <h2 id="course-metric-title"></h2>
+      <p id="course-metric-meaning"></p>
+      <ol id="course-metric-steps"></ol>
+      <svg id="course-discount" viewBox="0 0 600 160" role="img" aria-label="NDCG theo hạng của phim cần tìm trong và ngoài Top-K"></svg>
+      <div id="course-metric-examples" hidden></div>
+    </article>
+  </div>
+</section>
+
+<section class="slide protocol-slide course" data-slide="24" aria-labelledby="title-24" hidden>
+  <header class="slide-heading"><p>VI. Đánh giá và thực nghiệm</p><h1 id="title-24">6.2. Dataset và giao thức đánh giá</h1></header>
+  <div class="course-papers" role="group" aria-label="Chọn giao thức paper">
+    <button type="button" data-course-protocol="sas" aria-pressed="true">SASRec</button>
+    <button type="button" data-course-protocol="bert" aria-pressed="false">BERT4Rec</button>
+    <button type="button" data-course-protocol="tiger" aria-pressed="false">TIGER</button>
+    <button type="button" data-course-protocol="fen" aria-pressed="false">FENRec</button>
+    <button type="button" data-course-protocol="cramer" aria-pressed="false">CRAMER</button>
+  </div>
+  <div class="course-protocol">
+    <article id="course-protocol-demo">
+      <ol id="course-protocol-flow"></ol>
+      <div class="course-row course-protocol-caption"><strong id="course-protocol-view"></strong><span class="course-small">Ví dụ gợi ý phim</span></div>
+      <div id="course-pool" class="demo-items" data-items="endgame dark odyssey godfather inception titanic"></div>
+      <div id="course-beam" hidden></div>
+      <div class="course-protocol-result" aria-live="polite"><b id="course-protocol-position"></b><span id="course-protocol-note"></span></div>
+    </article>
+    <aside class="course-side course-paper-datasets">
+      <h2 id="course-dataset-title"></h2>
+      <ul id="course-paper-datasets"></ul>
+      <p id="course-protocol-metrics"></p>
+    </aside>
+  </div>
+</section>
+
+<section class="slide course setup-course" data-slide="25" aria-labelledby="title-25" hidden>
+  <header class="slide-heading"><p>VI. Đánh giá và thực nghiệm</p><h1 id="title-25">6.3. Thiết kế thực nghiệm của nhóm</h1></header>
+  <div class="setup-shell" id="course-setup">
+    <div class="setup-map">
+      <svg id="course-setup-wires" aria-hidden="true"><defs><marker id="setup-arrow-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs></svg>
+      <div id="course-setup-nodes" role="group" aria-label="Các bước thực nghiệm"></div>
+      <div id="course-setup-protocol" class="setup-node setup-protocol" style="--x:50%;--y:93%"><strong>Full-catalogue Evaluation</strong><span>Giao thức đánh giá chung</span></div>
+      <span class="setup-e1-edge">Cấu hình E1</span>
+      <span class="setup-heldout">Test đi thẳng tới đánh giá</span>
+    </div>
+    <div class="setup-detail-wrap" inert>
+      <article id="course-setup-detail" class="setup-detail">
+        <div class="course-row setup-detail-heading"><h2 id="course-setup-title"></h2><div class="setup-detail-actions"><button type="button" class="quiet" id="course-setup-expand" aria-controls="course-setup-body">Xem chi tiết</button><button type="button" class="quiet" id="course-setup-overview">Tổng quan</button></div></div>
+        <div id="course-setup-groups" class="setup-tabs" hidden></div>
+        <div id="course-setup-steps" class="setup-tabs setup-subtabs" hidden></div>
+        <div id="course-setup-body"></div>
+      </article>
+    </div>
+  </div>
+  <div class="setup-caption"><span>Ảnh và chuỗi sản phẩm minh họa</span><span>Bấm vào node hoặc nhấn <kbd>P</kbd></span></div>
+</section>
+
+<section class="slide course results-course" data-slide="26" aria-labelledby="title-26" hidden>
+  <header class="slide-heading"><p>VI. Đánh giá và thực nghiệm</p><h1 id="title-26">6.4. Kết quả và phân tích cơ chế</h1></header>
+  <div class="course-row course-modebar"><div class="segmented"><button data-course-results="e1">E1 · Model Benchmark</button><button data-course-results="e2">E2 · Attention và Objective</button></div><span>Amazon Beauty · Full catalogue · Test</span></div>
+  <div id="course-e1" class="course-results-grid">
+    <div class="course-chart-panel">
+      <div class="course-row"><h2 id="course-e1-heading">NDCG@10</h2><div class="course-controls"><div class="segmented"><button data-course-metric="recall">Recall</button><button data-course-metric="ndcg">NDCG</button><button data-course-metric="mrr">MRR</button></div><div class="segmented"><button data-course-k="5">K=5</button><button data-course-k="10">K=10</button><button data-course-k="20">K=20</button></div></div></div>
+      <div id="course-e1-list"></div><div id="course-e1-axis"></div>
+      <p class="course-small">Vạch sai số · sample SD qua 3 seeds. MostPopular chạy 1 lần, SD không xác định.</p>
+    </div>
+    <aside class="course-side e1-insights"><h2>Phát hiện ở NDCG@10</h2><div id="course-e1-insight" aria-live="polite"></div><div id="course-e1-findings" role="group" aria-label="Chọn phát hiện"></div><div id="course-e1-compare" aria-live="polite"></div></aside>
+  </div>
+  <div id="course-e2" hidden>
+    <div id="course-variant-list"></div>
+    <div class="course-e2-grid">
+      <div class="course-attention"><h2>Attention visibility</h2><strong id="course-attention-name"></strong><div id="course-attention-grid" role="img" aria-label="Attention visibility"></div></div>
+      <div class="course-objective"><h2>Tín hiệu huấn luyện</h2><strong id="course-objective-name"></strong><div class="course-token-label">Đầu vào</div><div class="course-tokens" id="course-objective-input"></div><div class="course-token-label">Target</div><div class="course-supervision" id="course-objective-targets"></div><div id="course-objective-example"></div><ul id="course-objective-note"></ul></div>
+      <div class="course-ci"><h2>Paired-user 95% CI</h2><svg id="course-ci-plot" role="img" aria-label="Ba khoảng tin cậy của chênh lệch NDCG@10"></svg><div class="segmented" id="course-ci-tabs"></div><div id="course-ci-reading" aria-live="polite"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide course efficiency-course" data-slide="27" aria-labelledby="title-27" hidden>
+  <header class="slide-heading"><p>VI. Đánh giá và thực nghiệm</p><h1 id="title-27">6.5. Hiệu năng và phân tích lỗi</h1></header>
+  <div class="course-row course-modebar"><div class="segmented"><button data-course-analysis="e7">E7 · Quality–Efficiency</button><button data-course-analysis="e8">E8 · Error Analysis</button></div><span>Test NDCG@10 · Amazon Beauty</span></div>
+  <div id="course-e7" class="course-results-grid">
+    <div class="course-chart-panel">
+      <div class="course-row"><h2>Chất lượng và chi phí</h2><div class="segmented"><button data-course-cost="time">Training</button><button data-course-cost="latency">Scoring</button><button data-course-cost="memory">Peak memory</button></div></div>
+      <svg id="course-scatter" role="img" aria-label="Scatter plot NDCG@10 và chi phí"></svg>
+      <p class="course-small">Số đo đã ghi trên Kaggle Tesla T4. Scoring gồm encoding và chấm toàn catalogue, loại sorting và disk I/O. MostPopular dùng CPU.</p>
+    </div>
+    <aside class="course-side course-e7-insights"><div id="course-e7-quality"></div><div id="course-e7-insight" aria-live="polite"></div><div class="course-cost-selected"><h3 id="course-cost-model"></h3><div id="course-cost-stats"></div></div><div class="course-tradeoff"><p><strong>FENRec</strong> · Ưu tiên chất lượng gợi ý</p><p><strong>SASRec-CE</strong> · Cân bằng chất lượng và chi phí huấn luyện</p></div></aside>
+  </div>
+  <div id="course-e8" hidden>
+    <div class="course-e8-grid">
+      <aside class="course-side"><h2>Cả 6 mô hình bỏ lỡ target</h2><strong id="course-miss"></strong><div id="course-miss-dots" aria-hidden="true"></div><p class="course-small">100 điểm minh họa tỷ lệ tổng hợp qua 3 seeds.</p><p id="course-cold"></p></aside>
+      <div><div class="course-row"><h2>Recall@10 theo phân đoạn</h2><div class="segmented"><button data-course-segment="history_length">Độ dài lịch sử</button><button data-course-segment="target_training_popularity">Độ phổ biến target</button></div></div>
+      <svg id="course-segments" role="img" aria-label="Recall@10 của SASRec-CE và FENRec theo phân đoạn"></svg>
+      <p id="course-segment-reading" class="course-emphasis"></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide course comparison-course" data-slide="28" aria-labelledby="title-28" hidden>
+  <header class="slide-heading"><p>VII. Phân tích tổng hợp và kết luận</p><h1 id="title-28">7.1. So sánh 5 phương pháp</h1></header>
+  <div class="course-row course-modebar"><div class="segmented"><button data-course-framework="compare">Điểm can thiệp</button><button data-course-framework="combine">Khả năng kết hợp</button></div></div>
+  <div id="course-framework-table">
+    <div class="course-pipeline" id="course-pipeline">
+      <div data-course-stage="id"><b>Biểu diễn item</b><span></span></div>
+      <div data-course-stage="attention"><b>Mô hình hóa chuỗi</b><span></span></div>
+      <div data-course-stage="loss"><b>Tín hiệu huấn luyện</b><span></span></div>
+      <div data-course-stage="retrieve"><b>Truy hồi và điều khiển</b><span></span></div>
+    </div>
+    <table class="academic course-comparison-table"><thead><tr><th scope="col">Phương pháp</th><th scope="col">Cải tiến chính</th><th scope="col">Đánh đổi</th></tr></thead><tbody>
+      <tr data-course-row="sas"><th scope="row"><button data-course-model="sas">SASRec</button></th><td>Causal Attention</td><td>Giới hạn ngữ cảnh</td></tr>
+      <tr data-course-row="bert"><th scope="row"><button data-course-model="bert">BERT4Rec</button></th><td>Bidirectional Attention</td><td>Khác biệt mục tiêu train/test</td></tr>
+      <tr data-course-row="tiger"><th scope="row"><button data-course-model="tiger">TIGER</button></th><td>Semantic ID</td><td>Chi phí mã hóa, giải mã</td></tr>
+      <tr data-course-row="fen"><th scope="row"><button data-course-model="fen">FENRec</button></th><td>Tín hiệu học phong phú</td><td>Chi phí huấn luyện</td></tr>
+      <tr data-course-row="cramer"><th scope="row"><button data-course-model="cramer">CRAMER</button></th><td>Điều khiển theo yêu cầu</td><td>Latency và VRAM</td></tr>
+    </tbody></table>
+  </div>
+  <div id="course-framework-links" hidden>
+    <ul class="course-compat-legend" aria-label="Chú thích đường nối">
+      <li class="tested">Đã kiểm chứng trong bài báo</li>
+      <li class="proposed">Hướng kết hợp đề xuất</li>
+    </ul>
+    <svg id="course-compat-graph" viewBox="0 0 1640 460" role="img" aria-labelledby="course-compat-title">
+      <title id="course-compat-title">Mạng kết hợp giữa các phương pháp</title>
+    </svg>
+    <p id="course-compat-reading" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="slide course conclusion-course" data-slide="29" aria-labelledby="title-29" hidden>
+  <header class="slide-heading"><p>VII. Phân tích tổng hợp và kết luận</p><h1 id="title-29">7.2. Kết luận và hướng nghiên cứu</h1></header>
+  <div class="course-conclusion">
+    <div class="course-recall-board">
+      <h2>Quay lại lịch sử xem ở đầu bài</h2>
+      <div class="course-recall-scene">
+        <div class="demo-items" id="course-recall-films" data-items="begins dark inception rises"></div>
+        <svg class="course-recall-edges" viewBox="0 0 1000 105" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
+      <div id="course-recall-caption" aria-live="polite"></div>
+      <div class="course-research-proposal">
+        <div class="course-row"><h3>Hướng kết hợp đề xuất</h3><span>Chưa được thực nghiệm đầy đủ</span></div>
+        <div id="course-recall-pipeline" class="course-pipeline">
+          <div><b>Semantic ID</b></div><div><b>Sequential Modeling</b></div>
+          <div><b>Enhanced Learning</b></div><div><b>Request-aware Recommendation</b></div>
+        </div>
+      </div>
+    </div>
+    <aside class="course-side">
+      <div class="course-conclusion-choices">
+        <button data-course-conclusion="architecture"><b>Kiến trúc</b><span>Mô hình hóa hành vi theo chuỗi.</span></button>
+        <button data-course-conclusion="objective"><b>Objective</b><span>Thiết kế tín hiệu huấn luyện hiệu quả.</span></button>
+        <button data-course-conclusion="semantics"><b>Ngữ nghĩa</b><span>Cải thiện biểu diễn sản phẩm.</span></button>
+        <button data-course-conclusion="intent"><b>Ý định</b><span>Gợi ý phù hợp với nhu cầu hiện tại.</span></button>
+      </div>
+      <h3>Giới hạn thực nghiệm</h3>
+      <ul class="course-benchmark-limits">
+        <li>Chỉ đánh giá trên Amazon Beauty.</li><li>Phạm vi hyperparameter tuning hạn chế.</li>
+        <li>Chưa ablation từng thành phần FENRec.</li><li>TIGER và CRAMER mới được phân tích lý thuyết.</li>
+      </ul>
+    </aside>
+  </div>
+  <p id="course-conclusion-line" class="course-emphasis" aria-live="polite" hidden>Một hệ thống gợi ý tốt không chỉ cần kiến trúc mạnh, mà còn cần biểu diễn item phù hợp, mục tiêu huấn luyện hiệu quả và khả năng hiểu ý định người dùng.</p>
+</section>
+
+<section class="slide references-slide course course-references" data-slide="30" aria-labelledby="title-30" hidden>
+  <header class="slide-heading"><p>VII. Phân tích tổng hợp và kết luận</p><h1 id="title-30">Tài liệu tham khảo và Q&amp;A</h1></header>
+  <ol id="references-list"></ol>
+</section>

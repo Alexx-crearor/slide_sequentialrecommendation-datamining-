@@ -32,7 +32,7 @@ const slidesMetadata = {
     paper: "tiger", page: 4, old: 13, time: "45 giây", doc: "t.eiyg0a1z3mkp",
     locator: "Figure 3, §3.1 (trang 4–5) và §4 (Sentence-T5). Mã (7, 1, 4) nằm trên hình. Token 0 là ví dụ phân giải trùng.",
     notes: [
-      "Sentence-T5 nhận văn bản ghép từ thông tin item như tiêu đề, thương hiệu, giá và danh mục. DNN Encoder xử lý embedding đó.",
+      "Luồng trên slide dùng tiêu đề, thể loại và mô tả phim. Các kích thước Sentence-T5, encoder và codebook lấy từ bài báo TIGER.",
       "Bấm codebook 1, 2 rồi 3. Ở mỗi mức, chọn vector gần residual hiện tại nhất rồi trừ vector vừa chọn. Hình đánh chỉ số mức từ 0.",
       "Tổng 3 vector quay về decoder để tái tạo embedding. 3 chỉ số tạo bộ mã. Sau khi huấn luyện, TIGER nối token phân giải những bộ mã trùng nhau.",
     ],
@@ -41,9 +41,9 @@ const slidesMetadata = {
     paper: "fen", page: 1, old: 17, time: "45 giây", doc: "t.ru0szrhuy3op",
     locator: "Figure 1 (trang 1), mục Time-Dependent Soft Labeling và Eqs. (6)–(8) (trang 4). Ví dụ dùng 3 target phân biệt của User 1.",
     notes: [
-      "Dùng lịch sử The Dark Knight và Inception để dẫn vào 3 phim kế tiếp trong tập train.",
+      "Chỉ User 1 trong Figure 1 gốc. 3 tương tác kế tiếp là băng keo, bút chì đỏ và cọ vẽ.",
       "Chuyển sang Hard Labels để thấy toàn bộ xác suất tập trung vào target đầu. Quay về Soft Labels và đặt gamma 0,5 để đọc đúng 4/7, 2/7, 1/7.",
-      "Kéo gamma lên để phân phối phẳng hơn. Window dùng tối đa 3 target sau prefix, chỉ trong tập train. Loss lấy cross-entropy trên phân phối nhãn đã chuẩn hóa.",
+      "Kéo γ trong khoảng 0.10–0.50. γ càng lớn, phân phối càng phẳng. Window dùng tối đa 3 target sau prefix, chỉ trong tập train. Loss lấy cross-entropy trên phân phối nhãn đã chuẩn hóa.",
     ],
   },
   "19": {
@@ -53,16 +53,15 @@ const slidesMetadata = {
     notes: [
       "Đọc yêu cầu hiện tại và chỉ vào 3 phim người dùng từng xem. Giữ chuỗi lịch sử trên màn hình.",
       "Chuyển History-only → Request-aware. Cùng lịch sử, yêu cầu bổ sung tín hiệu về mục đích của lượt gợi ý hiện tại.",
-      "Công thức chọn item có điểm cao nhất. Top-3 trên slide là kịch bản minh họa.",
     ],
   },
   "21": {
     paper: "cramer", page: 4, old: 22, time: "50 giây", doc: "t.pdp7psncrneg",
-    locator: "§3.2–3.4, Eqs. (6)–(8) (trang 4–5), Eqs. (A.5)–(A.6) (trang 14). Ma trận 3 × 3 là ví dụ tự xây dựng.",
+    locator: "§3.2–3.4 và Figure 1. Ma trận 3 × 3 là ví dụ minh họa.",
     notes: [
-      "Controller chiếu embedding của yêu cầu thành logits. Ngân sách k áp dụng cho vector gate của toàn bộ tập ma trận được điều khiển.",
+      "Một backbone đã huấn luyện được dùng lại cho nhiều yêu cầu. Controller tạo mask riêng theo yêu cầu, còn trọng số gốc được giữ cố định.",
       "Từ mặc định 4/6 gate và 4/9 phần tử được giữ, bật hàng 2 rồi quan sát 5/6 gate và 6/9 phần tử. Mỗi ô hoạt động khi cả gate hàng và cột đều bật.",
-      "Trong huấn luyện, Gumbel–Top-k tạo mask cứng ở forward. Ở inference, dùng Top-k xác định. Backbone đóng băng. KL dùng Bernoulli xấp xỉ cho regularization.",
+      "Top-k giới hạn số gate được giữ. Một gate có thể điều khiển cả hàng hoặc cả cột, nên tỷ lệ gate bật và tỷ lệ phần tử mask bật có thể khác nhau.",
     ],
   },
 };
@@ -90,7 +89,7 @@ const figureSpecs = {
     },
   },
   tiger: {
-    title: "TIGER · Figure 3",
+    title: "Figure 3: Kiến trúc RQ-VAE",
     bounds: [2, 7, 884, 347],
     spots: {
       "1": {

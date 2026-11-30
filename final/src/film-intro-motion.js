@@ -244,7 +244,13 @@
     mode = button.dataset.attentionMode;
     draw(shown, true);
   }));
-  motion.register(number, { run });
+  motion.register(number, {
+    run,
+    checkpoint() {
+      const film = query, attention = mode, stage = shown;
+      return () => { query = film; mode = attention; draw(stage); };
+    },
+  });
   fullDeck.onReset(number, () => { query = 2; mode = "causal"; draw(0); });
   draw(0);
 })();

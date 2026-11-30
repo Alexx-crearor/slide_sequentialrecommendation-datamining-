@@ -5,6 +5,9 @@ const movieCatalogue = JSON.parse(document.querySelector("#movie-catalogue").tex
 );
 const moviesById = Object.fromEntries(movieCatalogue.map(movie => [movie.id, movie]));
 moviesById.matrix = { id: "matrix", title: "The Matrix", short: "The Matrix", year: 1999, genres: ["action", "scifi", "thriller"] };
+moviesById.interstellar = { id: "interstellar", title: "Interstellar", short: "Interstellar", year: 2014, genres: ["scifi", "adventure"] };
+moviesById.martian = { id: "martian", title: "The Martian", short: "The Martian", year: 2015, genres: ["scifi", "adventure"] };
+moviesById.arrival = { id: "arrival", title: "Arrival", short: "Arrival", year: 2016, genres: ["scifi", "drama"] };
 const defaultWatchHistory = ["begins", "dark", "inception"];
 const movieRequest = "Tôi muốn xem phim Batman do Christopher Nolan đạo diễn.";
 const movieGenreNames = {
@@ -19,7 +22,10 @@ const movieCredits = Object.fromEntries(movieCatalogue.map(movie => [movie.id, {
   credit: movie.id === "odyssey" ? "Poster · Universal Pictures" : "Poster · TMDB",
 }]));
 
+movieCredits.interstellar = { url: "https://www.themoviedb.org/movie/157336-interstellar/images/posters", credit: "Poster · TMDB" };
 movieCredits.matrix = { url: "https://www.themoviedb.org/movie/603-the-matrix/images/posters", credit: "Poster · TMDB" };
+movieCredits.martian = { url: "https://en.wikipedia.org/wiki/File:The_Martian_film_poster.jpg", credit: "Poster · 20th Century Fox" };
+movieCredits.arrival = { url: "https://www.themoviedb.org/movie/329865-arrival/images/posters", credit: "Poster · TMDB" };
 
 function rankMovies(history, { limit = 5, genre = null } = {}) {
   const watched = new Set(history);
