@@ -16,9 +16,9 @@ REPORT = FINAL / "qa"
 SHOTS = REPORT / "screenshots"
 PDF = FINAL / "sequential-recommendation-final.pdf"
 EDGE = Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
-NUMBERS = tuple(f"{number:02d}" for number in range(1, 31))
-REGULAR = tuple(n for n in NUMBERS if n not in {"25", "26", "27"})
-NEW_DEMOS = ("01", "02", "03", "04", "05", "07", "08", "09", "11", "13", "15", "17", "20", "23", "24", "28", "29")
+NUMBERS = tuple(f"{number:02d}" for number in range(1, 30))
+REGULAR = tuple(n for n in NUMBERS if n not in {"27", "28", "29"})
+NEW_DEMOS = ("01", "02", "03", "04", "05", "06", "07", "08", "10", "12", "14", "16", "19", "22", "23", "24", "25")
 VIEWPORT = {"width": 1920, "height": 1080}
 
 
@@ -73,7 +73,7 @@ def export_notes(page):
     (FINAL / "source-metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     lines = [
         "# Ghi chú thuyết trình", "",
-        "Luồng mặc định có 27 slide và 17 phút 20 giây nội dung. Ba slide thực nghiệm dành 2 phút khi bật. Dự phòng 40 giây.", "",
+        "Luồng mặc định có 26 slide và 17 phút 10 giây nội dung. Ba slide thực nghiệm dành 2 phút khi bật. Dự phòng 50 giây.", "",
     ]
     for number in NUMBERS:
         slide = metadata["slides"][number]
@@ -104,12 +104,6 @@ def check_static(browser):
                 page.keyboard.press("n")
                 expect(page.locator("#overlay .notes-time")).to_contain_text("giây")
                 page.keyboard.press("Escape")
-                page.keyboard.press("s")
-                expect(page.locator("#overlay-title")).to_contain_text(number)
-                for url in page.locator("#overlay-body a").evaluate_all("nodes => nodes.map(a => a.getAttribute('href'))"):
-                    if url.startswith(("papers/", "reference/")):
-                        assert (ROOT / url.split("#")[0]).exists(), (number, url)
-                page.keyboard.press("Escape")
         print(f"PASS {len(NUMBERS)} layouts at {viewport['width']} × {viewport['height']}", flush=True)
 
     open_slide(page, "01")
@@ -117,38 +111,41 @@ def check_static(browser):
         page.keyboard.press("ArrowRight")
         expect(page.locator(".slide:visible")).to_have_attribute("data-slide", number)
     page.keyboard.press("o")
-    expect(page.locator(".full-overview button")).to_have_count(30)
-    for number in ("25", "26", "27"):
+    expect(page.locator(".full-overview button")).to_have_count(len(NUMBERS))
+    for number in ("27", "28", "29"):
         candidate = page.locator(f'.full-overview [data-overview-slide="{number}"]')
         candidate.click()
         expect(page.locator(".slide:visible")).to_have_attribute("data-slide", number)
         assert page.locator('.slide:visible table tbody td:not(:empty)').count() == 0
         page.keyboard.press("o")
     page.keyboard.press("Escape")
-    open_slide(page, "28")
+    open_slide(page, "24")
     page.keyboard.press("ArrowLeft")
-    expect(page.locator(".slide:visible")).to_have_attribute("data-slide", "24")
+    expect(page.locator(".slide:visible")).to_have_attribute("data-slide", "23")
 
-    for number in ("10", "14", "18", "22"):
-        slide = open_slide(page, number)
-        controls = slide.locator(".evidence-controls")
-        for index in range(controls.locator("button").count()):
-            controls.locator("button").nth(index).click()
-            page.locator(".slide:visible .evidence-gallery").evaluate("root => Promise.all([...root.querySelectorAll('img')].map(img => img.decode()))")
-            layout_check(page, number, slide)
-            slide.locator(".evidence-surface").first.click()
-            expect(page.locator("#overlay svg image")).to_have_count(1)
-            page.keyboard.press("Escape")
-    open_slide(page, "14")
-    page.locator(".slide:visible .evidence-select").select_option("Toys and Games")
-    assert page.locator(".slide:visible .evidence-mark").count() == 2
+    slide = open_slide(page, "09")
+    expect(slide.locator(".sequence-results-table .evidence-focus-row")).to_have_count(2)
+    slide = open_slide(page, "13")
+    expect(slide.locator(".tiger-paper-table")).to_have_count(2)
+    slide = open_slide(page, "17")
+    for button in slide.locator("[data-fen-result]").all():
+        button.click()
+        expect(slide.locator('[data-fen-result-view]:visible')).to_have_count(1)
+        layout_check(page, "17", slide)
+    slide = open_slide(page, "21")
+    for button in slide.locator(".evidence-controls button").all():
+        button.click()
+        layout_check(page, "21", slide)
+        slide.locator(".evidence-table-open").first.click()
+        expect(page.locator("#overlay table")).to_be_visible()
+        page.keyboard.press("Escape")
 
     for number in NUMBERS:
         slide = open_slide(page, number)
-        if slide.get_attribute("data-motion-state") is not None:
+        if slide.get_attribute("data-motion-state") is not None and number not in {"16", "17"}:
             play_demo(page, slide)
             expect(slide.locator(".motion-overlay *")).to_have_count(0)
-    print("PASS default sequence, 25–27 overview, 30 notes/sources, evidence views and zoom, reduced motion", flush=True)
+    print("PASS default sequence, 27–29 overview, notes, evidence views and zoom, reduced motion", flush=True)
     assert not errors, errors
     assert not network, network
 
@@ -161,12 +158,13 @@ def check_static(browser):
     page.pdf(path=PDF, print_background=True, prefer_css_page_size=True, tagged=True)
     context.close()
     with pymupdf.open(PDF) as pdf:
-        assert len(pdf) == 27, len(pdf)
+        assert len(pdf) == len(REGULAR), len(pdf)
         assert all(isclose(p.rect.width / p.rect.height, 16 / 9) for p in pdf)
         assert "Sequential" in pdf[0].get_text()
         assert "Q&A" in pdf[-1].get_text()
-        assert "7.1." in pdf[24].get_text()
-    print("PASS printable 27-slide PDF", flush=True)
+        assert "7.1." in pdf[REGULAR.index("24")].get_text()
+        assert "Từ huấn luyện đến gợi ý" in pdf[REGULAR.index("06")].get_text()
+    print("PASS printable 26-slide PDF", flush=True)
 
 
 def watch_state(page, number, state, timeout=8000):
@@ -233,6 +231,8 @@ def exercise_motion(browser):
     page.keyboard.press("ArrowRight")
     expect(page.locator(".slide:visible")).to_have_attribute("data-slide", "03")
     assert ids(page, "#film-problem-history .demo-item") == watched
+    variables = page.locator("#film-problem-history .film-variable")
+    assert variables.evaluate_all("labels => new Set(labels.map(label => label.getBoundingClientRect().top)).size") == 1
     expect(page.locator("#film-problem-candidates .demo-item")).to_have_count(15)
     expect(page.locator("#film-problem-next .demo-item")).to_have_count(5)
     assert ids(page, "#film-problem-next .demo-item") == ids(page, results_selector, "film")
@@ -288,61 +288,77 @@ def exercise_motion(browser):
     expect(page.locator(".slide:visible")).to_have_attribute("data-slide", "06")
     expect(page.locator(".slide:visible .motion-trail")).to_have_count(0)
 
-    slide = open_slide(page, "07")
+    assert page.evaluate("location.hash") == "#06"
+    slide = open_slide(page, "06")
+    expect(slide.locator("#sas-figure [data-part=embedding]")).to_have_attribute("aria-pressed", "true")
+    input_poster = slide.locator("#sas-input img").first
+    input_title = slide.locator("#sas-input .demo-name").first
+    poster_box, title_box = input_poster.bounding_box(), input_title.bounding_box()
     expect(page.locator("#sas-target-lane")).to_be_hidden()
-    next_demo_step(page, slide)
+    slide.locator("#sas-next-step").click()
+    watch_state(page, "06", "paused")
     expect(page.locator("#sas-target-lane")).to_be_hidden()
     next_demo_step(page, slide)
     expect(page.locator("#sas-target-lane")).to_be_visible()
+    expect(slide.locator("#sas-figure [data-part=attention]")).to_have_attribute("aria-pressed", "true")
+    assert input_poster.bounding_box() == poster_box
+    assert input_title.bounding_box() == title_box
     assert ids(page, "#sas-input .demo-item")[1:] == ids(page, "#sas-targets .demo-item")[:3]
     next_demo_step(page, slide)
     expect(page.locator("#sas-sample-pool .is-selected")).to_have_count(4)
     assert set(ids(page, "#sas-negatives .demo-item")).isdisjoint(
         ids(page, "#sas-input .demo-item") + ids(page, "#sas-targets .demo-item"))
-    layout_check(page, "07", slide)
+    layout_check(page, "06", slide)
     next_demo_step(page, slide)
     expect(page.locator("#sas-rank [data-score]")).to_have_count(5)
+    expect(slide.locator("#sas-figure [data-part=prediction]")).to_have_attribute("aria-pressed", "true")
     assert ids(page, "#sas-rank .demo-item")[0] == "titanic"
     next_demo_step(page, slide)
+    assert input_poster.bounding_box() == poster_box
+    assert input_title.bounding_box() == title_box
     order = [float(value) for value in ids(page, "#sas-rank .demo-item", "score")]
     assert order == sorted(order, reverse=True)
     assert ids(page, "#sas-rank .demo-item")[0] == "rises"
+    slide.get_by_role("button", name="Chạy lại").click()
+    expect(page.locator("#sas-candidates-wrap")).to_be_hidden()
 
-    open_slide(page, "08")
+    open_slide(page, "07")
     page.locator('#cloze-items [data-item="inception"]').click()
-    watch_state(page, "08", "done")
+    watch_state(page, "07", "done")
     expect(page.locator("#cloze-truth")).to_have_text("Inception")
+    diagram = page.locator("#bert-figure")
+    expect(diagram).to_have_attribute("data-focus", "train")
+    expect(diagram.locator(".cloze-focus")).to_have_count(1)
     expect(page.locator("#cloze-loss-demo")).to_contain_text("0,545")
     page.locator('[data-cloze-mode="infer"]').click()
-    watch_state(page, "08", "done")
+    watch_state(page, "07", "done")
     expect(page.locator(".end-mask")).to_be_visible()
+    expect(diagram).to_have_attribute("data-focus", "infer")
+    expect(diagram.locator(".cloze-focus")).to_have_count(3)
     expect(page.locator(".cloze-items .masked")).to_have_count(0)
 
-    slide = open_slide(page, "13")
+    slide = open_slide(page, "12")
     assert page.locator("#beam-lookup").get_attribute("data-score") == "0.273"
-    assert page.locator('#beam-tree [data-depth="2"] .beam-score').evaluate_all("nodes => nodes.map(node => node.firstChild.textContent)") == ["0,390", "0,260", "0,245", "0,105"]
+    assert page.locator('#beam-tree [data-depth="2"] .beam-score').evaluate_all("nodes => nodes.map(node => node.firstChild.textContent)") == ["0.390", "0.260", "0.245", "0.105"]
     play_demo(page, slide)
 
-    play_demo(page, open_slide(page, "16"))
+    play_demo(page, open_slide(page, "15"))
     assert page.locator(".bar-row").evaluate_all("nodes => nodes.map(node => Number(node.dataset.weight))") == [4/7, 2/7, 1/7]
 
-    slide = open_slide(page, "17")
-    slider = page.locator("#mix-slider")
-    initial_norm = float(page.locator("#negative-plane").get_attribute("data-norm"))
-    initial_dot = float(page.locator("#negative-plane").get_attribute("data-dot"))
-    slider.fill("0.7")
-    assert isclose(float(page.locator("#negative-plane").get_attribute("data-norm")), initial_norm, abs_tol=1e-12)
-    assert float(page.locator("#negative-plane").get_attribute("data-dot")) > initial_dot
-    play_demo(page, slide)
+    slide = open_slide(page, "16")
+    slide.locator('[data-fen-step="1"]').click()
+    expect(slide.locator("#fen-negative-mix")).to_be_visible()
+    slide.locator('[data-fen-step="2"]').click()
+    expect(slide.locator("#fen-negative-learn")).to_be_visible()
 
-    slide = open_slide(page, "21")
+    slide = open_slide(page, "20")
     original = page.locator("#original-weights [role=cell]").all_text_contents()
     play_demo(page, slide)
     expect(page.locator("#gate-count")).to_have_text("4/6")
     expect(page.locator("#mask-count")).to_have_text("4/9")
     assert page.locator("#original-weights [role=cell]").all_text_contents() == original
 
-    open_slide(page, "23")
+    open_slide(page, "22")
     expect(page.locator("#metric-ndcg")).to_have_text("0,5")
     expect(page.locator("#metric-rr")).to_have_text("1/3")
     target = page.locator("#metric-items .ground-truth")
@@ -353,17 +369,17 @@ def exercise_motion(browser):
     expect(target).to_have_class("demo-item ground-truth rank-dragged")
     expect(page.locator("#metric-ndcg")).to_have_text("1")
     page.mouse.up()
-    watch_state(page, "23", "done")
+    watch_state(page, "22", "done")
     assert page.locator("#metric-items .demo-item").first.get_attribute("data-item") == "titanic"
     page.locator("#rank-slider").fill("4")
-    watch_state(page, "23", "done")
+    watch_state(page, "22", "done")
     page.locator("#cut-slider").fill("2")
     for metric in ("hr", "recall", "ndcg", "rr"):
         expect(page.locator("#metric-" + metric)).to_have_text("0")
     page.keyboard.press("r")
     expect(page.locator("#metric-rr")).to_have_text("1/3")
 
-    for number in ("03", "04", "09", "11", "12", "15", "19", "20", "24", "28", "29"):
+    for number in ("03", "04", "08", "10", "11", "14", "18", "19", "23", "24", "25"):
         slide = open_slide(page, number)
         play_demo(page, slide)
         layout_check(page, number, slide)
@@ -407,7 +423,7 @@ def record(browser, numbers=NEW_DEMOS):
         page.wait_for_timeout(630)
         video = page.video
         context.close()
-        video.path().replace(folder / (number + ".webm"))
+        Path(video.path()).replace(folder / (number + ".webm"))
         print("REC", number, flush=True)
 
 

@@ -1,6 +1,6 @@
 # Ghi chú thuyết trình
 
-Luồng mặc định có 27 slide và 17 phút 20 giây nội dung. Ba slide thực nghiệm dành 2 phút khi bật. Dự phòng 40 giây.
+Luồng mặc định có 26 slide và 17 phút 10 giây nội dung. Ba slide thực nghiệm dành 2 phút khi bật. Dự phòng 50 giây.
 
 ## 01 · Sequential Recommendation
 
@@ -41,24 +41,17 @@ Luồng mặc định có 27 slide và 17 phút 20 giây nội dung. Ba slide th
 - Chỉ vào hàng query 3. Causal gán vị trí 4 thành −∞, rồi softmax biến thành 0. Thử Bidirectional để đối chiếu.
 - Chuyển sang SASRec để nhận ra chính các cạnh causal trong Figure 1.
 
-## 06 · 2.2. SASRec — Kiến trúc mô hình
+## 06 · 2.2. SASRec — Từ chuỗi xem đến Top‑K
 
-45 giây.
+75 giây.
 
-- Đi từ A lên C. Cộng embedding item và vị trí, rồi chỉ vào các mũi tên causal từ trái sang phải.
-- FFN áp dụng cùng phép biến đổi ở từng vị trí. Paper đặt LayerNorm trước sublayer, thêm dropout và đường residual.
-- Figure 1 minh họa huấn luyện với target dịch một bước. Khi suy luận, lấy trạng thái cuối hợp lệ để chấm điểm qua embedding item dùng chung.
-- Dẫn sang cách chọn target và tính BCE ở slide 07.
+- Bước 1. Chỉ vào bốn phim từ trái sang phải. SASRec cộng embedding phim và embedding vị trí để biết cả phim nào đã xem lẫn thứ tự xem.
+- Bước 2. Theo một cột từ phim đầu vào xuống phim xem kế tiếp. Phim kế tiếp là nhãn huấn luyện. Causal attention chỉ đọc đến vị trí đang xét, còn FFN xử lý riêng từng vị trí.
+- Bước 3. Đối chiếu hàng mẫu dương và mẫu âm. Binary cross-entropy tăng điểm phim thực sự được xem tiếp và giảm điểm phim lấy ngoài chuỗi.
+- Bước 4. Khi suy luận, chỉ vào phim cuối của lịch sử. Dùng trạng thái của nó để tính điểm cho từng ứng viên.
+- Bước 5. Sắp điểm giảm dần. Chốt rằng thứ hạng dựa trên trạng thái cuối đã tổng hợp lịch sử xem.
 
-## 07 · 2.3. SASRec — Từ chuỗi xem đến Top‑K
-
-40 giây.
-
-- Nhấn P từng lần để đọc input, dịch phim kế tiếp vào hàng positive và lấy mẫu negative ở từng vị trí.
-- Chỉ vào BCE. Khi inference, dùng state cuối để chấm điểm 5 phim, rồi nhấn P thêm một lần để sắp theo score.
-- Chuyển sang BERT4Rec để giới thiệu cách xây dựng training target khác.
-
-## 08 · 2.4. BERT4Rec — Bidirectional và Cloze Learning
+## 07 · 2.3. BERT4Rec — Bidirectional và Cloze Learning
 
 50 giây.
 
@@ -66,55 +59,55 @@ Luồng mặc định có 27 slide và 17 phút 20 giây nội dung. Ba slide th
 - Inference giữ observed history và nối mask mới. Nhấn một item để giải thích vị trí masking khác. Slide dùng một mask cho dễ nhìn, paper random mask nhiều vị trí.
 - Chuyển sang bảng so sánh để tổng kết điểm khác nhau giữa 2 objective.
 
-## 09 · 2.5. So sánh SASRec và BERT4Rec
+## 08 · 2.4. So sánh SASRec và BERT4Rec
 
 35 giây.
 
-- Đọc 2 hàng training target và inference. Nhấn P để đặt 2 đường context cạnh nhau.
+- Nhấn P để làm nổi từng hàng. Đọc ngang qua SASRec và BERT4Rec, bắt đầu từ ngữ cảnh rồi đến nhãn huấn luyện.
 - BERT4Rec học context 2 phía khi khôi phục item đã che. Khi dự đoán item mới, chỉ có lịch sử đã quan sát.
 - Chuyển sang benchmark và ablation trong từng protocol.
 
-## 10 · 2.6. Bằng chứng thực nghiệm của SASRec và BERT4Rec
+## 09 · 2.5. Kết quả chính của SASRec và BERT4Rec
 
 45 giây.
 
-- SASRec so với Caser trong Table III. Chuyển Table IV để kiểm tra shared embedding, PE, residual và dropout.
-- BERT4Rec tăng NDCG@10 trên Beauty từ one-mask sang Cloze. Dùng zoom theo nhóm dataset khi được hỏi.
+- Đọc hai hàng của SASRec. Trên Beauty, NDCG@10 tăng từ 0,2547 của Caser lên 0,3219 của SASRec.
+- Đọc hai hàng của BERT4Rec. Trên Beauty, NDCG@10 tăng từ 0,1769 với một mask lên 0,1862 với Cloze.
 - Candidate negatives khác nhau. Sau nhánh biểu diễn chuỗi, đặt câu hỏi đổi biểu diễn của item có giúp truy hồi hay không.
 
-## 11 · 3.1. Từ Item ID đến Semantic ID
+## 10 · 3.1. Từ Item ID đến Semantic ID
 
 25 giây.
 
 - Giới thiệu The Matrix và Inception. Nhấn P để thấy cùng token đầu tiên 5.
 - Prefix tương đồng được học từ mô tả phim. Dẫn sang RQ-VAE để giải thích cách tạo mã.
 
-## 12 · 3.2. TIGER — RQ-VAE và Semantic ID
+## 11 · 3.2. TIGER — RQ-VAE và Semantic ID
 
 45 giây.
 
-- Sentence-T5 nhận văn bản ghép từ thông tin item như tiêu đề, thương hiệu, giá và danh mục. DNN Encoder xử lý embedding đó.
+- Luồng trên slide dùng tiêu đề, thể loại và mô tả phim. Các kích thước Sentence-T5, encoder và codebook lấy từ bài báo TIGER.
 - Bấm codebook 1, 2 rồi 3. Ở mỗi mức, chọn vector gần residual hiện tại nhất rồi trừ vector vừa chọn. Hình đánh chỉ số mức từ 0.
 - Tổng 3 vector quay về decoder để tái tạo embedding. 3 chỉ số tạo bộ mã. Sau khi huấn luyện, TIGER nối token phân giải những bộ mã trùng nhau.
-- Dùng bộ mã vừa tạo để dẫn sang sinh Semantic ID ở slide 13.
+- Dùng bộ mã vừa tạo để dẫn sang sinh Semantic ID ở slide 12.
 
-## 13 · 3.3. TIGER — Generative Retrieval
-
-45 giây.
-
-- Nhấn P từng lần. 2 phim đã xem đi vào encoder dưới dạng mã. Decoder chấm token tiếp theo theo prefix đã sinh.
-- Điểm cả nhánh là tích xác suất token. Mã thắng (5,23,42) tra ra Avengers: Infinity War trong danh mục minh họa.
-- Chuyển sang ablation cách tạo ID.
-
-## 14 · 3.4. TIGER — Thực nghiệm và vai trò Semantic ID
+## 12 · 3.3. TIGER — Generative Retrieval
 
 45 giây.
 
-- Nêu chênh lệch Beauty và đổi tập dữ liệu để đọc đúng cột. Table 2 giữ kiến trúc và thay cách tạo ID.
-- Mở Figures 5–6 khi hỏi về cold-start hoặc invalid IDs. Beam search phụ thuộc kích thước beam và danh mục mã hợp lệ.
+- Nhấn P từng lần. Token User_5 qua Hashing Trick và 2 Semantic ID phim đã xem đi vào encoder. Decoder chấm token tiếp theo theo prefix đã sinh.
+- Điểm nhánh là tích xác suất token. Mã (5,25,55) có điểm 0.273 và tra ra Interstellar. Nhánh (5,23,42) đứng thứ 2.
+- Invalid IDs chiếm khoảng 0.1%–1.6% ở Top‑10. Tăng beam size và lọc hoặc nghiên cứu Prefix Matching.
+
+## 13 · 3.4. TIGER — Thực nghiệm và vai trò Semantic ID
+
+45 giây.
+
+- Đọc Table 1 theo 3 nhóm dataset. Các ô gạch chân là baseline được đánh dấu trong bài báo.
+- Table 2 giữ kiến trúc và thay cách tạo ID. Hàng RQ-VAE SID có điểm cao nhất trên cả 3 dataset.
 - Chuyển từ cách biểu diễn item sang cách tận dụng tín hiệu huấn luyện.
 
-## 15 · 4.1. FENRec — 2 nguồn tín hiệu huấn luyện
+## 14 · 4.1. FENRec — 2 nguồn tín hiệu huấn luyện
 
 35 giây.
 
@@ -122,66 +115,66 @@ Luồng mặc định có 27 slide và 17 phút 20 giây nội dung. Ba slide th
 - Nhánh trên dùng thêm các tương tác tiếp theo trong tập train. Nhánh dưới mix các negative để tạo tín hiệu khó hơn.
 - Dẫn sang phân phối nhãn mềm trước khi giải thích cách tạo hard negative.
 
-## 16 · 4.2. FENRec — Time-Dependent Soft Labeling
+## 15 · 4.2. FENRec — Time-Dependent Soft Labeling
 
 45 giây.
 
-- Dùng lịch sử The Dark Knight và Inception để dẫn vào 3 phim kế tiếp trong tập train.
+- Chỉ User 1 trong Figure 1 gốc. 3 tương tác kế tiếp là băng keo, bút chì đỏ và cọ vẽ.
 - Chuyển sang Hard Labels để thấy toàn bộ xác suất tập trung vào target đầu. Quay về Soft Labels và đặt gamma 0,5 để đọc đúng 4/7, 2/7, 1/7.
-- Kéo gamma lên để phân phối phẳng hơn. Window dùng tối đa 3 target sau prefix, chỉ trong tập train. Loss lấy cross-entropy trên phân phối nhãn đã chuẩn hóa.
-- Chuyển từ mở rộng nhãn sang tổng hợp negative khó ở slide 17.
+- Kéo γ trong khoảng 0.10–0.50. γ càng lớn, phân phối càng phẳng. Window dùng tối đa 3 target sau prefix, chỉ trong tập train. Loss lấy cross-entropy trên phân phối nhãn đã chuẩn hóa.
+- Chuyển từ mở rộng nhãn sang tổng hợp negative khó ở slide 16.
 
-## 17 · 4.3. FENRec — Enduring Hard Negatives
+## 16 · 4.3. FENRec — Enduring Hard Negatives
 
 50 giây.
 
-- Giải thích 3 histogram Beauty ở epoch 5, 25, 50. Đây là inner product đo được sau các giai đoạn train; hard negatives được thêm sau warm-up 20 epoch.
-- Nhấn P hoặc kéo λ. Chuẩn hóa 2 vector, mix, chuẩn hóa lại và nhân norm của negative. So sánh tích vô hướng với anchor.
-- Stop-gradient chặn nhánh negative tổng hợp. Chuyển sang ablation S/N.
+- Chỉ lịch sử xem của A và B. Encoder tạo Anchor từ A và Negative từ chuỗi khác trong cùng batch.
+- Nhấn P qua 3 bước. Mixing đưa mẫu âm tổng hợp gần Anchor hơn mẫu âm ban đầu.
+- Contrastive Learning kéo Positive View gần Anchor và tách mẫu âm khó. Stop Gradient chặn truyền ngược qua nhánh tạo mẫu âm tổng hợp.
 
-## 18 · 4.4. FENRec — Benchmark và Ablation
+## 17 · 4.4. FENRec — Thực nghiệm và phân tích
 
 40 giây.
 
-- Chỉ benchmark Beauty, sau đó chọn Beauty hoặc Yelp trong ablation. S bỏ soft labels. N bỏ enduring negatives.
-- Mức giảm phụ thuộc dataset. Figure 4 phân tầng theo độ dài chuỗi và Table 2 kiểm tra phối hợp với CL4SRec/DuoRec.
+- Đọc NDCG@10 trên 4 dataset. Các mức trung bình +6.34% HIT và +5.99% NDCG là kết quả tổng hợp của tác giả.
+- Mở Compatibility để so sánh 2 mô hình trên Toys. Mở Ablation để thấy NDCG@10 giảm khi bỏ từng thành phần. Figure 4 so sánh theo độ dài lịch sử.
 - Đặt câu hỏi liệu lịch sử một mình có đủ khi người dùng vừa thay đổi mục đích.
 
-## 19 · 5.1. Khi yêu cầu tức thời khác với lịch sử
+## 18 · 5.1. Khi yêu cầu tức thời khác với lịch sử
 
 35 giây.
 
 - Đọc yêu cầu hiện tại và chỉ vào 3 phim người dùng từng xem. Giữ chuỗi lịch sử trên màn hình.
 - Chuyển History-only → Request-aware. Cùng lịch sử, yêu cầu bổ sung tín hiệu về mục đích của lượt gợi ý hiện tại.
-- Công thức chọn item có điểm cao nhất. Top-3 trên slide là kịch bản minh họa.
-- Giữ nguyên câu yêu cầu khi chuyển sang kiến trúc CRAMER ở slide 20.
+- Giữ nguyên câu yêu cầu khi chuyển sang kiến trúc CRAMER ở slide 19.
 
-## 20 · 5.2. CRAMER — Kiến trúc tổng thể
+## 19 · 5.2. CRAMER — Kiến trúc tổng thể
 
 45 giây.
 
 - Nhắc lại yêu cầu phim ở slide trước. Nhấn P từng bước để truyền tín hiệu qua encoder, projection, vector gate, mask và backbone.
+- Mở Projection để xem cách tính gate logits từ embedding yêu cầu. Mở Row–Column Vector để xem Top-k chọn các gate hàng và cột.
 - Chỉ các tham số được điều khiển. Trọng số hiệu dụng theo request là kết quả áp mask lên trọng số gốc cố định.
 - Chuyển sang ma trận 3 × 3 để phân biệt ngân sách gate và mật độ phần tử.
 
-## 21 · 5.3. CRAMER — Request-Aware Masking
+## 20 · 5.3. CRAMER mang lại điều gì?
 
 50 giây.
 
-- Controller chiếu embedding của yêu cầu thành logits. Ngân sách k áp dụng cho vector gate của toàn bộ tập ma trận được điều khiển.
+- Một backbone đã huấn luyện được dùng lại cho nhiều yêu cầu. Controller tạo mask riêng theo yêu cầu, còn trọng số gốc được giữ cố định.
 - Từ mặc định 4/6 gate và 4/9 phần tử được giữ, bật hàng 2 rồi quan sát 5/6 gate và 6/9 phần tử. Mỗi ô hoạt động khi cả gate hàng và cột đều bật.
-- Trong huấn luyện, Gumbel–Top-k tạo mask cứng ở forward. Ở inference, dùng Top-k xác định. Backbone đóng băng. KL dùng Bernoulli xấp xỉ cho regularization.
-- Sau khi hiểu phép mask, đánh giá chất lượng và chi phí qua các bảng gốc ở slide 22.
+- Top-k giới hạn số gate được giữ. Một gate có thể điều khiển cả hàng hoặc cả cột, nên tỷ lệ gate bật và tỷ lệ phần tử mask bật có thể khác nhau.
+- Sau khi hiểu phép mask, đánh giá chất lượng và chi phí qua các bảng gốc ở slide 21.
 
-## 22 · 5.4. CRAMER — Chất lượng và chi phí điều khiển
+## 21 · 5.4. CRAMER — Chất lượng và chi phí điều khiển
 
 40 giây.
 
 - Chỉ Table 1 và nêu 41/48 so sánh với baseline mạnh nhất sau hiệu chỉnh BH. Con số đếm số thiết lập có ý nghĩa thống kê.
-- Table 2 báo baseline SASRec và phần tăng thêm của controller. Table 6 báo chi phí cho BERT4Rec. Có thể mở hình drop ratio khi được hỏi.
+- Table 2 báo chi phí với SASRec, Table 6 báo chi phí với BERT4Rec. Table 3 minh họa phản ứng với yêu cầu về thể loại phim.
 - Dẫn sang cách đọc các metric và vì sao số liệu giữa paper cần cùng protocol.
 
-## 23 · 6.1. Evaluation Metrics
+## 22 · 6.1. Evaluation Metrics
 
 40 giây.
 
@@ -189,32 +182,14 @@ Luồng mặc định có 27 slide và 17 phút 20 giây nội dung. Ba slide th
 - Nhấn P từng lần để so sánh rank 5 với 1 rồi hạ cutoff. Có thể kéo trực tiếp Titanic.
 - Dẫn sang dataset và protocol để giải thích candidate set.
 
-## 24 · 6.2. Dataset và Evaluation Protocol
+## 23 · 6.2. Dataset và Evaluation Protocol
 
 30 giây.
 
 - Giới thiệu thống kê TIGER sau lọc. Nhấn P hoặc đổi Full/Sampled để minh họa train, validation, test theo thời gian và tập ứng viên.
 - Beauty là tên danh mục. Phiên bản, lọc và candidate set thay đổi cách đọc metric. Nếu có thực nghiệm nhóm, dẫn sang 25. Nếu chưa, chuyển sang 28.
 
-## 25 · 6.3. Thiết lập thực nghiệm nhóm
-
-30 giây.
-
-- Khi có dữ liệu, nêu dataset, split, baselines, hyperparameters, seeds và môi trường. Dẫn sang kết quả của chính protocol này.
-
-## 26 · 6.4. Kết quả thực nghiệm nhóm
-
-50 giây.
-
-- Khi có dữ liệu, nêu benchmark cùng cutoff và biến động theo seed. Chuyển sang chi phí và lỗi.
-
-## 27 · 6.5. Efficiency và Error Analysis
-
-40 giây.
-
-- Khi có dữ liệu, đọc chi phí và một case cụ thể với ground truth. Chuyển sang tổng hợp 5 phương pháp.
-
-## 28 · 7.1. So sánh 5 phương pháp và các đánh đổi
+## 24 · 7.1. So sánh 5 phương pháp và các đánh đổi
 
 40 giây.
 
@@ -222,7 +197,7 @@ Luồng mặc định có 27 slide và 17 phút 20 giây nội dung. Ba slide th
 - SASRec và BERT4Rec đổi cách học ngữ cảnh, TIGER đổi mã và retrieval, FENRec đổi tín hiệu học, CRAMER đổi cách điều khiển.
 - Bằng chứng gốc nằm sau liên kết của từng model. Dẫn sang câu hỏi nghiên cứu và đề xuất của nhóm.
 
-## 29 · 7.2. Research Gaps và Conclusion
+## 25 · 7.2. Research Gaps và Conclusion
 
 40 giây.
 
@@ -230,8 +205,26 @@ Luồng mặc định có 27 slide và 17 phút 20 giây nội dung. Ba slide th
 - Nêu ý tưởng của nhóm như giả thuyết. Đề xuất ablation trên cùng split và metric, có đo chất lượng, độ bám request và hiệu quả.
 - Kết luận rằng lựa chọn cơ chế tùy yêu cầu và dữ liệu. Mời câu hỏi.
 
-## 30 · Tài liệu tham khảo & Q&A
+## 26 · Tài liệu tham khảo & Q&A
 
 15 giây.
 
-- Kết thúc và mời câu hỏi. Dùng liên kết đến kiến trúc, cơ chế, bằng chứng, protocol hoặc so sánh theo câu hỏi.
+- Mời câu hỏi.
+
+## 27 · 6.3. Thiết lập thực nghiệm nhóm
+
+30 giây.
+
+- Khi có dữ liệu, nêu dataset, split, baselines, hyperparameters, seeds và môi trường. Dẫn sang kết quả của chính protocol này.
+
+## 28 · 6.4. Kết quả thực nghiệm nhóm
+
+50 giây.
+
+- Khi có dữ liệu, nêu benchmark cùng cutoff và biến động theo seed. Chuyển sang chi phí và lỗi.
+
+## 29 · 6.5. Efficiency và Error Analysis
+
+40 giây.
+
+- Khi có dữ liệu, đọc chi phí và một case cụ thể với ground truth. Chuyển sang tổng hợp 5 phương pháp.

@@ -13,6 +13,7 @@ const paperArxiv = {
 
 const originalAssets = {
   survey5: ["survey", 11, "Figure 5 · Taxonomy gốc"],
+  sas1: ["sas", 1, "Figure 1 · Kiến trúc SASRec"],
   sas3: ["sas", 7, "Table III · Benchmark"],
   sas4: ["sas", 8, "Table IV · Ablation"],
   bert1: ["bert", 3, "Figure 1 · Kiến trúc và ngữ cảnh"],
@@ -60,95 +61,91 @@ const newSlideNotes = {
     "Chỉ vào hàng query 3. Causal gán vị trí 4 thành −∞, rồi softmax biến thành 0. Thử Bidirectional để đối chiếu.",
     "Chuyển sang SASRec để nhận ra chính các cạnh causal trong Figure 1.",
   ]],
-  "07": ["sas", 4, 8, 40, "t.jo6ojdtn5m6w", "SASRec §III-D–E, Eqs. (6)–(7). Ví dụ dùng chuỗi phim và vector minh họa.", [
-    "Nhấn P từng lần để đọc input, dịch phim kế tiếp vào hàng positive và lấy mẫu negative ở từng vị trí.",
-    "Chỉ vào BCE. Khi inference, dùng state cuối để chấm điểm 5 phim, rồi nhấn P thêm một lần để sắp theo score.",
-    "Chuyển sang BERT4Rec để giới thiệu cách xây dựng training target khác.",
-  ]],
-  "08": ["bert", 3, 9, 50, "t.k5946wsdnp2s", "Figure 1(a–b), §3.4–3.5, masked CE và [MASK] cuối.", [
+  "06": ["sas", 1, "7–8", 75, "t.jo6ojdtn5m6w", "SASRec Figure 1, §III-A–E và Eqs. (6)–(7). Poster và điểm số dùng để minh họa.", ["Bước 1. Chỉ vào bốn phim từ trái sang phải. SASRec cộng embedding phim và embedding vị trí để biết cả phim nào đã xem lẫn thứ tự xem.", "Bước 2. Theo một cột từ phim đầu vào xuống phim xem kế tiếp. Phim kế tiếp là nhãn huấn luyện. Causal attention chỉ đọc đến vị trí đang xét, còn FFN xử lý riêng từng vị trí.", "Bước 3. Đối chiếu hàng mẫu dương và mẫu âm. Binary cross-entropy tăng điểm phim thực sự được xem tiếp và giảm điểm phim lấy ngoài chuỗi.", "Bước 4. Khi suy luận, chỉ vào phim cuối của lịch sử. Dùng trạng thái của nó để tính điểm cho từng ứng viên.", "Bước 5. Sắp điểm giảm dần. Chốt rằng thứ hạng dựa trên trạng thái cuối đã tổng hợp lịch sử xem."]],
+  "07": ["bert", 3, 9, 50, "t.k5946wsdnp2s", "Figure 1(a–b), §3.4–3.5, masked CE và [MASK] cuối.", [
     "Nhấn P từng bước để một item rời chuỗi đến vùng ground truth. 2 phía truyền context vào vị trí bị che và loss tính tại vị trí đó.",
     "Inference giữ observed history và nối mask mới. Nhấn một item để giải thích vị trí masking khác. Slide dùng một mask cho dễ nhìn, paper random mask nhiều vị trí.",
     "Chuyển sang bảng so sánh để tổng kết điểm khác nhau giữa 2 objective.",
   ]],
-  "09": ["bert", 6, 10, 35, "t.z6y8y08higjh", "SASRec §III và BERT4Rec §3.3–3.5.", [
-    "Đọc 2 hàng training target và inference. Nhấn P để đặt 2 đường context cạnh nhau.",
+  "08": ["bert", 6, 10, 35, "t.z6y8y08higjh", "SASRec §III và BERT4Rec §3.3–3.5.", [
+    "Nhấn P để làm nổi từng hàng. Đọc ngang qua SASRec và BERT4Rec, bắt đầu từ ngữ cảnh rồi đến nhãn huấn luyện.",
     "BERT4Rec học context 2 phía khi khôi phục item đã che. Khi dự đoán item mới, chỉ có lịch sử đã quan sát.",
     "Chuyển sang benchmark và ablation trong từng protocol.",
   ]],
-  "10": ["sas", 7, 11, 45, "t.lu2til3qf28z", "SASRec Tables III–IV và BERT4Rec Tables 2–3.", [
-    "SASRec so với Caser trong Table III. Chuyển Table IV để kiểm tra shared embedding, PE, residual và dropout.",
-    "BERT4Rec tăng NDCG@10 trên Beauty từ one-mask sang Cloze. Dùng zoom theo nhóm dataset khi được hỏi.",
+  "09": ["sas", 7, 11, 45, "t.lu2til3qf28z", "SASRec Tables III–IV và BERT4Rec Tables 2–3.", [
+    "Đọc hai hàng của SASRec. Trên Beauty, NDCG@10 tăng từ 0,2547 của Caser lên 0,3219 của SASRec.",
+    "Đọc hai hàng của BERT4Rec. Trên Beauty, NDCG@10 tăng từ 0,1769 với một mask lên 0,1862 với Cloze.",
     "Candidate negatives khác nhau. Sau nhánh biểu diễn chuỗi, đặt câu hỏi đổi biểu diễn của item có giúp truy hồi hay không.",
   ]],
-  "11": ["tiger", 8, 12, 25, "t.u1sgo8ayy10z", "TIGER §3.1 và Figure 5. Các giá trị trên slide là mã minh họa.", [
+  "10": ["tiger", 8, 12, 25, "t.u1sgo8ayy10z", "TIGER §3.1 và Figure 5. Các giá trị trên slide là mã minh họa.", [
     "Giới thiệu The Matrix và Inception. Nhấn P để thấy cùng token đầu tiên 5.",
     "Prefix tương đồng được học từ mô tả phim. Dẫn sang RQ-VAE để giải thích cách tạo mã.",
   ]],
-  "13": ["tiger", 3, 14, 45, "t.eiyg0a1z3mkp", "Figures 1–2 và §3.2. Ví dụ beam width 2, mã cố định 3 token.", [
+  "12": ["tiger", 3, 14, 45, "t.eiyg0a1z3mkp", "Figures 1–2 và §3.2. Ví dụ beam width 2, mã cố định 3 token.", [
     "Nhấn P từng lần. Token User_5 qua Hashing Trick và 2 Semantic ID phim đã xem đi vào encoder. Decoder chấm token tiếp theo theo prefix đã sinh.",
     "Điểm nhánh là tích xác suất token. Mã (5,25,55) có điểm 0.273 và tra ra Interstellar. Nhánh (5,23,42) đứng thứ 2.",
     "Invalid IDs chiếm khoảng 0.1%–1.6% ở Top‑10. Tăng beam size và lọc hoặc nghiên cứu Prefix Matching.",
   ]],
-  "14": ["tiger", 7, 15, 45, "t.eiyg0a1z3mkp", "Tables 1–2. Beauty NDCG@5 theo protocol TIGER.", [
+  "13": ["tiger", 7, 15, 45, "t.eiyg0a1z3mkp", "Tables 1–2. Beauty NDCG@5 theo protocol TIGER.", [
     "Đọc Table 1 theo 3 nhóm dataset. Các ô gạch chân là baseline được đánh dấu trong bài báo.",
     "Table 2 giữ kiến trúc và thay cách tạo ID. Hàng RQ-VAE SID có điểm cao nhất trên cả 3 dataset.",
     "Chuyển từ cách biểu diễn item sang cách tận dụng tín hiệu huấn luyện.",
   ]],
-  "15": ["fen", 3, 16, 35, "t.ru0szrhuy3op", "Figure 3 và công thức (16), hai thành phần của mục tiêu huấn luyện.", [
+  "14": ["fen", 3, 16, 35, "t.ru0szrhuy3op", "Figure 3 và công thức (16), hai thành phần của mục tiêu huấn luyện.", [
     "Một người dùng chỉ có ít tương tác. Nhấn P từng bước để thấy prefix đi vào encoder và 2 hướng đóng góp vào loss.",
     "Nhánh trên dùng thêm các tương tác tiếp theo trong tập train. Nhánh dưới mix các negative để tạo tín hiệu khó hơn.",
     "Dẫn sang phân phối nhãn mềm trước khi giải thích cách tạo hard negative.",
   ]],
-  "17": ["fen", 4, 18, 50, "t.ru0szrhuy3op", "Enduring Hard Negatives Incorporation.", [
+  "16": ["fen", 4, 18, 50, "t.ru0szrhuy3op", "Enduring Hard Negatives Incorporation.", [
     "Chỉ lịch sử xem của A và B. Encoder tạo Anchor từ A và Negative từ chuỗi khác trong cùng batch.",
     "Nhấn P qua 3 bước. Mixing đưa mẫu âm tổng hợp gần Anchor hơn mẫu âm ban đầu.",
     "Contrastive Learning kéo Positive View gần Anchor và tách mẫu âm khó. Stop Gradient chặn truyền ngược qua nhánh tạo mẫu âm tổng hợp.",
   ]],
-  "18": ["fen", 6, 19, 40, "t.lu2til3qf28z", "Tables 1–3 và Figure 4. Full ranking trong Experimental Setup.", [
+  "17": ["fen", 6, 19, 40, "t.lu2til3qf28z", "Tables 1–3 và Figure 4. Full ranking trong Experimental Setup.", [
     "Đọc NDCG@10 trên 4 dataset. Các mức trung bình +6.34% HIT và +5.99% NDCG là kết quả tổng hợp của tác giả.",
     "Mở Compatibility để so sánh 2 mô hình trên Toys. Mở Ablation để thấy NDCG@10 giảm khi bỏ từng thành phần. Figure 4 so sánh theo độ dài lịch sử.",
     "Đặt câu hỏi liệu lịch sử một mình có đủ khi người dùng vừa thay đổi mục đích.",
   ]],
-  "20": ["cramer", 5, 21, 45, "t.pdp7psncrneg", "CRAMER Figure 1, §3.3–3.4. Controller học, backbone cố định.", [
+  "19": ["cramer", 5, 21, 45, "t.pdp7psncrneg", "CRAMER Figure 1, §3.3–3.4. Controller học, backbone cố định.", [
     "Nhắc lại yêu cầu phim ở slide trước. Nhấn P từng bước để truyền tín hiệu qua encoder, projection, vector gate, mask và backbone.",
     "Mở Projection để xem cách tính gate logits từ embedding yêu cầu. Mở Row–Column Vector để xem Top-k chọn các gate hàng và cột.",
     "Chỉ các tham số được điều khiển. Trọng số hiệu dụng theo request là kết quả áp mask lên trọng số gốc cố định.",
     "Chuyển sang ma trận 3 × 3 để phân biệt ngân sách gate và mật độ phần tử.",
   ]],
-  "22": ["cramer", 7, 23, 40, "t.kbup4fqn8sbe", "Tables 1–3 và 6; §4.2–4.3.", [
+  "21": ["cramer", 7, 23, 40, "t.kbup4fqn8sbe", "Tables 1–3 và 6; §4.2–4.3.", [
     "Chỉ Table 1 và nêu 41/48 so sánh với baseline mạnh nhất sau hiệu chỉnh BH. Con số đếm số thiết lập có ý nghĩa thống kê.",
     "Table 2 báo chi phí với SASRec, Table 6 báo chi phí với BERT4Rec. Table 3 minh họa phản ứng với yêu cầu về thể loại phim.",
     "Dẫn sang cách đọc các metric và vì sao số liệu giữa paper cần cùng protocol.",
   ]],
-  "23": ["tiger", 5, 24, 40, "t.2jg3f636l45z", "Single-target HR, Recall, NDCG và RR; TIGER §4 và CRAMER §4.1.", [
+  "22": ["tiger", 5, 24, 40, "t.2jg3f636l45z", "Single-target HR, Recall, NDCG và RR; TIGER §4 và CRAMER §4.1.", [
     "Ở rank 3, K=5, đọc lần lượt 1, 1, 0,5 và 1/3. RR áp dụng cho một mẫu, MRR là trung bình trên tập đánh giá.",
     "Nhấn P từng lần để so sánh rank 5 với 1 rồi hạ cutoff. Có thể kéo trực tiếp Titanic.",
     "Dẫn sang dataset và protocol để giải thích candidate set.",
   ]],
-  "24": ["tiger", 15, 25, 30, "t.ze89q3t8gvo9", "TIGER Appendix C, SASRec §IV-A, BERT4Rec §4.1, FENRec Experimental Setup, CRAMER §4.1–4.2.", [
+  "23": ["tiger", 15, 25, 30, "t.ze89q3t8gvo9", "TIGER Appendix C, SASRec §IV-A, BERT4Rec §4.1, FENRec Experimental Setup, CRAMER §4.1–4.2.", [
     "Giới thiệu thống kê TIGER sau lọc. Nhấn P hoặc đổi Full/Sampled để minh họa train, validation, test theo thời gian và tập ứng viên.",
     "Beauty là tên danh mục. Phiên bản, lọc và candidate set thay đổi cách đọc metric. Nếu có thực nghiệm nhóm, dẫn sang 25. Nếu chưa, chuyển sang 28.",
   ]],
-  "25": [null, 0, 26, 30, "t.eyh3w21oow5c", "Khung của nhóm · Thiết lập thực nghiệm.", [
+  "27": [null, 0, 26, 30, "t.eyh3w21oow5c", "Khung của nhóm · Thiết lập thực nghiệm.", [
     "Khi có dữ liệu, nêu dataset, split, baselines, hyperparameters, seeds và môi trường. Dẫn sang kết quả của chính protocol này.",
   ]],
-  "26": [null, 0, 27, 50, "t.eyh3w21oow5c", "Khung của nhóm · Kết quả thực nghiệm.", [
+  "28": [null, 0, 27, 50, "t.eyh3w21oow5c", "Khung của nhóm · Kết quả thực nghiệm.", [
     "Khi có dữ liệu, nêu benchmark cùng cutoff và biến động theo seed. Chuyển sang chi phí và lỗi.",
   ]],
-  "27": [null, 0, 28, 40, "t.eyh3w21oow5c", "Khung của nhóm · Hiệu quả và phân tích lỗi.", [
+  "29": [null, 0, 28, 40, "t.eyh3w21oow5c", "Khung của nhóm · Hiệu quả và phân tích lỗi.", [
     "Khi có dữ liệu, đọc chi phí và một case cụ thể với ground truth. Chuyển sang tổng hợp 5 phương pháp.",
   ]],
-  "28": ["survey", 11, "29–30", 40, "t.i2oj99ygobz8", "Tổng hợp nhóm và evidence gốc của từng model.", [
+  "24": ["survey", 11, "29–30", 40, "t.i2oj99ygobz8", "Tổng hợp nhóm và evidence gốc của từng model.", [
     "Chọn tên từng model nếu muốn chỉ điểm can thiệp. Biểu diễn, sequence modeling, tín hiệu học và inference/control có thể phối hợp.",
     "SASRec và BERT4Rec đổi cách học ngữ cảnh, TIGER đổi mã và retrieval, FENRec đổi tín hiệu học, CRAMER đổi cách điều khiển.",
     "Bằng chứng gốc nằm sau liên kết của từng model. Dẫn sang câu hỏi nghiên cứu và đề xuất của nhóm.",
   ]],
-  "29": ["survey", 11, "31–32", 40, "t.eqtlhejs9zv9", "Survey: phần xu hướng. TIGER Appendix E và CRAMER §4.3–4.4.", [
+  "25": ["survey", 11, "31–32", 40, "t.eqtlhejs9zv9", "Survey: phần xu hướng. TIGER Appendix E và CRAMER §4.3–4.4.", [
     "Kết nối 4 trục với các khoảng trống: chuỗi dài, multimodal/cold-start, sparse data và kiểm soát ý định với chi phí.",
     "Nêu ý tưởng của nhóm như giả thuyết. Đề xuất ablation trên cùng split và metric, có đo chất lượng, độ bám request và hiệu quả.",
     "Kết luận rằng lựa chọn cơ chế tùy yêu cầu và dữ liệu. Mời câu hỏi.",
   ]],
-  "30": [null, 0, 33, 15, "t.hwnaufi7zj3b", "Sáu tài liệu dùng trong bài, ghi phiên bản PDF.", [
+  "26": [null, 0, 33, 15, "t.hwnaufi7zj3b", "Sáu tài liệu dùng trong bài, ghi phiên bản PDF.", [
     "Mời câu hỏi.",
   ]],
 };
@@ -164,26 +161,24 @@ Object.assign(slidesMetadata["04"], { external: [
   ["Google Docs · 2.5 Định vị các paper", docsTabLink("t.45rm8idjo8kl")],
 ] });
 Object.assign(slidesMetadata["05"], { external: [["3Blue1Brown · Minh họa attention bằng vòng tròn", "https://www.youtube.com/watch?v=eMlx5fFNoYc&t=271s"]] });
-Object.assign(slidesMetadata["11"], { media: ["matrix", "inception"] });
-Object.assign(slidesMetadata["13"], { media: ["matrix", "inception", "interstellar"] });
-Object.assign(slidesMetadata["13"], { media: ["matrix", "inception", "infinity"] });
-Object.assign(slidesMetadata["15"], { media: ["matrix", "dark", "inception", "titanic", "begins", "rises"] });
+Object.assign(slidesMetadata["10"], { media: ["matrix", "inception"] });
+Object.assign(slidesMetadata["12"], { media: ["matrix", "inception", "interstellar"] });
+Object.assign(slidesMetadata["14"], { media: ["matrix", "dark", "inception", "titanic", "begins", "rises"] });
 const additionalEvidence = {
-  "08": ["bert1"], "10": ["sas3", "sas4", "bert2", "bert3"],
-  "13": ["tig1", "tig2"], "14": ["tigT1", "tigT2"], "15": ["fen3"],
-  "18": ["fenT1", "fenT2", "fenT3", "fen4"], "20": ["cram1"],
-  "22": ["cramT1", "cramT2", "cramT3", "cramT6"], "24": ["tigT6"],
-  "28": ["sas4", "bert3", "tigT2", "fenT1", "fenT3", "cram2"], "29": ["tig6", "cramT2"],
+  "06": ["sas1"], "07": ["bert1"], "09": ["sas3", "sas4", "bert2", "bert3"],
+  "12": ["tig1", "tig2"], "13": ["tigT1", "tigT2"], "14": ["fen3"],
+  "17": ["fenT1", "fenT2", "fenT3", "fen4"], "19": ["cram1"],
+  "21": ["cramT1", "cramT2", "cramT3", "cramT6"], "23": ["tigT6"],
+  "24": ["sas4", "bert3", "tigT2", "fenT1", "fenT3", "cram2"], "25": ["tig6", "cramT2"],
 };
 for (const [number, assets] of Object.entries(additionalEvidence)) slidesMetadata[number].assets = assets;
 
 const pilotBridges = {
   "02": "Chuyển sang ký hiệu lịch sử và target ở slide 03.",
-  "06": "Dẫn sang cách chọn target và tính BCE ở slide 07.",
-  "12": "Dùng bộ mã vừa tạo để dẫn sang sinh Semantic ID ở slide 13.",
-  "16": "Chuyển từ mở rộng nhãn sang tổng hợp negative khó ở slide 17.",
-  "19": "Giữ nguyên câu yêu cầu khi chuyển sang kiến trúc CRAMER ở slide 20.",
-  "21": "Sau khi hiểu phép mask, đánh giá chất lượng và chi phí qua các bảng gốc ở slide 22.",
+  "11": "Dùng bộ mã vừa tạo để dẫn sang sinh Semantic ID ở slide 12.",
+  "15": "Chuyển từ mở rộng nhãn sang tổng hợp negative khó ở slide 16.",
+  "18": "Giữ nguyên câu yêu cầu khi chuyển sang kiến trúc CRAMER ở slide 19.",
+  "20": "Sau khi hiểu phép mask, đánh giá chất lượng và chi phí qua các bảng gốc ở slide 21.",
 };
 for (const [number, bridge] of Object.entries(pilotBridges)) slidesMetadata[number].notes.push(bridge);
 

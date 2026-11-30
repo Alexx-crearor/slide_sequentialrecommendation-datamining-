@@ -248,14 +248,6 @@ const fullDeck = (() => {
   }
 
   const groups = {
-    sequence: {
-      lenses: ["Beauty", "Games", "Steam", "ML-1M"],
-      views: [
-        ["Benchmark / Cloze", [["sas3", "sas-benchmark"], ["bert3", "bert-cloze"]]],
-        ["Ablation / Cloze", [["sas4", "sas-abl"], ["bert3", "bert-cloze"]]],
-        ["BERT4Rec benchmark", [["bert2", "bert2"]]],
-      ],
-    },
     cramer: {
       lenses: ["ReDial", "KuaiSAR", "Beauty", "CDs&Vinyl", "SASRec", "BERT4Rec"],
       views: [
@@ -264,22 +256,6 @@ const fullDeck = (() => {
       ],
     },
   };
-  function sequenceEvidenceRegion(key, lens) {
-    if (key === "sas-benchmark") {
-      const row = groups.sequence.lenses.indexOf(lens);
-      return row < 0 ? null : [.011, .215 + row * .191, .978, .191];
-    }
-    if (key === "sas-abl") {
-      const col = groups.sequence.lenses.indexOf(lens);
-      return col < 0 ? null : [.352 + col * .153, .015, .148, .96];
-    }
-    if (key === "bert-cloze") return lens === "Beauty" ? [.26, .06, .36, .92] : lens === "ML-1M" ? [.625, .06, .36, .92] : null;
-    if (key === "bert2") {
-      const row = ["Beauty", "Steam", "ML-1M"].indexOf(lens);
-      return row < 0 ? null : [.02, .103 + row * .22, .959, .211];
-    }
-    return null;
-  }
   const cramerSemantics = [
     "Ngữ nghĩa yêu cầu trên ReDial",
     "Với 100 người dùng, tỷ lệ phim lãng mạn trong top 10 là 28,6% khi không có yêu cầu, 43,2% khi yêu cầu rom-com và 13,5% khi yêu cầu tránh phim lãng mạn.",
@@ -345,8 +321,7 @@ const fullDeck = (() => {
         const box = document.createElement("figure");
         box.className = "evidence-figure";
         const title = originalAssets[key][2];
-        const photo = category === "sequence" ? { region: sequenceEvidenceRegion(asset, lens) } : null;
-        if (evidenceTables[key] && !photo) {
+        if (evidenceTables[key]) {
           const caption = document.createElement("figcaption");
           const button = document.createElement("button");
           button.className = "quiet evidence-table-open";
@@ -365,14 +340,7 @@ const fullDeck = (() => {
           image.src = assetPath(asset);
           image.alt = title;
           surface.append(image);
-          if (photo?.region) {
-            const [x, y, w, h] = photo.region;
-            const mark = document.createElement("span");
-            mark.className = "evidence-mark";
-            Object.assign(mark.style, { left: x * 100 + "%", top: y * 100 + "%", width: w * 100 + "%", height: h * 100 + "%" });
-            surface.append(mark);
-          }
-          surface.addEventListener("click", () => openAsset(key, asset, lens, photo));
+          surface.addEventListener("click", () => openAsset(key, asset, lens));
           const caption = document.createElement("figcaption");
           caption.textContent = title;
           box.append(surface, caption);
@@ -392,9 +360,9 @@ const fullDeck = (() => {
       typeof value === "object" ? Object.entries(value).map(([key, val]) => key + " " + val).join(" · ") : String(value);
     $$("[data-setup]").forEach(cell => { cell.textContent = asText(values.setup?.[cell.dataset.setup]); });
     const emptySections = [
-      ["25", $$("[data-setup]").some(cell => cell.textContent.trim()), "Nhóm chưa điền cấu hình thực nghiệm."],
-      ["26", values.benchmark?.length || values.insights?.length, "Nhóm chưa cập nhật kết quả xếp hạng."],
-      ["27", values.efficiency?.length || values.cases?.length, "Nhóm chưa cập nhật số đo chi phí và các trường hợp dự đoán sai."],
+      ["27", $$("[data-setup]").some(cell => cell.textContent.trim()), "Nhóm chưa điền cấu hình thực nghiệm."],
+      ["28", values.benchmark?.length || values.insights?.length, "Nhóm chưa cập nhật kết quả xếp hạng."],
+      ["29", values.efficiency?.length || values.cases?.length, "Nhóm chưa cập nhật số đo chi phí và các trường hợp dự đoán sai."],
     ];
     for (const [number, hasData, message] of emptySections) {
       if (hasData) continue;

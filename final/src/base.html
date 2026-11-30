@@ -22,44 +22,10 @@
       <section class="film-pool" aria-label="Kho phim"><header><h2>Kho phim</h2><p>Chọn tối đa 5 phim, rồi kéo để đổi thứ tự xem.</p></header><ul id="movie-demo-pool"></ul></section>
     </section>
 
-    <section class="slide sas" data-slide="06" aria-labelledby="title-06" hidden>
-      <header class="slide-heading">
-        <p>II. Mô hình hóa và học biểu diễn chuỗi</p>
-        <h1 id="title-06">2.2. SASRec — Kiến trúc mô hình</h1>
-      </header>
-      <div class="sas-layout">
-        <figure class="paper-figure">
-          <div class="interactive-figure" id="sas-figure" data-figure="sas">
-            <img src="assets/sasrec-figure-1.png" alt="Figure 1 của SASRec. Chuỗi huấn luyện đi qua embedding, causal attention và FFN, rồi dự đoán item kế tiếp tại từng vị trí.">
-          </div>
-          <figcaption><span>Figure 1 · Luồng huấn luyện của SASRec</span><button type="button" class="quiet" data-zoom="sas">Phóng to ↗</button></figcaption>
-          <p class="figure-instruction">Chọn một tầng trên hình để theo dõi luồng dữ liệu.</p>
-        </figure>
-        <div class="sas-explanations" aria-label="Các tầng của SASRec">
-          <article class="explanation" data-sas-part="prediction">
-            <h2><button type="button" data-sas="prediction"><span class="part-letter">C</span> Prediction layer</button></h2>
-            <div class="equation" data-tex="r_{i,t}=F_t^{(b)}\,M_i^{\mathsf T}"></div>
-            <p>Ở vị trí cuối hợp lệ, tích vô hướng với embedding item dùng chung cho điểm xếp hạng.</p>
-          </article>
-          <article class="explanation" data-sas-part="attention">
-            <h2><button type="button" data-sas="attention"><span class="part-letter">B</span> Causal self-attention và FFN</button></h2>
-            <div class="equation" data-tex="A=\operatorname{softmax}\!\left(\frac{QK^{\mathsf T}}{\sqrt d}+B\right)V"></div>
-            <p>Mask <span data-tex="B"></span> chặn vị trí tương lai. Point-wise FFN xử lý riêng từng vị trí.</p>
-            <p class="small muted">Mỗi tầng có LayerNorm trước phép biến đổi, dropout và residual.</p>
-          </article>
-          <article class="explanation" data-sas-part="embedding">
-            <h2><button type="button" data-sas="embedding"><span class="part-letter">A</span> Item và position embeddings</button></h2>
-            <div class="equation" data-tex="\widehat E_t=M_{s_t}+P_t"></div>
-            <p>Cộng embedding của item và vị trí để tạo biểu diễn đầu vào cho các block.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="slide tiger" data-slide="12" aria-labelledby="title-12" hidden>
+    <section class="slide tiger" data-slide="11" aria-labelledby="title-11" hidden>
       <header class="slide-heading">
         <p>III. Biểu diễn ngữ nghĩa và Generative Retrieval</p>
-        <h1 id="title-12">3.2. TIGER — RQ-VAE và Semantic ID</h1>
+        <h1 id="title-11">3.2. TIGER — RQ-VAE và Semantic ID</h1>
       </header>
       <figure class="paper-figure tiger-figure">
         <div class="interactive-figure" id="tiger-figure" data-figure="tiger">
@@ -88,10 +54,10 @@
       <div class="tiger-loss"><h2>Loss RQ-VAE</h2><div class="equation" data-tex="\mathcal L=\lVert x-\widehat x\rVert^2+\sum_{d=0}^{2}\left(\lVert\operatorname{sg}[r_d]-e_{d,c_d}\rVert^2+\beta\lVert r_d-\operatorname{sg}[e_{d,c_d}]\rVert^2\right)"></div></div>
     </section>
 
-    <section class="slide fen" data-slide="16" aria-labelledby="title-16" hidden>
+    <section class="slide fen" data-slide="15" aria-labelledby="title-15" hidden>
       <header class="slide-heading">
         <p>IV. Học hiệu quả từ dữ liệu thưa</p>
-        <h1 id="title-16">4.2. FENRec — Time-Dependent Soft Labeling</h1>
+        <h1 id="title-15">4.2. FENRec — Time-Dependent Soft Labeling</h1>
       </header>
       <figure class="paper-figure fen-figure">
         <div class="interactive-figure" id="fen-figure" data-figure="fen">
@@ -132,10 +98,10 @@
       </div>
     </section>
 
-    <section class="slide movies" data-slide="19" aria-labelledby="title-19" hidden>
+    <section class="slide movies" data-slide="18" aria-labelledby="title-18" hidden>
       <header class="slide-heading">
         <p>V. Gợi ý thích ứng theo yêu cầu</p>
-        <h1 id="title-19">5.1. Khi yêu cầu tức thời khác với lịch sử</h1>
+        <h1 id="title-18">5.1. Khi yêu cầu tức thời khác với lịch sử</h1>
       </header>
       <div class="request-strip">
         <div class="movie-request"><h2>Yêu cầu hôm nay</h2><blockquote data-movie-request="plain"></blockquote></div>
@@ -163,10 +129,10 @@
       <p id="movie-reading" class="slide-note" aria-live="polite"></p>
     </section>
 
-    <section class="slide cramer" data-slide="21" aria-labelledby="title-21" hidden>
+    <section class="slide cramer" data-slide="20" aria-labelledby="title-20" hidden>
       <header class="slide-heading">
         <p>V. Gợi ý thích ứng theo yêu cầu</p>
-        <h1 id="title-21">5.3. CRAMER mang lại điều gì?</h1>
+        <h1 id="title-20">5.3. CRAMER mang lại điều gì?</h1>
       </header>
       <div class="cramer-layout">
         <div class="cramer-benefits">
@@ -220,6 +186,9 @@
 
     <footer class="slide-footer">
       <button type="button" id="footer-overview" title="Tổng quan (O)">Mục lục</button>
+      <button type="button" id="source-button" aria-label="Mở nguồn trích dẫn" title="Nguồn (S)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18H6.5a4.5 4.5 0 0 1 0-9H10m4 0h3.5a4.5 4.5 0 0 1 0 9H14m-6-4.5h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
       <span id="slide-number" aria-hidden="true">02</span>
     </footer>
     <div class="deck-navigation" id="deck-navigation" role="navigation" aria-label="Điều khiển trình chiếu">

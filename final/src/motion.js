@@ -270,9 +270,9 @@ const motion = (() => {
 
   const shared = new Map();
   const requestInline = $$("[data-tex]", $(".request-formula > p")).find(node => node.dataset.tex === "q_u");
-  shared.set("19", requestInline);
-  shared.set("20", $(".controller-request [data-tex]"));
-  shared.set("21", $("[data-request-flight]"));
+  shared.set("18", requestInline);
+  shared.set("19", $(".controller-request [data-tex]"));
+  shared.set("20", $("[data-request-flight]"));
   let sharedFlight = null;
 
   function clearShared() {
@@ -295,7 +295,7 @@ const motion = (() => {
   function arrive(number, departure) {
     if (reducedMotion.matches) return;
     const section = $("h1", slide(number));
-    const distance = ["06", "12"].includes(number) ? -9 : 7;
+    const distance = ["06", "11"].includes(number) ? -9 : 7;
     section.animate([{ opacity: .65, transform: "translateY(" + distance + "px)" }, { opacity: 1, transform: "none" }],
       { duration: 240, easing: "ease-out" });
     const target = shared.get(number);
@@ -364,12 +364,12 @@ const motion = (() => {
   }, true);
 
   window.pilotMotion = {
-    figure: (key, part) => demos.get({ sas: "06", tiger: "12", controller: "20" }[key])?.select(part),
-    labels: () => demos.get("16").change(),
-    movies: mode => demos.get("19").change(mode),
-    gate: (axis, index) => demos.get("21").change(axis, index),
+    figure: (key, part) => demos.get({ sas: "06", tiger: "11", controller: "19" }[key])?.select(part),
+    labels: () => demos.get("15").change(),
+    movies: mode => demos.get("18").change(mode),
+    gate: (axis, index) => demos.get("20").change(axis, index),
     reset, afterReset, leave, arrive, zoom, pause,
   };
-  return { register, setStepper, start, stop, step, layer, clear, rect, positions, flip, trace, pathStage, pointOnFigure,
+  return { register, setStepper, start, stop, nextStep, step, layer, clear, rect, positions, flip, trace, pathStage, pointOnFigure,
     slide, scale, clamp, mix, phase, ease, glide, belongs, state: () => run };
 })();

@@ -70,23 +70,6 @@ p { font-size: 28px; line-height: 1.43; }
 figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; color: var(--muted); font-size: 21px; line-height: 1.38; }
 figcaption button { flex-shrink: 0; }
 .figure-instruction { color: var(--teal-deep); margin-top: 3px; font-size: 19px; }
-.sas-layout { display: grid; grid-template-columns: 925px 1fr; gap: 62px; align-items: start; }
-.sas-layout figure { align-self: start; margin-top: 22px; }
-.sas-layout figcaption { margin-top: 10px; }
-.sas-explanations { display: flex; flex-direction: column; gap: 16px; }
-.explanation { padding: 6px 23px 15px; border-left: 4px solid transparent; }
-.explanation + .explanation { border-top: 1px solid var(--rule); padding-top: 19px; }
-.explanation h2 button {
-  display: inline-flex; align-items: center; gap: 12px; color: inherit; font: inherit;
-  border: 0; background: transparent; text-align: left; padding: 0;
-}
-.explanation h2 button:hover { color: var(--navy); }
-.part-letter { display: grid; place-items: center; width: 32px; height: 32px; font-size: 19px; border: 1px solid #73a9af; border-radius: 50%; letter-spacing: 0; }
-.explanation p { font-size: 25px; }
-.explanation .small { font-size: 19px; margin-top: 6px; }
-.explanation.is-active { border-left-color: var(--teal); background: var(--soft); }
-.explanation.is-active .part-letter { background: var(--teal-deep); color: white; }
-
 .tiger .slide-heading { margin-bottom: 40px; }
 .tiger-figure { width: 1135px; margin: 21px auto 0; }
 .tiger-figure figcaption { display: grid; grid-template-columns: 1fr auto 1fr; margin: 5px 0 0; }
@@ -238,5 +221,14 @@ figcaption button { flex-shrink: 0; }
   #stage, #deck { position: static; display: block; transform: none; width: 1920px; height: auto; overflow: visible; }
   .slide, .slide[hidden] { position: relative; display: block !important; width: 1920px; height: 1080px; break-after: page; }
   .slide-footer, .deck-navigation, #overlay { display: none !important; }
+  .slide::after {
+    content: attr(data-slide);
+    position: absolute;
+    right: 96px;
+    bottom: 38px;
+    color: var(--teal-deep);
+    font-size: 20px;
+    font-weight: 800;
+  }
   body { print-color-adjust: exact; }
 }

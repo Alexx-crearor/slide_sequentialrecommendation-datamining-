@@ -1,4 +1,4 @@
-"""Assemble the editable 30-slide deck and the self-contained HTML."""
+"""Assemble the editable 29-slide deck and the self-contained HTML."""
 from argparse import ArgumentParser
 from base64 import b64encode
 import json
@@ -39,9 +39,9 @@ def make_source(include_experiments, experimental_path):
             if match[1] in sections:
                 raise ValueError(f"Duplicate slide {match[1]}")
             sections[match[1]] = match[0].strip()
-    expected = [f"{n:02d}" for n in range(1, 31)]
+    expected = [f"{n:02d}" for n in range(1, 30)]
     if sorted(sections) != expected:
-        raise ValueError(f"Expected slides 01–30, found {sorted(sections)}")
+        raise ValueError(f"Expected slides 01–29, found {sorted(sections)}")
     sections["02"] = sections["02"].replace('aria-labelledby="title-02">', 'aria-labelledby="title-02" hidden>')
     start = scaffold.index('    <section class="slide ')
     end = scaffold.index('    <footer class="slide-footer">')
@@ -77,9 +77,8 @@ def build(include_experiments=False, experimental_path=FINAL / "experimental-dat
     html = re.sub(script_tag, "", html)
     html = re.sub(r'src="assets/([^"]+)\.png"', r'data-asset="\1"', html)
     movie_ids = {row[0] for row in json.loads(file_text(FINAL / "movie-catalogue.json"))}
-    replaced_tables = set("tigT1 tigT2 tigT6 tiger-benchmark tiger-abl fenT1 fenT2 fenT3 fen-benchmark fen-compatibility fen-abl cramT1 cramT2 cramT3 cramT6 cramT7 cram-recent cram-retail cram-cost-sas cram-cost-bert cram-request cram-scaling".split())
     embedded = {path.stem: data_uri(path) for path in sorted((SOURCE / "assets").iterdir())
-                if path.suffix == ".png" and path.stem not in replaced_tables | {"tig-shoe"} or path.suffix == ".webp" and path.stem in movie_ids | {"matrix", "interstellar", "martian", "arrival"}}
+                if path.suffix == ".png" and path.stem != "tig-shoe" or path.suffix == ".webp" and path.stem in movie_ids | {"matrix", "interstellar", "martian", "arrival"}}
     scripts.insert(0, "window.deckAssets = " + json_script(embedded) + ";")
     notices = "\n\n".join(file_text(SOURCE / "vendor" / name) for name in ("LICENSE-KaTeX.txt", "OFL-BeVietnamPro.txt"))
     inline = "\n".join("<script>\n" + script + "\n</script>" for script in scripts)
@@ -90,7 +89,7 @@ def build(include_experiments=False, experimental_path=FINAL / "experimental-dat
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--include-experiments", action="store_true", help="Include slides 25–27 in keyboard navigation.")
+    parser.add_argument("--include-experiments", action="store_true", help="Include slides 27–29 in keyboard navigation.")
     parser.add_argument("--data", type=Path, default=FINAL / "experimental-data.json", help="Experimental data to embed.")
     args = parser.parse_args()
     build(args.include_experiments, args.data)

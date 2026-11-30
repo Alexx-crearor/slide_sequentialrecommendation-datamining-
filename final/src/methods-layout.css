@@ -202,3 +202,14 @@
 #overlay-body .evidence-table { margin-bottom: 14px; font-size: 20px; }
 #overlay-body .evidence-table-dense { font-size: 15px; }
 .protocol-slide .evidence-table { font-size: 17px; }
+
+.sequence-results .sequence-results-table { font-size: 30px; }
+.sequence-results-table col:first-child { width: 31%; }
+.sequence-results-table col:nth-child(2) { width: 33%; }
+.sequence-results-table caption { padding-bottom: 12px; font-size: 27px; }
+.sequence-results .sequence-results-table :is(th, td) { padding: 22px 24px; }
+.sequence-results-table thead th:nth-child(2) { text-align: left; }
+.sequence-results-table th[scope="rowgroup"] { text-align: left; background: #f6f9fa; vertical-align: middle; }
+.sequence-results-table th[scope="rowgroup"] span { display: block; margin-top: 6px; color: var(--muted); font-size: 22px; font-weight: 500; }
+.sequence-results-table tbody + tbody { border-top: 1px solid #a9c8c9; }
+#sequence-protocol-note { margin-top: 18px; font-size: 22px; }

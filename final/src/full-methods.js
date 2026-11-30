@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const number = "13";
+  const number = "12";
   const svg = $("#beam-tree");
   const lookup = $("#beam-lookup");
   const history = $("#beam-encoder");
@@ -114,7 +114,7 @@
 })();
 
 (() => {
-  const number = "15";
+  const number = "14";
   const items = $$("[data-fen-branch]");
   const paths = {
     prefix: ["M320 99V138", "M363 164H430"],
@@ -157,7 +157,7 @@
 })();
 
 (() => {
-  const number = "17";
+  const number = "16";
   const panel = motion.slide(number);
   const views = $$("[data-fen-stage]", panel);
   let stage;
@@ -201,7 +201,7 @@
 })();
 
 (() => {
-  const number = "18";
+  const number = "17";
   const panel = motion.slide(number);
   const datasets = ["Sports", "Beauty", "Toys", "Yelp"];
   const views = $$("[data-fen-result-view]", panel);
@@ -287,7 +287,7 @@
 })();
 
 (() => {
-  const number = "20";
+  const number = "19";
   const panels = $$("[data-controller-step]");
   function select(part) {
     drawFigure("controller", part);

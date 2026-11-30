@@ -1,27 +1,6 @@
 {
   "slides": {
     "10": {
-      "title": "2.6. Bằng chứng thực nghiệm của SASRec và BERT4Rec",
-      "paper": "sas",
-      "page": 7,
-      "old": 11,
-      "time": "45 giây",
-      "doc": "t.lu2til3qf28z",
-      "locator": "SASRec Tables III–IV và BERT4Rec Tables 2–3.",
-      "notes": [
-        "SASRec so với Caser trong Table III. Chuyển Table IV để kiểm tra shared embedding, PE, residual và dropout.",
-        "BERT4Rec tăng NDCG@10 trên Beauty từ one-mask sang Cloze. Dùng zoom theo nhóm dataset khi được hỏi.",
-        "Candidate negatives khác nhau. Sau nhánh biểu diễn chuỗi, đặt câu hỏi đổi biểu diễn của item có giúp truy hồi hay không."
-      ],
-      "assets": [
-        "sas3",
-        "sas4",
-        "bert2",
-        "bert3"
-      ],
-      "inDefaultFlow": true
-    },
-    "11": {
       "title": "3.1. Từ Item ID đến Semantic ID",
       "paper": "tiger",
       "page": 8,
@@ -37,12 +16,9 @@
         "matrix",
         "inception"
       ],
-      "assets": [
-        "tig5"
-      ],
       "inDefaultFlow": true
     },
-    "12": {
+    "11": {
       "title": "3.2. TIGER — RQ-VAE và Semantic ID",
       "paper": "tiger",
       "page": 4,
@@ -51,14 +27,14 @@
       "doc": "t.eiyg0a1z3mkp",
       "locator": "Figure 3, §3.1 (trang 4–5) và §4 (Sentence-T5). Mã (7, 1, 4) nằm trên hình. Token 0 là ví dụ phân giải trùng.",
       "notes": [
-        "Sentence-T5 nhận văn bản ghép từ thông tin item như tiêu đề, thương hiệu, giá và danh mục. DNN Encoder xử lý embedding đó.",
+        "Luồng trên slide dùng tiêu đề, thể loại và mô tả phim. Các kích thước Sentence-T5, encoder và codebook lấy từ bài báo TIGER.",
         "Bấm codebook 1, 2 rồi 3. Ở mỗi mức, chọn vector gần residual hiện tại nhất rồi trừ vector vừa chọn. Hình đánh chỉ số mức từ 0.",
         "Tổng 3 vector quay về decoder để tái tạo embedding. 3 chỉ số tạo bộ mã. Sau khi huấn luyện, TIGER nối token phân giải những bộ mã trùng nhau.",
-        "Dùng bộ mã vừa tạo để dẫn sang sinh Semantic ID ở slide 13."
+        "Dùng bộ mã vừa tạo để dẫn sang sinh Semantic ID ở slide 12."
       ],
       "inDefaultFlow": true
     },
-    "13": {
+    "12": {
       "title": "3.3. TIGER — Generative Retrieval",
       "paper": "tiger",
       "page": 3,
@@ -67,14 +43,14 @@
       "doc": "t.eiyg0a1z3mkp",
       "locator": "Figures 1–2 và §3.2. Ví dụ beam width 2, mã cố định 3 token.",
       "notes": [
-        "Nhấn P từng lần. 2 phim đã xem đi vào encoder dưới dạng mã. Decoder chấm token tiếp theo theo prefix đã sinh.",
-        "Điểm cả nhánh là tích xác suất token. Mã thắng (5,23,42) tra ra Avengers: Infinity War trong danh mục minh họa.",
-        "Chuyển sang ablation cách tạo ID."
+        "Nhấn P từng lần. Token User_5 qua Hashing Trick và 2 Semantic ID phim đã xem đi vào encoder. Decoder chấm token tiếp theo theo prefix đã sinh.",
+        "Điểm nhánh là tích xác suất token. Mã (5,25,55) có điểm 0.273 và tra ra Interstellar. Nhánh (5,23,42) đứng thứ 2.",
+        "Invalid IDs chiếm khoảng 0.1%–1.6% ở Top‑10. Tăng beam size và lọc hoặc nghiên cứu Prefix Matching."
       ],
       "media": [
         "matrix",
         "inception",
-        "infinity"
+        "interstellar"
       ],
       "assets": [
         "tig1",
@@ -82,28 +58,26 @@
       ],
       "inDefaultFlow": true
     },
-    "14": {
+    "13": {
       "title": "3.4. TIGER — Thực nghiệm và vai trò Semantic ID",
       "paper": "tiger",
       "page": 7,
       "old": 15,
       "time": "45 giây",
       "doc": "t.eiyg0a1z3mkp",
-      "locator": "Tables 1–2 và Figures 5–6. Beauty NDCG@5 theo protocol TIGER.",
+      "locator": "Tables 1–2. Beauty NDCG@5 theo protocol TIGER.",
       "notes": [
-        "Nêu chênh lệch Beauty và đổi tập dữ liệu để đọc đúng cột. Table 2 giữ kiến trúc và thay cách tạo ID.",
-        "Mở Figures 5–6 khi hỏi về cold-start hoặc invalid IDs. Beam search phụ thuộc kích thước beam và danh mục mã hợp lệ.",
+        "Đọc Table 1 theo 3 nhóm dataset. Các ô gạch chân là baseline được đánh dấu trong bài báo.",
+        "Table 2 giữ kiến trúc và thay cách tạo ID. Hàng RQ-VAE SID có điểm cao nhất trên cả 3 dataset.",
         "Chuyển từ cách biểu diễn item sang cách tận dụng tín hiệu huấn luyện."
       ],
       "assets": [
         "tigT1",
-        "tigT2",
-        "tig5",
-        "tig6"
+        "tigT2"
       ],
       "inDefaultFlow": true
     },
-    "15": {
+    "14": {
       "title": "4.1. FENRec — 2 nguồn tín hiệu huấn luyện",
       "paper": "fen",
       "page": 3,
@@ -129,7 +103,7 @@
       ],
       "inDefaultFlow": true
     },
-    "16": {
+    "15": {
       "title": "4.2. FENRec — Time-Dependent Soft Labeling",
       "paper": "fen",
       "page": 1,
@@ -138,33 +112,30 @@
       "doc": "t.ru0szrhuy3op",
       "locator": "Figure 1 (trang 1), mục Time-Dependent Soft Labeling và Eqs. (6)–(8) (trang 4). Ví dụ dùng 3 target phân biệt của User 1.",
       "notes": [
-        "Dùng lịch sử The Dark Knight và Inception để dẫn vào 3 phim kế tiếp trong tập train.",
+        "Chỉ User 1 trong Figure 1 gốc. 3 tương tác kế tiếp là băng keo, bút chì đỏ và cọ vẽ.",
         "Chuyển sang Hard Labels để thấy toàn bộ xác suất tập trung vào target đầu. Quay về Soft Labels và đặt gamma 0,5 để đọc đúng 4/7, 2/7, 1/7.",
-        "Kéo gamma lên để phân phối phẳng hơn. Window dùng tối đa 3 target sau prefix, chỉ trong tập train. Loss lấy cross-entropy trên phân phối nhãn đã chuẩn hóa.",
-        "Chuyển từ mở rộng nhãn sang tổng hợp negative khó ở slide 17."
+        "Kéo γ trong khoảng 0.10–0.50. γ càng lớn, phân phối càng phẳng. Window dùng tối đa 3 target sau prefix, chỉ trong tập train. Loss lấy cross-entropy trên phân phối nhãn đã chuẩn hóa.",
+        "Chuyển từ mở rộng nhãn sang tổng hợp negative khó ở slide 16."
       ],
       "inDefaultFlow": true
     },
-    "17": {
+    "16": {
       "title": "4.3. FENRec — Enduring Hard Negatives",
       "paper": "fen",
       "page": 4,
       "old": 18,
       "time": "50 giây",
       "doc": "t.ru0szrhuy3op",
-      "locator": "Figure 2, Eqs. (9)–(16) và Experimental Setup.",
+      "locator": "Enduring Hard Negatives Incorporation.",
       "notes": [
-        "Giải thích 3 histogram Beauty ở epoch 5, 25, 50. Đây là inner product đo được sau các giai đoạn train; hard negatives được thêm sau warm-up 20 epoch.",
-        "Nhấn P hoặc kéo λ. Chuẩn hóa 2 vector, mix, chuẩn hóa lại và nhân norm của negative. So sánh tích vô hướng với anchor.",
-        "Stop-gradient chặn nhánh negative tổng hợp. Chuyển sang ablation S/N."
-      ],
-      "assets": [
-        "fen2"
+        "Chỉ lịch sử xem của A và B. Encoder tạo Anchor từ A và Negative từ chuỗi khác trong cùng batch.",
+        "Nhấn P qua 3 bước. Mixing đưa mẫu âm tổng hợp gần Anchor hơn mẫu âm ban đầu.",
+        "Contrastive Learning kéo Positive View gần Anchor và tách mẫu âm khó. Stop Gradient chặn truyền ngược qua nhánh tạo mẫu âm tổng hợp."
       ],
       "inDefaultFlow": true
     },
-    "18": {
-      "title": "4.4. FENRec — Benchmark và Ablation",
+    "17": {
+      "title": "4.4. FENRec — Thực nghiệm và phân tích",
       "paper": "fen",
       "page": 6,
       "old": 19,
@@ -172,19 +143,19 @@
       "doc": "t.lu2til3qf28z",
       "locator": "Tables 1–3 và Figure 4. Full ranking trong Experimental Setup.",
       "notes": [
-        "Chỉ benchmark Beauty, sau đó chọn Beauty hoặc Yelp trong ablation. S bỏ soft labels. N bỏ enduring negatives.",
-        "Mức giảm phụ thuộc dataset. Figure 4 phân tầng theo độ dài chuỗi và Table 2 kiểm tra phối hợp với CL4SRec/DuoRec.",
+        "Đọc NDCG@10 trên 4 dataset. Các mức trung bình +6.34% HIT và +5.99% NDCG là kết quả tổng hợp của tác giả.",
+        "Mở Compatibility để so sánh 2 mô hình trên Toys. Mở Ablation để thấy NDCG@10 giảm khi bỏ từng thành phần. Figure 4 so sánh theo độ dài lịch sử.",
         "Đặt câu hỏi liệu lịch sử một mình có đủ khi người dùng vừa thay đổi mục đích."
       ],
       "assets": [
         "fenT1",
+        "fenT2",
         "fenT3",
-        "fen4",
-        "fenT2"
+        "fen4"
       ],
       "inDefaultFlow": true
     },
-    "19": {
+    "18": {
       "title": "5.1. Khi yêu cầu tức thời khác với lịch sử",
       "paper": "cramer",
       "page": 3,
@@ -212,12 +183,11 @@
       "notes": [
         "Đọc yêu cầu hiện tại và chỉ vào 3 phim người dùng từng xem. Giữ chuỗi lịch sử trên màn hình.",
         "Chuyển History-only → Request-aware. Cùng lịch sử, yêu cầu bổ sung tín hiệu về mục đích của lượt gợi ý hiện tại.",
-        "Công thức chọn item có điểm cao nhất. Top-3 trên slide là kịch bản minh họa.",
-        "Giữ nguyên câu yêu cầu khi chuyển sang kiến trúc CRAMER ở slide 20."
+        "Giữ nguyên câu yêu cầu khi chuyển sang kiến trúc CRAMER ở slide 19."
       ],
       "inDefaultFlow": true
     },
-    "20": {
+    "19": {
       "title": "5.2. CRAMER — Kiến trúc tổng thể",
       "paper": "cramer",
       "page": 5,
@@ -227,6 +197,7 @@
       "locator": "CRAMER Figure 1, §3.3–3.4. Controller học, backbone cố định.",
       "notes": [
         "Nhắc lại yêu cầu phim ở slide trước. Nhấn P từng bước để truyền tín hiệu qua encoder, projection, vector gate, mask và backbone.",
+        "Mở Projection để xem cách tính gate logits từ embedding yêu cầu. Mở Row–Column Vector để xem Top-k chọn các gate hàng và cột.",
         "Chỉ các tham số được điều khiển. Trọng số hiệu dụng theo request là kết quả áp mask lên trọng số gốc cố định.",
         "Chuyển sang ma trận 3 × 3 để phân biệt ngân sách gate và mật độ phần tử."
       ],
@@ -235,47 +206,44 @@
       ],
       "inDefaultFlow": true
     },
-    "21": {
-      "title": "5.3. CRAMER — Request-Aware Masking",
+    "20": {
+      "title": "5.3. CRAMER mang lại điều gì?",
       "paper": "cramer",
       "page": 4,
       "old": 22,
       "time": "50 giây",
       "doc": "t.pdp7psncrneg",
-      "locator": "§3.2–3.4, Eqs. (6)–(8) (trang 4–5), Eqs. (A.5)–(A.6) (trang 14). Ma trận 3 × 3 là ví dụ tự xây dựng.",
+      "locator": "§3.2–3.4 và Figure 1. Ma trận 3 × 3 là ví dụ minh họa.",
       "notes": [
-        "Controller chiếu embedding của yêu cầu thành logits. Ngân sách k áp dụng cho vector gate của toàn bộ tập ma trận được điều khiển.",
+        "Một backbone đã huấn luyện được dùng lại cho nhiều yêu cầu. Controller tạo mask riêng theo yêu cầu, còn trọng số gốc được giữ cố định.",
         "Từ mặc định 4/6 gate và 4/9 phần tử được giữ, bật hàng 2 rồi quan sát 5/6 gate và 6/9 phần tử. Mỗi ô hoạt động khi cả gate hàng và cột đều bật.",
-        "Trong huấn luyện, Gumbel–Top-k tạo mask cứng ở forward. Ở inference, dùng Top-k xác định. Backbone đóng băng. KL dùng Bernoulli xấp xỉ cho regularization.",
-        "Sau khi hiểu phép mask, đánh giá chất lượng và chi phí qua các bảng gốc ở slide 22."
+        "Top-k giới hạn số gate được giữ. Một gate có thể điều khiển cả hàng hoặc cả cột, nên tỷ lệ gate bật và tỷ lệ phần tử mask bật có thể khác nhau.",
+        "Sau khi hiểu phép mask, đánh giá chất lượng và chi phí qua các bảng gốc ở slide 21."
       ],
       "inDefaultFlow": true
     },
-    "22": {
+    "21": {
       "title": "5.4. CRAMER — Chất lượng và chi phí điều khiển",
       "paper": "cramer",
       "page": 7,
       "old": 23,
       "time": "40 giây",
       "doc": "t.kbup4fqn8sbe",
-      "locator": "Tables 1–3, 6–7; Figures 2–3; §4.2–4.5.",
+      "locator": "Tables 1–3 và 6; §4.2–4.3.",
       "notes": [
         "Chỉ Table 1 và nêu 41/48 so sánh với baseline mạnh nhất sau hiệu chỉnh BH. Con số đếm số thiết lập có ý nghĩa thống kê.",
-        "Table 2 báo baseline SASRec và phần tăng thêm của controller. Table 6 báo chi phí cho BERT4Rec. Có thể mở hình drop ratio khi được hỏi.",
+        "Table 2 báo chi phí với SASRec, Table 6 báo chi phí với BERT4Rec. Table 3 minh họa phản ứng với yêu cầu về thể loại phim.",
         "Dẫn sang cách đọc các metric và vì sao số liệu giữa paper cần cùng protocol."
       ],
       "assets": [
         "cramT1",
         "cramT2",
         "cramT3",
-        "cram2",
-        "cram3",
-        "cramT6",
-        "cramT7"
+        "cramT6"
       ],
       "inDefaultFlow": true
     },
-    "23": {
+    "22": {
       "title": "6.1. Evaluation Metrics",
       "paper": "tiger",
       "page": 5,
@@ -290,7 +258,7 @@
       ],
       "inDefaultFlow": true
     },
-    "24": {
+    "23": {
       "title": "6.2. Dataset và Evaluation Protocol",
       "paper": "tiger",
       "page": 15,
@@ -307,46 +275,7 @@
       ],
       "inDefaultFlow": true
     },
-    "25": {
-      "title": "6.3. Thiết lập thực nghiệm nhóm",
-      "paper": null,
-      "page": 0,
-      "old": 26,
-      "time": "30 giây",
-      "doc": "t.eyh3w21oow5c",
-      "locator": "Khung của nhóm · Thiết lập thực nghiệm.",
-      "notes": [
-        "Khi có dữ liệu, nêu dataset, split, baselines, hyperparameters, seeds và môi trường. Dẫn sang kết quả của chính protocol này."
-      ],
-      "inDefaultFlow": false
-    },
-    "26": {
-      "title": "6.4. Kết quả thực nghiệm nhóm",
-      "paper": null,
-      "page": 0,
-      "old": 27,
-      "time": "50 giây",
-      "doc": "t.eyh3w21oow5c",
-      "locator": "Khung của nhóm · Kết quả thực nghiệm.",
-      "notes": [
-        "Khi có dữ liệu, nêu benchmark cùng cutoff và biến động theo seed. Chuyển sang chi phí và lỗi."
-      ],
-      "inDefaultFlow": false
-    },
-    "27": {
-      "title": "6.5. Efficiency và Error Analysis",
-      "paper": null,
-      "page": 0,
-      "old": 28,
-      "time": "40 giây",
-      "doc": "t.eyh3w21oow5c",
-      "locator": "Khung của nhóm · Hiệu quả và phân tích lỗi.",
-      "notes": [
-        "Khi có dữ liệu, đọc chi phí và một case cụ thể với ground truth. Chuyển sang tổng hợp 5 phương pháp."
-      ],
-      "inDefaultFlow": false
-    },
-    "28": {
+    "24": {
       "title": "7.1. So sánh 5 phương pháp và các đánh đổi",
       "paper": "survey",
       "page": 11,
@@ -369,7 +298,7 @@
       ],
       "inDefaultFlow": true
     },
-    "29": {
+    "25": {
       "title": "7.2. Research Gaps và Conclusion",
       "paper": "survey",
       "page": 11,
@@ -388,7 +317,7 @@
       ],
       "inDefaultFlow": true
     },
-    "30": {
+    "26": {
       "title": "Tài liệu tham khảo & Q&A",
       "paper": null,
       "page": 0,
@@ -397,9 +326,48 @@
       "doc": "t.hwnaufi7zj3b",
       "locator": "Sáu tài liệu dùng trong bài, ghi phiên bản PDF.",
       "notes": [
-        "Kết thúc và mời câu hỏi. Dùng liên kết đến kiến trúc, cơ chế, bằng chứng, protocol hoặc so sánh theo câu hỏi."
+        "Mời câu hỏi."
       ],
       "inDefaultFlow": true
+    },
+    "27": {
+      "title": "6.3. Thiết lập thực nghiệm nhóm",
+      "paper": null,
+      "page": 0,
+      "old": 26,
+      "time": "30 giây",
+      "doc": "t.eyh3w21oow5c",
+      "locator": "Khung của nhóm · Thiết lập thực nghiệm.",
+      "notes": [
+        "Khi có dữ liệu, nêu dataset, split, baselines, hyperparameters, seeds và môi trường. Dẫn sang kết quả của chính protocol này."
+      ],
+      "inDefaultFlow": false
+    },
+    "28": {
+      "title": "6.4. Kết quả thực nghiệm nhóm",
+      "paper": null,
+      "page": 0,
+      "old": 27,
+      "time": "50 giây",
+      "doc": "t.eyh3w21oow5c",
+      "locator": "Khung của nhóm · Kết quả thực nghiệm.",
+      "notes": [
+        "Khi có dữ liệu, nêu benchmark cùng cutoff và biến động theo seed. Chuyển sang chi phí và lỗi."
+      ],
+      "inDefaultFlow": false
+    },
+    "29": {
+      "title": "6.5. Efficiency và Error Analysis",
+      "paper": null,
+      "page": 0,
+      "old": 28,
+      "time": "40 giây",
+      "doc": "t.eyh3w21oow5c",
+      "locator": "Khung của nhóm · Hiệu quả và phân tích lỗi.",
+      "notes": [
+        "Khi có dữ liệu, đọc chi phí và một case cụ thể với ground truth. Chuyển sang tổng hợp 5 phương pháp."
+      ],
+      "inDefaultFlow": false
     },
     "01": {
       "title": "Sequential Recommendation",
@@ -514,38 +482,27 @@
       "inDefaultFlow": true
     },
     "06": {
-      "title": "2.2. SASRec — Kiến trúc mô hình",
+      "title": "2.2. SASRec — Từ chuỗi xem đến Top‑K",
       "paper": "sas",
       "page": 1,
-      "old": 7,
-      "time": "45 giây",
+      "old": "7–8",
+      "time": "75 giây",
       "doc": "t.jo6ojdtn5m6w",
-      "locator": "Figure 1 (trang 1), §III-A–D và Eq. (6) (trang 3–4). Công thức attention viết mask cộng tường minh.",
+      "locator": "SASRec Figure 1, §III-A–E và Eqs. (6)–(7). Poster và điểm số dùng để minh họa.",
       "notes": [
-        "Đi từ A lên C. Cộng embedding item và vị trí, rồi chỉ vào các mũi tên causal từ trái sang phải.",
-        "FFN áp dụng cùng phép biến đổi ở từng vị trí. Paper đặt LayerNorm trước sublayer, thêm dropout và đường residual.",
-        "Figure 1 minh họa huấn luyện với target dịch một bước. Khi suy luận, lấy trạng thái cuối hợp lệ để chấm điểm qua embedding item dùng chung.",
-        "Dẫn sang cách chọn target và tính BCE ở slide 07."
+        "Bước 1. Chỉ vào bốn phim từ trái sang phải. SASRec cộng embedding phim và embedding vị trí để biết cả phim nào đã xem lẫn thứ tự xem.",
+        "Bước 2. Theo một cột từ phim đầu vào xuống phim xem kế tiếp. Phim kế tiếp là nhãn huấn luyện. Causal attention chỉ đọc đến vị trí đang xét, còn FFN xử lý riêng từng vị trí.",
+        "Bước 3. Đối chiếu hàng mẫu dương và mẫu âm. Binary cross-entropy tăng điểm phim thực sự được xem tiếp và giảm điểm phim lấy ngoài chuỗi.",
+        "Bước 4. Khi suy luận, chỉ vào phim cuối của lịch sử. Dùng trạng thái của nó để tính điểm cho từng ứng viên.",
+        "Bước 5. Sắp điểm giảm dần. Chốt rằng thứ hạng dựa trên trạng thái cuối đã tổng hợp lịch sử xem."
+      ],
+      "assets": [
+        "sas1"
       ],
       "inDefaultFlow": true
     },
     "07": {
-      "title": "2.3. SASRec — Từ chuỗi xem đến Top‑K",
-      "paper": "sas",
-      "page": 4,
-      "old": 8,
-      "time": "40 giây",
-      "doc": "t.jo6ojdtn5m6w",
-      "locator": "SASRec §III-D–E, Eqs. (6)–(7). Ví dụ dùng chuỗi phim và vector minh họa.",
-      "notes": [
-        "Nhấn P từng lần để đọc input, dịch phim kế tiếp vào hàng positive và lấy mẫu negative ở từng vị trí.",
-        "Chỉ vào BCE. Khi inference, dùng state cuối để chấm điểm 5 phim, rồi nhấn P thêm một lần để sắp theo score.",
-        "Chuyển sang BERT4Rec để giới thiệu cách xây dựng training target khác."
-      ],
-      "inDefaultFlow": true
-    },
-    "08": {
-      "title": "2.4. BERT4Rec — Bidirectional và Cloze Learning",
+      "title": "2.3. BERT4Rec — Bidirectional và Cloze Learning",
       "paper": "bert",
       "page": 3,
       "old": 9,
@@ -562,8 +519,8 @@
       ],
       "inDefaultFlow": true
     },
-    "09": {
-      "title": "2.5. So sánh SASRec và BERT4Rec",
+    "08": {
+      "title": "2.4. So sánh SASRec và BERT4Rec",
       "paper": "bert",
       "page": 6,
       "old": 10,
@@ -571,9 +528,30 @@
       "doc": "t.z6y8y08higjh",
       "locator": "SASRec §III và BERT4Rec §3.3–3.5.",
       "notes": [
-        "Đọc 2 hàng training target và inference. Nhấn P để đặt 2 đường context cạnh nhau.",
+        "Nhấn P để làm nổi từng hàng. Đọc ngang qua SASRec và BERT4Rec, bắt đầu từ ngữ cảnh rồi đến nhãn huấn luyện.",
         "BERT4Rec học context 2 phía khi khôi phục item đã che. Khi dự đoán item mới, chỉ có lịch sử đã quan sát.",
         "Chuyển sang benchmark và ablation trong từng protocol."
+      ],
+      "inDefaultFlow": true
+    },
+    "09": {
+      "title": "2.5. Kết quả chính của SASRec và BERT4Rec",
+      "paper": "sas",
+      "page": 7,
+      "old": 11,
+      "time": "45 giây",
+      "doc": "t.lu2til3qf28z",
+      "locator": "SASRec Tables III–IV và BERT4Rec Tables 2–3.",
+      "notes": [
+        "Đọc hai hàng của SASRec. Trên Beauty, NDCG@10 tăng từ 0,2547 của Caser lên 0,3219 của SASRec.",
+        "Đọc hai hàng của BERT4Rec. Trên Beauty, NDCG@10 tăng từ 0,1769 với một mask lên 0,1862 với Cloze.",
+        "Candidate negatives khác nhau. Sau nhánh biểu diễn chuỗi, đặt câu hỏi đổi biểu diễn của item có giúp truy hồi hay không."
+      ],
+      "assets": [
+        "sas3",
+        "sas4",
+        "bert2",
+        "bert3"
       ],
       "inDefaultFlow": true
     }
@@ -618,6 +596,11 @@
       11,
       "Figure 5 · Taxonomy gốc"
     ],
+    "sas1": [
+      "sas",
+      1,
+      "Figure 1 · Kiến trúc SASRec"
+    ],
     "sas3": [
       "sas",
       7,
@@ -651,7 +634,7 @@
     "tig2": [
       "tiger",
       3,
-      "Figure 2 · Tokenizer và encoder–decoder"
+      "Figure 2 · Sinh Semantic ID và kiến trúc Encoder–Decoder"
     ],
     "tigT1": [
       "tiger",

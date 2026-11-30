@@ -19,16 +19,7 @@ const slidesMetadata = {
       "Chuyển sang công thức ở slide 03 với chính lịch sử đang hiển thị.",
     ],
   },
-  "06": {
-    paper: "sas", page: 1, old: 7, time: "45 giây", doc: "t.jo6ojdtn5m6w",
-    locator: "Figure 1 (trang 1), §III-A–D và Eq. (6) (trang 3–4). Công thức attention viết mask cộng tường minh.",
-    notes: [
-      "Đi từ A lên C. Cộng embedding item và vị trí, rồi chỉ vào các mũi tên causal từ trái sang phải.",
-      "FFN áp dụng cùng phép biến đổi ở từng vị trí. Paper đặt LayerNorm trước sublayer, thêm dropout và đường residual.",
-      "Figure 1 minh họa huấn luyện với target dịch một bước. Khi suy luận, lấy trạng thái cuối hợp lệ để chấm điểm qua embedding item dùng chung.",
-    ],
-  },
-  "12": {
+  "11": {
     paper: "tiger", page: 4, old: 13, time: "45 giây", doc: "t.eiyg0a1z3mkp",
     locator: "Figure 3, §3.1 (trang 4–5) và §4 (Sentence-T5). Mã (7, 1, 4) nằm trên hình. Token 0 là ví dụ phân giải trùng.",
     notes: [
@@ -37,7 +28,7 @@ const slidesMetadata = {
       "Tổng 3 vector quay về decoder để tái tạo embedding. 3 chỉ số tạo bộ mã. Sau khi huấn luyện, TIGER nối token phân giải những bộ mã trùng nhau.",
     ],
   },
-  "16": {
+  "15": {
     paper: "fen", page: 1, old: 17, time: "45 giây", doc: "t.ru0szrhuy3op",
     locator: "Figure 1 (trang 1), mục Time-Dependent Soft Labeling và Eqs. (6)–(8) (trang 4). Ví dụ dùng 3 target phân biệt của User 1.",
     notes: [
@@ -46,7 +37,7 @@ const slidesMetadata = {
       "Kéo γ trong khoảng 0.10–0.50. γ càng lớn, phân phối càng phẳng. Window dùng tối đa 3 target sau prefix, chỉ trong tập train. Loss lấy cross-entropy trên phân phối nhãn đã chuẩn hóa.",
     ],
   },
-  "19": {
+  "18": {
     paper: "cramer", page: 3, old: 20, time: "35 giây", doc: "t.col9tw8noej8",
     locator: "§3.1, Eq. (1) (trang 3). Danh sách poster và thứ hạng do nhóm chọn để giải thích tình huống.",
     media: ["inception", "fight", "hollywood", "dark", "begins", "rises", "titanic", "godfather", "godfather2", "odyssey", "infinity", "endgame", "forrest", "fellowship", "return"],
@@ -55,7 +46,7 @@ const slidesMetadata = {
       "Chuyển History-only → Request-aware. Cùng lịch sử, yêu cầu bổ sung tín hiệu về mục đích của lượt gợi ý hiện tại.",
     ],
   },
-  "21": {
+  "20": {
     paper: "cramer", page: 4, old: 22, time: "50 giây", doc: "t.pdp7psncrneg",
     locator: "§3.2–3.4 và Figure 1. Ma trận 3 × 3 là ví dụ minh họa.",
     notes: [

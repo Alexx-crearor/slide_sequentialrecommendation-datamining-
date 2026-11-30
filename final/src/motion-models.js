@@ -1,41 +1,7 @@
 "use strict";
 
 (() => {
-  const number = "06";
-  const xs = [237, 339, 440];
-  const vertical = (from, to) => xs.map(x => "M" + x + " " + from + "V" + to);
-  const attention = xs.flatMap((input, position) => xs.slice(position).map(output =>
-    "M" + input + " 293L" + output + " 231"));
-  const scoring = $("[data-sas-part=prediction] .equation");
-
-  function run(paused) {
-    let underline;
-    motion.start(number, [
-      motion.pathStage(number, "sas", 660, "Lịch sử quan sát đi vào embedding", vertical(371, 293), () => selectSas("embedding")),
-      motion.pathStage(number, "sas", 830, "Attention chỉ nhận thông tin từ vị trí hợp lệ", attention, () => selectSas("attention")),
-      motion.pathStage(number, "sas", 600, "FFN xử lý riêng từng vị trí", vertical(231, 150), () => selectSas("attention")),
-      motion.pathStage(number, "sas", 600, "Prediction layer dự đoán item tiếp theo", vertical(149, 101), () => selectSas("prediction")),
-      motion.step(570, "Trạng thái cuối hợp lệ chấm điểm ứng viên", t => underline.paint(motion.ease(t)), () => {
-        const eq = motion.rect(scoring);
-        const x = eq.x + eq.w * .34;
-        const y = eq.y + eq.h - 3;
-        underline = motion.trace(motion.layer(number), "M" + x + " " + y + "H" + (x + eq.w * .32), 5);
-      }, () => underline.drop()),
-    ], { paused, cancel: () => motion.clear(number), finalLabel: "Đọc điểm dự đoán ở tầng C" });
-  }
-
-  motion.register(number, {
-    run,
-    select(part) { motion.stop(); motion.clear(number); selectSas(part); },
-    checkpoint() {
-      const part = figureState.sas;
-      return () => selectSas(part);
-    },
-  });
-})();
-
-(() => {
-  const number = "12";
+  const number = "11";
   const equation = $("#tiger-code");
   const dock = document.createElement("span");
   dock.className = "tiger-dock";
@@ -180,7 +146,7 @@
 })();
 
 (() => {
-  const number = "16";
+  const number = "15";
   const panel = motion.slide(number);
   const bars = $$(".bar-row", panel);
   const targets = bars.map(row => $(".bar-track", row));
@@ -312,7 +278,7 @@
 })();
 
 (() => {
-  const number = "21";
+  const number = "20";
   const matrices = [matrix.original, matrix.binary, matrix.effective];
   const weights = originalWeights.flat();
   let lastGate = null;

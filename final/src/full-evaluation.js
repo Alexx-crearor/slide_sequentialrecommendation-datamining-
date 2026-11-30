@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const number = "23";
+  const number = "22";
   const list = $("#metric-items"), rankInput = $("#rank-slider"), cutoffInput = $("#cut-slider");
   const nodes = $$(".demo-item", list), target = nodes.find(node => node.dataset.item === "titanic");
   const ranks = new Map();
@@ -146,7 +146,7 @@
 })();
 
 (() => {
-  const number = "24";
+  const number = "23";
   const split = $$("#split-cases > span");
   const pool = $("#protocol-candidates");
   const nodes = $$(".demo-item", pool);
@@ -204,7 +204,7 @@
 })();
 
 (() => {
-  const number = "28";
+  const number = "24";
   const descriptions = {
     sas: [["sequence", "learning"], "sas4", "SASRec cải thiện biểu diễn theo thứ tự. Ablation cho thấy shared embeddings có ích ở các cấu hình được báo cáo."],
     bert: [["sequence", "learning"], "bert3", "BERT4Rec học ngữ cảnh 2 phía bằng Cloze và suy luận tại mask cuối."],
@@ -235,7 +235,7 @@
 })();
 
 (() => {
-  const number = "29";
+  const number = "25";
   const outline = {
     sequence: [0, "Ở chuỗi rất dài, đo tác động của chiều dài cửa sổ lên NDCG, bộ nhớ và latency trên cùng split."],
     semantic: [0, "Ablate text-only so với text và ảnh, rồi đo Recall trên item cold-start và tỷ lệ mã ngoài catalogue."],

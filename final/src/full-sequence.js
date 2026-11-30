@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const number = "07";
+  const number = "06";
   const input = $$("#sas-input .demo-item");
   const positive = $$("#sas-targets .demo-item");
   const negative = $$("#sas-negatives .demo-item");
@@ -15,7 +15,16 @@
   const trainEquation = $("#sas-train-equation");
   const inferEquation = $("#sas-infer-equation");
   const flow = $(".sas-flow");
-  const explanation = $(".sas-stage-explanation");
+  const reading = $(".sas-stage-reading");
+  const architecture = $("#sas-architecture");
+  const next = $("#sas-next-step");
+  const advanceLabel = next.innerHTML;
+  const attentionEquation = $("#sas-attention-equation");
+  const figureParts = ["embedding", "attention", "attention", "prediction", "prediction"];
+  next.addEventListener("click", () => {
+    if (motion.slide(number).dataset.motionState === "done") resetCurrentSlide();
+    else motion.nextStep();
+  });
   input.forEach((node, i) => {
     const position = document.createElement("b");
     position.className = "sas-position";
@@ -25,13 +34,13 @@
   const seen = new Set([...input, ...positive].map(node => node.dataset.item));
   const poolTile = Object.fromEntries(movieCatalogue.filter(movie => !seen.has(movie.id)).map(movie => [movie.id, fullDeck.itemTile(movie.id)]));
   $(".demo-items", samplePool).append(...Object.values(poolTile));
-  const titles = ["Chuỗi có thứ tự", "Phim tiếp theo là mẫu dương", "Lấy mẫu âm ngoài lịch sử", "State cuối → điểm ứng viên", "Điểm cao nhất lên đầu"];
+  const titles = ["Mỗi phim có một vị trí", "Dịch chuỗi để lấy nhãn", "Học từ hai loại mẫu", "Chấm điểm từ phim cuối", "Xếp hạng theo điểm"];
   const descriptions = [
-    "Đọc 4 phim từ trái sang phải. Mỗi cột tương ứng với 1 vị trí trong lịch sử xem.",
-    "Dịch chuỗi 1 vị trí. Poster ở hàng mẫu dương là phim thật sự được xem tiếp theo ở cột tương ứng.",
-    "Mỗi vị trí lấy 1 phim ngoài chuỗi. Loss khuyến khích điểm mẫu dương cao và điểm mẫu âm thấp.",
-    "Lấy state của phim đã xem cuối cùng. Tích vô hướng với embedding của từng ứng viên để tính điểm.",
-    "Sắp các phim theo điểm giảm dần. Lấy K phim đầu danh sách để gợi ý.",
+    "Đọc bốn phim từ trái sang phải, theo thứ tự đã xem.",
+    "Ở mỗi cột, phim được xem ngay sau phim đầu vào là mẫu dương.",
+    "Ghép mỗi mẫu dương với một phim lấy ngoài lịch sử làm mẫu âm.",
+    "Khi suy luận, trạng thái ở vị trí cuối đã tổng hợp lịch sử xem.",
+    "Gợi ý K phim có điểm cao nhất. Ví dụ này dùng K = 5.",
   ];
   const embeddings = { titanic: [.10, .30], rises: [.90, .70], infinity: [.65, .55], hollywood: [.35, .35], endgame: [.39, .51] };
   const scores = Object.fromEntries(Object.entries(embeddings).map(([id, e]) => [id, .8 * e[0] + .6 * e[1]]));
@@ -55,7 +64,10 @@
     targets.hidden = stage < 1 || stage > 2;
     negatives.hidden = stage !== 2;
     results.hidden = stage < 3;
+    architecture.hidden = stage === 2;
     samplePool.hidden = stage !== 2;
+    attentionEquation.hidden = stage !== 1;
+    selectSas(figureParts[stage]);
     trainEquation.hidden = stage !== 2;
     inferEquation.hidden = stage < 3;
     flow.dataset.phase = stage < 3 ? "train" : "infer";
@@ -73,16 +85,18 @@
       node.dataset.score = score(node).toFixed(2);
       labels[i].textContent = (stage === 4 ? "#" + ([...ranking.children].indexOf(node) + 1) + "  ·  " : "") + node.dataset.score.replace(".", ",");
     });
-    if (animateChange && currentStage !== stage) animate(explanation, [{ opacity: .5 }, { opacity: 1 }], 250);
+    if (animateChange && currentStage !== stage) animate(reading, [{ opacity: .5 }, { opacity: 1 }], 250);
     currentStage = stage;
   }
 
   function reset() {
     candidates.forEach(node => ranking.append(node));
+    next.innerHTML = advanceLabel;
     show(0, false);
   }
 
   motion.register(number, {
+    select: selectSas,
     run(paused) {
       let copies = [], start = [], end = [], flip, traces;
       motion.start(number, [
@@ -99,7 +113,7 @@
           show(1);
           end = positive.map(node => fullMotion.center($(".demo-photo", node)));
           start = end.map(([x, y], i) => input[i + 1] ? fullMotion.center($(".demo-photo", input[i + 1])) : [x + 70, y - 30]);
-          copies = positive.map(node => fullMotion.picture(number, node.dataset.item, [98, 147]));
+          copies = positive.map(node => fullMotion.picture(number, node.dataset.item, [72, 108]));
         }, () => { copies.forEach(node => node.remove()); positive.forEach(node => { node.style.opacity = ""; }); }),
         motion.step(810, "Mỗi vị trí lấy mẫu một phim negative", t => negative.forEach((node, i) => {
           const p = motion.glide(motion.phase(t, .095 * i, .71 + .095 * i));
@@ -138,7 +152,8 @@
           show(4);
           flip = motion.flip(candidates, positions);
         }, () => fullMotion.clearStandard(number, candidates)),
-      ], { paused, cancel: () => fullMotion.clearStandard(number, [targets, negatives, results, ...positive, ...negative, ...candidates]) });
+      ], { paused, complete: () => { next.textContent = "Chạy lại"; },
+        cancel: () => fullMotion.clearStandard(number, [targets, negatives, results, ...positive, ...negative, ...candidates]) });
     },
   });
   fullDeck.onReset(number, reset);
@@ -146,13 +161,12 @@
 })();
 
 (() => {
-  const number = "08";
+  const number = "07";
   const items = $("#cloze-items");
   const tiles = $$(".demo-item", items);
   const truth = $("#cloze-truth");
   const figure = $("#bert-figure");
   const diagramOverlay = $(".figure-overlay", figure);
-  // Coordinates in the original 930 × 673 image.
   const diagramFocus = {
     train: [[374, 169, 474, 228]],
     infer: [[755, 583, 87, 32], [751, 445, 96, 118], [751, 87, 96, 55]],
@@ -256,32 +270,23 @@
     play(button.dataset.clozeMode === "train" ? [mask(index), contextualize(index, false), distribution(index)]
       : [appendMask(index), contextualize(index, true)]);
   }));
-  motion.register(number, {
-    run: paused => play([mask(1), contextualize(1, false), distribution(1), appendMask(1), contextualize(1, true)], paused),
-    checkpoint() {
-      const mode = figure.dataset.focus, index = hasMask;
-      return () => view(mode, index);
-    },
-  });
+  motion.register(number, { run: paused => play([mask(1), contextualize(1, false), distribution(1), appendMask(1), contextualize(1, true)], paused) });
   fullDeck.onReset(number, () => view("train", 1));
 })();
 
 (() => {
-  const number = "09";
-  motion.register(number, { run: paused => motion.start(number, [
-    fullMotion.clip(number, "Dự đoán kế tiếp và khôi phục item đã che", 1100, () => {
-      const sas = $$("#compare-sas > *");
-      const bert = $$("#compare-bert > *");
-      return [
-        ...sas.slice(0, 3).map((node, i) => fullMotion.connect(fullMotion.center(node, .5, .1), fullMotion.center(sas.at(-1), .5, .1), 46 + 13 * i)),
-        ...[0, 2, 3].map((i, offset) => fullMotion.connect(fullMotion.center(bert[i], .5, .1), fullMotion.center(bert[1], .5, .1), 46 + 13 * offset)),
-      ];
-    }),
-  ], { paused, cancel: () => motion.clear(number) }) });
+  const number = "08";
+  const rows = $$(".attention-comparison tbody tr");
+  const focus = row => rows.forEach(item => item.classList.toggle("is-current", item === row));
+  motion.register(number, {
+    run: paused => motion.start(number, rows.map(row =>
+      motion.step(320, row.cells[0].textContent, null, () => focus(row))), { paused }),
+  });
+  fullDeck.onReset(number, () => focus(null));
 })();
 
 (() => {
-  const number = "11";
+  const number = "10";
   const codes = $("#semantic-codes");
   const pieces = $$(".semantic-code > *", codes);
   function view(mode) {

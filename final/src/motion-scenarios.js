@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const number = "19";
+  const number = "18";
   const panel = motion.slide(number);
   const list = $("#movies-ranked");
   const nodes = Object.values(movieNodes);

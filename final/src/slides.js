@@ -64,11 +64,7 @@ function drawFigure(key, selection) {
 
 function selectSas(selection) {
   drawFigure("sas", selection);
-  $$("[data-sas-part]").forEach(article => {
-    const active = article.dataset.sasPart === selection;
-    article.classList.toggle("is-active", active);
-    $("button", article).setAttribute("aria-pressed", String(active));
-  });
+  $("#sas-architecture-label").textContent = figureSpecs.sas.spots[selection].label;
 }
 
 function selectTiger(selection) {
@@ -109,11 +105,6 @@ Object.entries(figureSpecs).forEach(([key, spec]) => {
     figure.append(button);
   });
 });
-$$("[data-sas]").forEach(button => button.addEventListener("click", () => {
-  if (window.pilotMotion) window.pilotMotion.figure("sas", button.dataset.sas);
-  else selectSas(button.dataset.sas);
-}));
-
 function setPressed(attribute, value) {
   $$("[data-" + attribute + "]").forEach(button => {
     button.setAttribute("aria-pressed", String(button.getAttribute("data-" + attribute) === value));
@@ -271,13 +262,12 @@ function updateMatrix() {
 });
 
 const resetSlide = {
-  "06": () => selectSas(null),
-  "12": () => selectTiger(null),
-  "16": () => { labelMode = "soft"; gammaSlider.value = "0.5"; renderLabels(); },
-  "19": () => {
+  "11": () => selectTiger(null),
+  "15": () => { labelMode = "soft"; gammaSlider.value = "0.5"; renderLabels(); },
+  "18": () => {
     if (!window.pilotMotion) renderMovies("history", false);
   },
-  "21": () => { gateState.row = [...defaultGates]; gateState.column = [...defaultGates]; updateMatrix(); },
+  "20": () => { gateState.row = [...defaultGates]; gateState.column = [...defaultGates]; updateMatrix(); },
 };
 
 function slideIndex(number) {
@@ -334,7 +324,7 @@ function openOverlay(title, fill, focusSelector = "#close-overlay") {
 }
 
 function showOverview() {
-  openOverlay("Tổng quan · 30 slide", body => {
+  openOverlay("Tổng quan · " + panels.length + " slide", body => {
     const grid = document.createElement("div");
     grid.className = "overview-grid full-overview";
     panels.forEach((panel, index) => {
